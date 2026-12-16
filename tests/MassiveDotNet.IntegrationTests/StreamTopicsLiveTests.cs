@@ -18,9 +18,9 @@ namespace MassiveDotNet.IntegrationTests;
 [Collection(SharedStocksSocket.Name)]
 public sealed class StreamTopicsLiveTests : LiveApiTest
 {
-    private static MassiveStreamOptions Options()
+    private static MassiveStreamOptions Options(LivePlan? plan = null)
     {
-        Assert.SkipUnless(LiveCredentials.IsAvailable, LiveCredentials.MissingKeyReason);
+        LiveCredentials.Require(plan);
 
         return new MassiveStreamOptions { ApiKey = LiveCredentials.ApiKey! };
     }
@@ -30,10 +30,14 @@ public sealed class StreamTopicsLiveTests : LiveApiTest
     /// <c>LULD</c>. No assertion is made that data arrives — the market is closed outside trading
     /// hours, and a test that passes only during them fails for a reason unrelated to the SDK.
     /// </summary>
+    /// <remarks>
+    /// Needs a personal plan: a Stocks Business key is refused <c>A</c> on the real-time feed with
+    /// "You don't have access real-time data", observed 2026-12-16.
+    /// </remarks>
     [Fact]
     public async Task TheAggregateAndBandTopicCodesAreAcknowledged()
     {
-        await using MassiveStreamClient client = new(Options());
+        await using MassiveStreamClient client = new(Options(LivePlan.Personal));
         await using MassiveStockStream stream = await client.ConnectStocksAsync(Ct);
 
         await stream.SubscribeSecondAggregatesAsync(["AAPL"], Ct);
@@ -90,11 +94,15 @@ public sealed class StreamTopicsLiveTests : LiveApiTest
     /// skips rather than fails when no event arrives within the window — an honest report to a
     /// person reading the output, not a false signal, since a run outside market hours proves
     /// nothing either way.
+    /// <para>
+    /// Needs a personal plan: a Stocks Business key is refused <c>LULD.*</c> on the real-time feed
+    /// with "not authorized", observed 2026-12-16.
+    /// </para>
     /// </remarks>
     [Fact]
     public async Task ALiveBandUpdateCarriesANanosecondTimestamp()
     {
-        await using MassiveStreamClient client = new(Options());
+        await using MassiveStreamClient client = new(Options(LivePlan.Personal));
         await using MassiveStockStream stream = await client.ConnectStocksAsync(Ct);
 
         MassiveTopicSubscription<StockLimitUpLimitDown> bands =

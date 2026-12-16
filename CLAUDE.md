@@ -102,7 +102,8 @@ src/*/README.md             Per-package readme, packed into that package's nuget
 SECURITY.md                 Private vulnerability reporting, and what is in and out of scope.
 CONTRIBUTING.md             Signpost for contributors; the conventions stay here in CLAUDE.md.
 CODE_OF_CONDUCT.md          Contributor Covenant, naming the enforcement contact.
-.env.example                The one variable the live tier reads. Never carries a real key.
+.env.example                The two variables the live tier reads: the key, and the plan it belongs
+                            to. Never carries a real key.
 specs/openapi.json          Vendored OpenAPI description. Refreshed by CI; never edited by hand.
 specs/endpoints.map.json    Curated map: what the spec does NOT say (asset class, method names,
                             .NET parameter names and types, property names for anonymous schemas).
@@ -375,6 +376,16 @@ reads as green; a project CI never invokes makes no claim at all. Locally the sa
 when no key is present, with a reason naming the variable to set — that is honest feedback to a
 person reading the output, not a false signal in an automated gate. CI additionally holds no key,
 so a live test could not pass there even if the filter were removed.
+
+**Which plan the key is on.** `MASSIVE_PLAN` says whether the key belongs to a `personal`
+(individual) plan or a `business` one, and means `personal` when unset. The two entitle different
+data — a Stocks Business key is refused real-time SIP topics and the financial statements, and only
+a business plan carries fair market value — so a test that needs one plan's data names it, through
+`LiveApiTest.RequiredPlan` for a whole class or `LiveCredentials.Require` for one test, and skips
+under the other with a reason naming the variable. A test that names no plan runs under both, and
+that is the default to keep: name a plan only for an entitlement a live run was actually refused,
+and date the refusal beside it. A value naming neither plan fails every live test rather than
+quietly running the wrong set, and is not echoed, in case a key was pasted there by mistake.
 
 ### Where fixtures come from
 

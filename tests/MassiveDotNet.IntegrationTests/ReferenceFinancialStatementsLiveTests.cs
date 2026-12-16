@@ -22,6 +22,12 @@ public sealed class ReferenceFinancialStatementsLiveTests : LiveApiTest
     private const string Cik = "0000320193";
 
     /// <summary>
+    /// The financial statements are not part of a business plan: all six tests here were refused
+    /// "You are not entitled to this data" on a Stocks Business key, observed 2026-12-16.
+    /// </summary>
+    protected override LivePlan? RequiredPlan => LivePlan.Personal;
+
+    /// <summary>
     /// Pins one fiscal period rather than taking the first page: the routes sort ascending by
     /// default, so a bare <c>limit: 1</c> lands on each statement's oldest filing, and the three
     /// series do not start in the same quarter.

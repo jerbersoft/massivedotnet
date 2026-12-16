@@ -21,7 +21,7 @@ public sealed class ErrorHandlingLiveTests
     [Fact]
     public async Task RejectsAnInvalidApiKeyWithAParsedMessage()
     {
-        Assert.SkipUnless(LiveCredentials.IsAvailable, LiveCredentials.MissingKeyReason);
+        LiveCredentials.Require();
 
         using MassiveRestClient client = new("this-key-is-deliberately-invalid");
 

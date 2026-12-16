@@ -24,15 +24,23 @@ public abstract class LiveApiTest : IDisposable
     private MassiveRestClient? _client;
     private bool _disposed;
 
-    /// <summary>A client bound to the live API. Skips the test when no key is configured.</summary>
+    /// <summary>
+    /// A client bound to the live API. Skips the test when no key is configured, or when the key's
+    /// plan is not <see cref="RequiredPlan"/>.
+    /// </summary>
     protected MassiveRestClient Client
     {
         get
         {
-            Assert.SkipUnless(LiveCredentials.IsAvailable, LiveCredentials.MissingKeyReason);
+            LiveCredentials.Require(RequiredPlan);
             return _client ??= new MassiveRestClient(LiveCredentials.ApiKey!);
         }
     }
+
+    /// <summary>
+    /// The plan every test in the class needs, or <see langword="null"/> when any plan serves them.
+    /// </summary>
+    protected virtual LivePlan? RequiredPlan => null;
 
     /// <summary>The ambient cancellation token for the running test.</summary>
     protected static CancellationToken Ct => TestContext.Current.CancellationToken;

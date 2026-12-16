@@ -10,21 +10,25 @@ namespace MassiveDotNet.IntegrationTests;
 [Collection(SharedStocksSocket.Name)]
 public sealed class StreamHandshakeLiveTests : LiveApiTest
 {
-    private static MassiveStreamOptions Options()
+    private static MassiveStreamOptions Options(LivePlan? plan = null)
     {
         // LiveApiTest exposes Client and Ct, not the key: the key reaches a test through
         // LiveCredentials, behind the skip that keeps a missing .env honest rather than red.
-        Assert.SkipUnless(LiveCredentials.IsAvailable, LiveCredentials.MissingKeyReason);
+        LiveCredentials.Require(plan);
 
         // L2 (Task 14 ruling): LiveCredentials.ApiKey is string?; the null-forgiving operator
         // matches how LiveApiTest.Client already reads it, immediately below the same skip guard.
         return new MassiveStreamOptions { ApiKey = LiveCredentials.ApiKey! };
     }
 
+    /// <summary>
+    /// Needs a personal plan: a Stocks Business key authenticates on the real-time feed but is
+    /// refused <c>T</c> with "You don't have access real-time data", observed 2026-12-16.
+    /// </summary>
     [Fact]
     public async Task StocksAuthenticatesAndAcknowledgesASubscription()
     {
-        await using MassiveStreamClient client = new(Options());
+        await using MassiveStreamClient client = new(Options(LivePlan.Personal));
         await using MassiveStockStream stream = await client.ConnectStocksAsync(Ct);
 
         // A wildcard is accepted like any other subscription. No assertion is made that data
