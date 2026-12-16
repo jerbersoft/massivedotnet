@@ -852,6 +852,17 @@ public class EventParsingTests
         Assert.Contains("StockFairMarketValue", error.Message, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("""[{"ev":"FMV","sym":"AAPL","fmv":1e309,"t":1}]""")]
+    [InlineData("""[{"ev":"FMV","sym":"AAPL","fmv":-1e309,"t":1}]""")]
+    public void ANonFiniteFairMarketValueThrowsJsonException(string json)
+    {
+        JsonException error = Assert.Throws<JsonException>(() => ReadFairMarketValue(json));
+
+        Assert.Contains("StockFairMarketValue", error.Message, StringComparison.Ordinal);
+        Assert.Contains("fmv", error.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void AFairMarketValueRoundTripsThroughWriteAndRead()
     {

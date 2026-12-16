@@ -26,7 +26,17 @@ internal sealed class StockFairMarketValueConverter(TickerPool tickers)
         while (walk.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("sym"u8)) { ticker = walk.Ticker(ref reader, tickers, "sym"); }
-            else if (reader.ValueTextEquals("fmv"u8)) { value = walk.Double(ref reader, "fmv"); }
+            else if (reader.ValueTextEquals("fmv"u8))
+            {
+                double price = walk.Double(ref reader, "fmv");
+
+                if (!double.IsFinite(price))
+                {
+                    throw new JsonException($"{Model} carried a non-finite 'fmv'.");
+                }
+
+                value = price;
+            }
             else if (reader.ValueTextEquals("t"u8)) { timestamp = walk.Int64(ref reader, "t"); }
         }
 
