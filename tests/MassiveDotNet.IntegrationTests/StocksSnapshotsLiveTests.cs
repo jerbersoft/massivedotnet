@@ -32,6 +32,21 @@ public sealed class StocksSnapshotsLiveTests : LiveApiTest
         Assert.NotNull(snapshot.Updated);
     }
 
+    /// <summary>
+    /// On 2026-12-16, a Stocks Business key returned a current fair market value for AAPL after
+    /// hours, while its last trade and single-venue quote were still stamped around the close.
+    /// </summary>
+    [Fact]
+    public async Task ABusinessPlanReturnsFairMarketValue()
+    {
+        LiveCredentials.Require(LivePlan.Business);
+
+        TickerSnapshot snapshot = await Client.Stocks.GetSnapshotAsync("AAPL", Ct);
+
+        Assert.NotNull(snapshot.FairMarketValue);
+        Assert.True(snapshot.FairMarketValue.Value > 0);
+    }
+
     [Fact]
     public async Task MoversReturnSnapshots()
     {

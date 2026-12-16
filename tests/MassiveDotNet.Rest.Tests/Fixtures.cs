@@ -609,6 +609,70 @@ internal static class Fixtures
         """;
 
     /// <summary>
+    /// The response to GET /v2/snapshot/locale/us/markets/stocks/tickers/AAPL,
+    /// captured live on 2026-12-16 with a Business-plan key.
+    /// Reviewed before committing. The response contains no account identifier or URL.
+    /// </summary>
+    public const string StocksSnapshotLive = """
+        {
+          "ticker": {
+            "ticker": "AAPL",
+            "todaysChangePerc": -0.35400390625000766,
+            "todaysChange": -1.160000000000025,
+            "updated": 1797462720000000000,
+            "day": {
+              "dv": "37048353.841976",
+              "o": 326.58,
+              "h": 329.585,
+              "l": 323.324,
+              "c": 326.57,
+              "v": 3.7048353e+07,
+              "vw": 325.97853
+            },
+            "lastQuote": {
+              "P": 343.1,
+              "S": 40,
+              "p": 310.12,
+              "s": 40,
+              "t": 1797454800015210849
+            },
+            "lastTrade": {
+              "i": "32846",
+              "p": 326.52,
+              "s": 120,
+              "t": 1797454799998378128,
+              "x": 15,
+              "ds": "120.0"
+            },
+            "fmv": 327.285,
+            "min": {
+              "dv": "240.584054",
+              "dav": "37048353.841976",
+              "av": 37048353,
+              "t": 1797462660000,
+              "n": 27,
+              "o": 327.349,
+              "h": 327.353,
+              "l": 327.285,
+              "c": 327.285,
+              "v": 240,
+              "vw": 327.29022
+            },
+            "prevDay": {
+              "o": 332.21,
+              "h": 333.38,
+              "l": 327.63,
+              "c": 327.68,
+              "v": 3.999063185419e+07,
+              "vw": 329.2492
+            }
+          },
+          "status": "OK",
+          "request_id": "34344d72d0330831821b401cd46fcc2e"
+        }
+        """;
+
+    /// <summary>
     /// The documented sample for GET /v2/snapshot/locale/us/markets/stocks/tickers, verbatim. The
     /// envelope carries a <c>count</c> and no <c>request_id</c>.
     /// </summary>
@@ -676,6 +740,125 @@ internal static class Fixtures
         }
         """;
 
+    /// <summary>
+    /// The response to GET /v2/snapshot/locale/us/markets/stocks/tickers?tickers=AAPL,MSFT,
+    /// captured live on 2026-12-16 with a Business-plan key.
+    /// Reviewed before committing. The response contains no account identifier or URL.
+    /// </summary>
+    public const string StocksSnapshotsLive = """
+        {
+          "tickers": [
+            {
+              "ticker": "AAPL",
+              "todaysChangePerc": -0.35400390625000766,
+              "todaysChange": -1.160000000000025,
+              "updated": 1797462720000000000,
+              "day": {
+                "dv": "37048353.841976",
+                "o": 326.58,
+                "h": 329.585,
+                "l": 323.324,
+                "c": 326.57,
+                "v": 3.7048353e+07,
+                "vw": 325.97853
+              },
+              "lastQuote": {
+                "P": 343.1,
+                "S": 40,
+                "p": 310.12,
+                "s": 40,
+                "t": 1797454800015210849
+              },
+              "lastTrade": {
+                "i": "32846",
+                "p": 326.52,
+                "s": 120,
+                "t": 1797454799998378128,
+                "x": 15,
+                "ds": "120.0"
+              },
+              "fmv": 327.285,
+              "min": {
+                "dv": "240.584054",
+                "dav": "37048353.841976",
+                "av": 37048353,
+                "t": 1797462660000,
+                "n": 27,
+                "o": 327.349,
+                "h": 327.353,
+                "l": 327.285,
+                "c": 327.285,
+                "v": 240,
+                "vw": 327.29022
+              },
+              "prevDay": {
+                "o": 332.21,
+                "h": 333.38,
+                "l": 327.63,
+                "c": 327.68,
+                "v": 3.999063185419e+07,
+                "vw": 329.2492
+              }
+            },
+            {
+              "ticker": "MSFT",
+              "todaysChangePerc": -0.15155820782418924,
+              "todaysChange": -0.6399999999999864,
+              "updated": 1797462720000000000,
+              "day": {
+                "dv": "20322968.579069",
+                "o": 423.395,
+                "h": 426.204,
+                "l": 418.732,
+                "c": 421.853,
+                "v": 2.0322968e+07,
+                "vw": 423.00624
+              },
+              "lastQuote": {
+                "P": 444.75,
+                "S": 40,
+                "p": 402.05,
+                "s": 40,
+                "t": 1797454800014581585
+              },
+              "lastTrade": {
+                "i": "24298",
+                "p": 421.64,
+                "s": 100,
+                "t": 1797454798569096652,
+                "x": 15,
+                "ds": "100.0"
+              },
+              "fmv": 423.875,
+              "min": {
+                "dv": "183.0",
+                "dav": "20322968.579069",
+                "av": 20322968,
+                "t": 1797462660000,
+                "n": 43,
+                "o": 423.996,
+                "h": 424,
+                "l": 423.777,
+                "c": 423.867,
+                "v": 183,
+                "vw": 423.8429
+              },
+              "prevDay": {
+                "o": 434.045,
+                "h": 436.3,
+                "l": 421.42,
+                "c": 422.28,
+                "v": 3.1120702283224e+07,
+                "vw": 425.6837
+              }
+            }
+          ],
+          "status": "OK",
+          "request_id": "504ac82d4b3eed56ee4758a1d39a4d53",
+          "count": 2
+        }
+        """;
+
     /// <summary>The documented sample for GET /v2/snapshot/locale/us/markets/stocks/{direction}, verbatim.</summary>
     public const string StocksMovers = """
         {
@@ -736,6 +919,128 @@ internal static class Fixtures
               "updated": 1605195848258266000
             }
           ]
+        }
+        """;
+
+    /// <summary>
+    /// The response to GET /v2/snapshot/locale/us/markets/stocks/gainers,
+    /// captured live on 2026-12-16 with a Business-plan key.
+    /// Trimmed to the first two tickers.
+    /// Reviewed before committing. The response contains no account identifier or URL.
+    /// </summary>
+    public const string StocksMoversLive = """
+        {
+          "tickers": [
+            {
+              "ticker": "AMODW",
+              "todaysChangePerc": 355.2083333333334,
+              "todaysChange": 0.034100000000000005,
+              "updated": 1797459060000000000,
+              "day": {
+                "dv": "945692.0",
+                "o": 0.0081,
+                "h": 0.0609,
+                "l": 0.0081,
+                "c": 0.04,
+                "v": 945692,
+                "vw": 0.033243
+              },
+              "lastQuote": {
+                "P": 0.0456,
+                "S": 100,
+                "p": 0.0267,
+                "s": 100,
+                "t": 1797454722779081463
+              },
+              "lastTrade": {
+                "i": "26",
+                "p": 0.0437,
+                "s": 100,
+                "t": 1797454598399755934,
+                "x": 15,
+                "ds": "100.0"
+              },
+              "fmv": 0.0233,
+              "min": {
+                "dv": "16.0",
+                "dav": "945692.0",
+                "av": 945692,
+                "t": 1797459000000,
+                "n": 1,
+                "o": 0.0233,
+                "h": 0.0233,
+                "l": 0.0233,
+                "c": 0.0233,
+                "v": 16,
+                "vw": 0.0233
+              },
+              "prevDay": {
+                "o": 0.0095,
+                "h": 0.0097,
+                "l": 0.0078,
+                "c": 0.0096,
+                "v": 122133,
+                "vw": 0.009508
+              }
+            },
+            {
+              "ticker": "CSAI",
+              "todaysChangePerc": 144.2931937172775,
+              "todaysChange": 0.5512,
+              "updated": 1797462720000000000,
+              "day": {
+                "dv": "115782801.667548",
+                "o": 0.3989,
+                "h": 0.931,
+                "l": 0.364,
+                "c": 0.8245,
+                "v": 1.15782801e+08,
+                "vw": 0.8091
+              },
+              "lastQuote": {
+                "P": 1.02,
+                "S": 100,
+                "p": 1.01,
+                "s": 100,
+                "t": 1797456671747685482
+              },
+              "lastTrade": {
+                "c": [
+                  12
+                ],
+                "i": "953",
+                "p": 0.9332,
+                "s": 100,
+                "t": 1797458236122351711,
+                "x": 15,
+                "ds": "100.0"
+              },
+              "fmv": 0.942,
+              "min": {
+                "dv": "26384.0",
+                "dav": "115782801.667548",
+                "av": 115782801,
+                "t": 1797462660000,
+                "n": 25,
+                "o": 0.936,
+                "h": 0.941,
+                "l": 0.935,
+                "c": 0.941,
+                "v": 26384,
+                "vw": 0.93759
+              },
+              "prevDay": {
+                "o": 0.399,
+                "h": 0.4239,
+                "l": 0.3801,
+                "c": 0.382,
+                "v": 33348.6301,
+                "vw": 0.3938
+              }
+            }
+          ],
+          "status": "OK",
+          "request_id": "4748d4f876dde88174f6598b7de4c688"
         }
         """;
 
