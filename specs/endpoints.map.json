@@ -394,12 +394,12 @@
         "day":              { "name": "Day", "model": "SnapshotDay" },
         "prevDay":          { "name": "PreviousDay", "model": "SnapshotPreviousDay" },
         "min":              { "name": "Minute", "model": "SnapshotMinute" },
-        "lastQuote":        { "name": "LastQuote", "model": "SnapshotLastQuote" },
-        "lastTrade":        { "name": "LastTrade", "model": "SnapshotLastTrade" },
+        "lastQuote":        { "name": "LastQuote", "model": "SnapshotLastQuote", "summary": "The last quote for this ticker when your plan includes quotes. On plans without real-time consolidated data, the quote may be delayed or come from a single venue and may be older than the rest of the snapshot. On Business plans, <see cref=\"FairMarketValue\"/> provides the real-time fair market value." },
+        "lastTrade":        { "name": "LastTrade", "model": "SnapshotLastTrade", "summary": "The last trade for this ticker when your plan includes trades. On plans without real-time consolidated data, the trade may be delayed or come from a single venue and may be older than the rest of the snapshot. On Business plans, <see cref=\"FairMarketValue\"/> provides the real-time fair market value." },
         "todaysChange":     { "name": "TodaysChange" },
         "todaysChangePerc": { "name": "TodaysChangePercent" },
         "updated":          { "name": "UpdatedNanoseconds", "type": "long?", "summary": "The nanosecond Unix timestamp of the last update to this snapshot. The description declares a bare integer; every value overflows int32." },
-        "fmv":              { "name": "FairMarketValue" }
+        "fmv":              { "name": "FairMarketValue", "summary": "Massive's proprietary real-time fair market value, derived from multiple exchange feeds. Available only on Business plans and absent otherwise. The stocks snapshots omit the fair market value timestamp. The unified snapshot (<c>/v3/snapshot</c>) carries it as <c>fmv_last_updated</c>." }
       }
     },
 
