@@ -8,8 +8,8 @@ internal sealed class CaptureClient : IDisposable
 {
     private const string Origin = "https://api.massive.com";
     private const int MaxResponseBytes = 8 * 1024 * 1024;
-    // The owned HTTP client keeps its default 100-second timeout.
-    private const int MaxTimeoutMilliseconds = 100_000;
+    // The cap lets the capture deadline expire before HttpClient's default 100-second timer.
+    private const int MaxTimeoutMilliseconds = 90_000;
 
     private readonly HttpClient _client;
     private readonly int _timeoutMilliseconds;

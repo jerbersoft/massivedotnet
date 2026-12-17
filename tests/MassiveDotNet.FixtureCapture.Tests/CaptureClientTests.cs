@@ -127,11 +127,11 @@ public sealed class CaptureClientTests
         Assert.Equal(2, handler.Requests.Count);
     }
 
-    /// <summary>Requires a positive deadline at or below the HTTP client's default timeout.</summary>
+    /// <summary>Rejects deadlines outside the capture timeout range.</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
-    [InlineData(100_001)]
+    [InlineData(90_001)]
     public void RejectsOutOfRangeFetchTimeouts(int timeoutMilliseconds)
     {
         using SocketsHttpHandler handler = CaptureClient.CreateProductionHandler();
@@ -140,6 +140,13 @@ public sealed class CaptureClientTests
         {
             using CaptureClient client = new(handler, timeoutMilliseconds);
         });
+    }
+
+    /// <summary>Accepts the upper bound of the capture timeout range.</summary>
+    [Fact]
+    public void AcceptsMaximumFetchTimeout()
+    {
+        using CaptureClient client = new(CaptureClient.CreateProductionHandler(), 90_000);
     }
 
     /// <summary>Distinguishes an overall fetch timeout from caller cancellation after headers arrive.</summary>
