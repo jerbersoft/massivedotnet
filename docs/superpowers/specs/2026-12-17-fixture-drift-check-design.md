@@ -145,11 +145,12 @@ acceptance requires actual comparisons and zero drift and errors on each entitle
 ## Credential boundary and HTTP
 
 Send a Bearer header on the request to the fixed origin (D2). Disable automatic redirects
-and cookies. Fetch the first response only. An HTTP status other than 200 is an error
-reported by code. Use an 8 MiB response buffer limit, the HTTP client's default timeout and
-the caller's cancellation token. There is no pagination, redirect following or automatic
-retry. A successful response must parse as one valid JSON value with unique member names.
-The capture safety check also runs on check inputs before displaying paths from them.
+and cookies. Read the first response's headers before opening its body. Report a status
+other than 200 by numeric code without reading the body. Stream the 200 body with a cap
+of 8 MiB. Apply the HTTP client's default timeout and the caller's cancellation token
+throughout the fetch, including body reads. There is no pagination, redirect following or
+automatic retry. A successful response must parse as one valid JSON value with unique member
+names. The capture safety check also runs on check inputs before displaying paths from them.
 
 Before replacing source, inspect the raw body and each decoded JSON property name and string.
 Refuse the active key (ordinal substring), `apiKey=` (ordinal case-insensitive substring),

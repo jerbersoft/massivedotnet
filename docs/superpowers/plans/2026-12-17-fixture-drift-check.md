@@ -45,13 +45,13 @@ dotnet "$fixture_capture_tests/bin/Debug/net10.0/MassiveDotNet.FixtureCapture.Te
 
 | Task | Tool files under `tools/MassiveDotNet.FixtureCapture/` | Tests under `tests/MassiveDotNet.FixtureCapture.Tests/` |
 |---|---|---|
-| 1 | `MassiveDotNet.FixtureCapture.csproj`, `Program.cs`, `FixtureSource.cs`, `FixtureManifest.cs`, `fixtures.json` | `MassiveDotNet.FixtureCapture.Tests.csproj`, `FixtureSourceTests.cs`, `FixtureManifestTests.cs` |
+| 1 | `MassiveDotNet.FixtureCapture.csproj`, `Program.cs`, `FixtureSource.cs`, `FixtureManifest.cs`, `fixtures.json`, and root `MassiveDotNet.slnx` | `MassiveDotNet.FixtureCapture.Tests.csproj`, `FixtureSourceTests.cs`, `FixtureManifestTests.cs` |
 | 2 | `JsonShape.cs` | `JsonShapeTests.cs` |
 | 3 | `CaptureCredentials.cs`, `CaptureClient.cs`, `CaptureGuard.cs` | `CaptureCredentialsTests.cs`, `CaptureClientTests.cs`, `CaptureGuardTests.cs`, `RecordingHandler.cs` |
 | 4 | `CaptureApplication.cs`, `Program.cs` | `CheckCommandTests.cs`, `CommandWorkspace.cs` |
-| 5 | `FixtureRefresh.cs`, `FixtureSource.cs`, `CaptureApplication.cs` | `FixtureSourceTests.cs`, `FixtureRefreshTests.cs`, `RefreshCommandTests.cs` |
-| 6 | `MassiveDotNet.slnx`, `CLAUDE.md`, `CHANGELOG.md` at the root | `ProjectWiringTests.cs` |
-| 7 | Temporary local changes to the existing REST `Fixtures.cs` | Existing `ReferenceSecFilingsTests.cs` |
+| 5 | `FixtureRefresh.cs`, `FixtureSource.cs`, `CaptureApplication.cs` | `FixtureSourceTests.cs`, `FixtureRefreshTests.cs`, `RefreshCommandTests.cs`, `CheckCommandTests.cs` |
+| 6 | `CLAUDE.md` and `CHANGELOG.md` at the root | `ProjectWiringTests.cs` |
+| 7 | Temporary local changes to the existing REST `Fixtures.cs`. Edit `fixtures.json` only for a verified selector correction, an evidenced presence-only `sampleKeys` allowance, or a demonstrably unrepresentative row. | Existing `ReferenceSecFilingsTests.cs` |
 
 ## Task 1 · Manifest and source inventory
 
@@ -61,7 +61,15 @@ dotnet "$fixture_capture_tests/bin/Debug/net10.0/MassiveDotNet.FixtureCapture.Te
   three centrally versioned test references in the test project. Reference the new tool from the
   tests and add `InternalsVisibleTo Include="MassiveDotNet.FixtureCapture.Tests"` in the tool.
   Use each project name as its root namespace. Start `Program.cs` with `return 2;` until Task 4
-  wires the entry point. Restore the new project graph against the installed package cache.
+  wires the entry point. In the same step add these members to `MassiveDotNet.slnx` so
+  `BuildGateTests.TheSolutionListsExactlyTheProjectsOnDisk` stays green.
+
+  | Solution folder | Project path |
+  |---|---|
+  | `/tools/` | `tools/MassiveDotNet.FixtureCapture/MassiveDotNet.FixtureCapture.csproj` |
+  | `/tests/` | `tests/MassiveDotNet.FixtureCapture.Tests/MassiveDotNet.FixtureCapture.Tests.csproj` |
+
+  Restore the new project graph against the installed package cache.
 
 ```bash
 fixture_capture_feed=$(mktemp -d)
@@ -69,9 +77,9 @@ dotnet restore tests/MassiveDotNet.FixtureCapture.Tests --source "$fixture_captu
 rmdir "$fixture_capture_feed"
 ```
 
-If the required packages are absent, report `dotnet restore MassiveDotNet.slnx` once the
-projects are included in the solution, or `dotnet restore tests/MassiveDotNet.FixtureCapture.Tests`
-for this task alone, for the controller to run with network access.
+If the sandbox cannot restore the new projects, the controller runs
+`dotnet restore tests/MassiveDotNet.FixtureCapture.Tests -p:NuGetAudit=false` with network
+access before this task's `--no-restore` build. This restores both new project files.
 
 - [ ] Add these tests, run the task build and record RED.
 
@@ -81,18 +89,25 @@ for this task alone, for the controller to run with network access.
 | `FixtureSourceTests.RefusesUnsupportedDuplicateAndUnterminatedConstants` | Theory using `public const string Sample = "{}";`, two valid declarations of `Sample`, and a three-quote opening with no close. All throw `FormatException` with `Invalid fixture source.`. A permissive scan silently drops or replaces a declaration. |
 | `FixtureManifestTests.ManifestCoversEveryRestFixture` | From the test assembly's path walk to `MassiveDotNet.slnx`. Read the real source and manifest. Compare name sets from the manifest, `FixtureSource`, and an independent regex matching `public const string NAME` declaration lines. Removing `ReferenceSecFiling` from a test copy or adding `UnlistedFixture` to the source copy must cause `RequireCoverage` to throw `Fixture manifest does not match Fixtures.cs.`. A partial manifest passes only if coverage is skipped. |
 | `FixtureManifestTests.RejectsIncompleteRowsAndDuplicateNames` | Theory covering a duplicate name, duplicate JSON key, version `2`, absent `refreshReason` with false, disabled row with a target, an unknown property and a whitespace-only reason. Exact exception message `Invalid fixture manifest.`. A permissive parser accepts at least one case. |
-| `FixtureManifestTests.RejectsTargetsThatCanChangeOriginOrCarryCredentials` | Theory using `https://example.invalid/a`, `//example.invalid/a`, `/%5Ca`, `/%2E%2E/a`, `/a#fragment`, `/a?%2561piKey=x`, `/a?CuRsOr=x` and `/a?x=%q0`. Each fails validation. A raw-prefix-only check admits an encoded forbidden form. |
+| `FixtureManifestTests.RejectsTargetsThatCanChangeOriginOrCarryCredentials` | Theory using `https://example.invalid/a`, `//example.invalid/a`, `/%252Fexample.invalid/a`, `/%5Ca`, `/%2E%2E/a`, `/a#fragment`, `/a?%2561piKey=x`, `/a?CuRsOr=x`, `/a?x=%q0`, `/a?x=%25q0`, `/a?x=%255C`, `/a?x=%2520`, `/a?x=%250A` and `/a?x=%2523fragment`. Each throws `Invalid fixture manifest.`. A check limited to raw input, path segments or query keys admits at least one case. |
+| `FixtureManifestTests.PreservesTheValidatedEscapedTarget` | `/v3/reference/options/contracts/O%3AAAPL211119C00085000?as_of=2021-11-01` loads with its `Target` unchanged. Passing the decoded spelling to the caller loses `%3A`. |
+| `FixtureManifestTests.ValidatesAndResolvesSampleArrayPointers` | With `{"a/b":{"~key":[[],[1]]},"*":[],"":[]}`, resolve `""` to the root, `/a~1b/~0key/1` to `[1]`, `/*` and `/` to `[]`. On `[[1]]`, `/0` selects `[1]` and `/00`, `/-`, `/1`, `/2147483648` and `/-1` are unresolved. Manifest rows with `results`, `#/results`, `/a~2b` or `/a~` throw `Invalid fixture manifest.`. Treating a pointer as a comparison path or silently accepting a bad escape fails. |
 
 - [ ] Implement the following interfaces. Use `JsonDocument` plus explicit field checks. Convert
   parse failures to the fixed `FormatException` messages. Reject duplicate keys at every manifest
   object. An enabled row has exactly `name`, `target`, `plan`, `refresh` plus
   `refreshReason` iff false, and optional `sampleArray` and `sampleKeys`. A disabled row
-  has exactly `name` and `reason`. Accept `sampleArray` as an RFC 6901 pointer and
-  `sampleKeys` as an object mapping non-root comparison paths to nonblank reasons.
-  For route validation, split path and query at the first `?`, require a single leading
-  `/`, inspect path segments and query keys at each percent-decoding step, and verify the final
-  resolved URI has scheme HTTPS, host `api.massive.com`, port 443, empty user info and
-  empty fragment. Use the supplied escaped target for the request after validation.
+  has exactly `name` and `reason`. Validate `sampleArray` with `SamplePointer.IsValid` and
+  accept `sampleKeys` as an object mapping non-root comparison paths to nonblank reasons.
+  Check the complete target, including query values, before decoding and after each percent
+  decode until stable. At each layer reject `#`, backslashes, whitespace, control characters
+  and malformed percent escapes anywhere in the target. Split at the first `?`. Require
+  exactly one leading `/` and reject authority syntax and `.` or `..` path segments, including
+  when a decoding layer exposes them. Split query fields at `&` and take the key before the
+  first `=`. Reject `apiKey` and `cursor` using ordinal case-insensitive comparison. After all
+  layers pass, resolve the supplied escaped target against `https://api.massive.com` and verify
+  scheme `https`, host `api.massive.com`, port 443, empty user info and empty fragment. Keep
+  that supplied escaped target in `FixtureEntry.Target` for the request.
 
 ```csharp
 internal sealed record FixtureEntry(
@@ -103,10 +118,21 @@ internal sealed record FixtureEntry(
 internal static IReadOnlyList<FixtureEntry> Load(string json);
 internal static void RequireCoverage(IReadOnlyList<FixtureEntry> rows, IEnumerable<string> names);
 
+// SamplePointer, in FixtureManifest.cs
+internal static bool IsValid(string pointer);
+internal static bool TryResolve(JsonElement root, string pointer, out JsonElement value);
+
 // FixtureSource
 internal static FixtureSource Parse(byte[] bytes);
 internal IReadOnlyDictionary<string, string> Bodies { get; }
 ```
+
+  Use the same RFC 6901 token parser in both `SamplePointer` methods. The empty string
+  selects the root. Otherwise split on `/` after the leading slash and decode `~1` as `/`
+  and `~0` as `~` in one pass. Reject other tilde sequences and URI-fragment form. Match
+  object keys ordinally, including empty keys. For arrays accept `0` or a decimal index with
+  no leading zero, using ASCII digits. Return false for an invalid pointer, a missing key,
+  `-`, an out-of-range index, or traversal through a scalar. An asterisk is an ordinary key.
 
   A coverage failure throws `FormatException` with `Fixture manifest does not match Fixtures.cs.`.
   Test the two set differences directly so unit-test failure output names absent rows and extra
@@ -219,8 +245,16 @@ internal IReadOnlyDictionary<string, string> Bodies { get; }
   | StocksTradesLastPage | Hand-written terminal page for traversal. |
   | Unauthorized | Hand-written authentication error envelope. |
 
-- [ ] Run the task build and tests. **Done.** Every current fixture is accounted for.
-  Invalid and incomplete input fails before any request path exists.
+- [ ] Run the task build and tests. With the existing REST test project's assets restored,
+  verify the solution membership gate directly.
+
+```bash
+dotnet test tests/MassiveDotNet.Rest.Tests --no-restore -m:1 -nodeReuse:false -p:UseSharedCompilation=false -p:NuGetAudit=false \
+  --filter 'FullyQualifiedName=MassiveDotNet.Rest.Tests.BuildGateTests.TheSolutionListsExactlyTheProjectsOnDisk'
+```
+
+  **Done.** Every current fixture is accounted for. Invalid and incomplete input fails before
+  any request path exists. Both projects are in `MassiveDotNet.slnx` and the membership gate passes.
 
 ## Task 2 · Compare observed JSON shapes
 
@@ -238,6 +272,7 @@ internal IReadOnlyDictionary<string, string> Bodies { get; }
 | `NullOnlyAndEmptyArraySupplyNoItemKind` | `{"a":null,"b":[]}` versus `{"a":2,"b":[{"x":3}]}` gives the non-null and item advisories at `$/a` and `$/b/*` and the null-absent advisory at `$/a`. An empty array provides no item kind or `NEW` at `x`. |
 | `MixedKindsKeepObjectAndArrayChildren` | `[{"a":1},[true],4]` versus `[{"a":"s"},[false],"s"]` reports drift `KIND $/* - fixture Array, Number, Object, live Array, Object, String` and `KIND $/*/a - fixture Number, live String`. Replacing a mixed node with one kind suppresses a change. |
 | `EscapesPathSegmentsAndTreatsOnlyRootNextUrlAsOptional` | `{"next_url":"a","a/b~*":{"next_url":"b"}}` versus `{"a/b~*":{}}` gives `MISSING $/a~1b~0~2/next_url - fixture field absent live` and `SAMPLE $/next_url - fixture field absent in this sample`. A name-wide cursor exemption or ambiguous paths fails. |
+| `EscapesRenderedComparisonPathsAfterOrdinalSorting` | Compare `{}` with `{"lineA":1,"line\nbreak":2}`. In order, the two `NEW` findings have paths `$/line` plus a literal LF plus `break`, then `$/lineA`. `EscapePathForDisplay` renders them as `$/line\nbreak` and `$/lineA`, with no literal LF in either string. Sorting after escaping reverses the findings. |
 | `RefusesDuplicateJsonMemberNames` | `JsonShape.Read` throws `JsonException` for `{"r":[{"x":1,"x":"2"}]}`. A last-value-wins parser makes the kind depend on order. |
 
 - [ ] Add `JsonShape.cs` with `internal static JsonDocument Read(ReadOnlyMemory<byte> utf8)` and
@@ -247,59 +282,90 @@ internal IReadOnlyDictionary<string, string> Bodies { get; }
   presence counts from the design. Count objects separately from non-object members at a
   mixed node. In `Read`, parse with strict JSON syntax, depth 64 and duplicate names rejected.
   Return the document to be disposed by its caller. If live is null-only
-  and that null is already drift, emit `NULL` alone at that node. If converting shape paths
-  to display strings, escape control characters at display time, after ordinal sorting.
-  For the two findings of code `UNOBSERVED` at the same path, use ordinal detail as the
-  last sort key.
+  and that null is already drift, emit `NULL` alone at that node. Sort unescaped `Path`, then
+  `Code`, then `Detail` ordinally. Add `internal static string EscapePathForDisplay(string path)`
+  to `JsonShape`. Use `JsonEncodedText.Encode(path).ToString()` to JSON-escape the already
+  sorted path at render time, leaving out the surrounding JSON string quotes. Keep `Path`
+  unescaped for sorting and for matching `sampleKeys` after the `~0`, `~1` and `~2` segment escapes.
 
 - [ ] Rebuild and run. **Done.** The comparison sees every observed kind, reports the first
   differing path for absent branches and leaves ordinary value changes green.
 
 ## Task 3 · Credentials, HTTP and capture guard
 
-- [ ] Add the following tests. `RecordingHandler` is a test-only `HttpMessageHandler` that
-  stores method, URI and Authorization for each request and returns a response supplied by the
-  test. Give it a queue or a function so more than one response can be scripted. Each handler
-  is private to one test.
+- [ ] Add the following tests. `RecordingHandler` is a test-only `HttpMessageHandler` with
+  `internal RecordingHandler(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> respond)`
+  and `internal IReadOnlyList<RecordedRequest> Requests { get; }`. Record each request before
+  calling `respond`. `RecordedRequest` carries `HttpMethod Method`, `Uri Uri`,
+  `AuthenticationHeaderValue? Authorization` and `byte[]? Content`. Copy content with the request
+  token while the request is alive. Record null for no content and an empty array for present,
+  zero-length content. Script multiple responses with a queue in the test's callback. Each
+  handler is private to one test.
 
 | Test | Assertion and intended RED |
 |---|---|
 | `CaptureCredentialsTests.EnvironmentWinsAndFallbackUsesOnlyNamedAssignments` | Inject environment key `from-env` and fallback lines `# MASSIVE_API_KEY=ignored`, `OTHER=value`, ` MASSIVE_API_KEY = 'from-settings' `, `MASSIVE_PLAN="BuSiNeSs"`. Assert key `from-env`, plan `business`. With a blank env key, assert `from-settings`. When both variables are in env the fallback delegate is never called. Inverted precedence or eager settings I/O fails. |
+| `CaptureCredentialsTests.ReadsSettingsOnceAndTreatsBlankAssignmentsAsAbsent` | With blank env values and fallback lines `MASSIVE_API_KEY='  '` and `MASSIVE_PLAN=`, assert `ResolvePlan()` returns `personal` and `RequireKey()` throws `MASSIVE_API_KEY is required.`. Call both again and assert the settings delegate was invoked once and its result was enumerated once. A reread or treating a blank quoted value as a token fails. |
 | `CaptureCredentialsTests.MissingAndInvalidCredentialsHaveFixedMessages` | Assert `MASSIVE_API_KEY is required.` for missing key, `MASSIVE_API_KEY has an invalid Bearer token format.` for `bad key`, `MASSIVE_PLAN must be personal or business.` for `test-invalid-plan`. An unset plan reads `personal`. An exception that echoes input fails the exact assertion. |
-| `CaptureClientTests.SendsOneBearerGetAndDoesNotFollowCursor` | `/v3/reference/tickers/types?asset_class=stocks&locale=us` becomes the exact HTTPS Massive URI. One GET, header `Bearer fixture-test-token`, empty request body, response `{"next_url":"https://example.invalid/elsewhere","results":[{}]}`. A second request, query authentication or parsed SDK model fails. |
-| `CaptureClientTests.ProductionHandlerDisablesRedirectsAndCookies` | Construct the handler via its factory, inspect `AllowAutoRedirect` and `UseCookies`, assert both false. Defaults fail. The test sends no request with this handler. |
-| `CaptureClientTests.FailedStatusAndTransportDoNotExposeServerText` | Stub a `302` with a different-host Location, `403`, `429`, and a thrown `HttpRequestException("fixture-test-token")`. Responses report exactly `HTTP 302.`, `HTTP 403.`, `HTTP 429.`, and `Request failed.`. An error that reads the body into diagnostics or follows a redirect fails. |
-| `CaptureClientTests.RefusesResponsesPastTheBufferLimit` | Use a response containing `8 * 1024 * 1024 + 1` bytes. Expect `Request failed.`. The default buffer would accept it. |
+| `CaptureCredentialsTests.DoesNotTrimUnmatchedQuotes` | Fallback `MASSIVE_API_KEY='fixture-test-token` throws `MASSIVE_API_KEY has an invalid Bearer token format.` and `MASSIVE_PLAN='business"` throws `MASSIVE_PLAN must be personal or business.`. Trimming quote characters independently accepts a malformed assignment. |
+| `CaptureClientTests.SendsOneBearerGetAndDoesNotFollowCursor` | `/v3/reference/tickers/types?asset_class=stocks&locale=us` becomes `https://api.massive.com/v3/reference/tickers/types?asset_class=stocks&locale=us`. Assert one recorded GET with `Authorization` equal to `Bearer fixture-test-token` and `Content` null. Compare the returned bytes to UTF-8 `{"next_url":"https://example.invalid/elsewhere","results":[{}]}`. A second request, query authentication, request content or parsed SDK model fails. |
+| `CaptureClientTests.ProductionHandlerDisablesRedirectsAndCookies` | Construct the handler via its factory. Assert `AllowAutoRedirect` and `UseCookies` are false and `MaxResponseDrainSize` is 0. Defaults allow redirects, cookies and draining on disposal. The test sends no request with this handler. |
+| `CaptureClientTests.FailedStatusAndTransportDoNotExposeServerText` | Stub a `302` with a different-host Location, `403`, `429`, and a thrown `HttpRequestException("fixture-test-token")`. Assert `CaptureRequestException.StatusCode` is 302, 403, 429 or null with exact messages `HTTP 302.`, `HTTP 403.`, `HTTP 429.` and `Request failed.`. Following a redirect or echoing transport details fails. |
+| `CaptureClientTests.ReportsNonOkStatusWithoutReadingAnOversizedBody` | A `403` response advertises `Content-Length: 8388609` and has content that fails if opened or read. Assert `CaptureRequestException.StatusCode` is 403, message `HTTP 403.` and zero body accesses. Buffered completion can fail before making the status available. |
+| `CaptureClientTests.RefusesResponsesPastTheBufferLimit` | With the same client, stream two `200` responses without `Content-Length`, one of 8388608 bytes and one of 8388609 bytes. Assert the former returns all bytes and the latter throws `CaptureRequestException` with null status and `Request failed.`. A header-only limit accepts the second response. |
+| `CaptureClientTests.FetchTimeoutAndCallerCancellationCoverTheResponseBody` | Return `200` headers immediately and a content stream whose reads wait for cancellation. Set the test client's `Timeout` to one second with target-typed `new(0, 0, 1)`. Without caller cancellation expect `CaptureRequestException` with null status and `Request failed.`. In a separate call cancel the caller token when the read starts and expect `OperationCanceledException`. A timeout that stops at headers leaves the read waiting. |
 | `CaptureGuardTests.RejectsRawEscapedAndEncodedSecrets` | With key `fixture-test-token` refuse `{"request_id":"fixture-test-token"}`, `{"x":"fixture-test-\u0074oken"}`, `{"x":"fixture-test-%2574oken"}`, `{"x":"https://example.invalid/?%2561piKEY%253Dother"}`, and `{"fixture-test-token":1}`. The exception says only `Response contains sensitive data.`. A raw-only scanner misses escaped forms. |
-| `CaptureGuardTests.RejectsAccountIdentifiersAndKeepsPublicIdentifiers` | Refuse `{"x":[{"AcCoUnT_Id":17}]}`, `{"account-number":null}`, `{"x":"https://example.invalid/a?user_id=1"}` and `{"x":"https://example.invalid/accounts/123"}`. Accept `{"ticker":"AAPL","cik":"0000320193","filing_id":"public-filing","request_id":"r"}`. A top-level-only scan or broad identifier wildcard fails. |
+| `CaptureGuardTests.RejectsNestedPercentEscapesInRawText` | `EnsureRawTextSafe` with key `fixture-test-token` refuses raw text `fixture-test-%2574oken` and `%2561piKEY%253Dother` with `Response contains sensitive data.`. Decoding only JSON strings misses both raw-text cases. |
+| `CaptureGuardTests.RejectsAccountIdentifiersAndKeepsPublicIdentifiers` | Refuse `{"x":[{"AcCoUnT_Id":17}]}`, `{"account-number":null}`, `{"x":"https://example.invalid/a?user_id=1"}`, `{"x":"https://example.invalid/accounts/123"}`, `{"x":"/a?user_id=1"}`, `{"x":"?user_id=1"}` and `{"x":"a?%2575ser%255fid=1"}`. Accept `{"ticker":"AAPL","cik":"0000320193","filing_id":"public-filing","request_id":"r","x":"/a?cik=1"}`. An absolute-only query scan or broad identifier wildcard fails. |
 
-- [ ] Implement `CaptureCredentials.cs` with `ResolvePlan()` and `RequireKey()` on an
+- [ ] Implement `CaptureCredentials.cs` with `internal string ResolvePlan()` and
+  `internal string RequireKey()` on an
   internal `CaptureCredentials(Func<string, string?> environment, Func<IEnumerable<string>> settings)`.
-  Trim env values, then parse the first matching assignment by splitting at its first
-  `=`, comparing names ordinally and removing one matching pair of single or double
-  quotes around a trimmed value. Ignore blank lines and lines starting with `#`. Treat a
-  missing file as empty settings in the production adapter. Memoize the injected
-  settings only when first needed. Use RFC 6750 Bearer token characters (ASCII alphanumeric
+  Use a nonblank trimmed environment value before consulting the fallback for that variable.
+  Ignore blank lines and lines starting with `#` after trimming. Split at the first `=`,
+  match the trimmed name ordinally, and use its first assignment. Trim the value and remove
+  one matching outer pair of single or double quotes. Leave unmatched or mismatched quotes
+  in place for validation. Blank or whitespace-only values after quote removal are absent.
+  Call the injected settings delegate and materialize its lines once on first fallback.
+  Production uses the fixed checkout-root `.env`, with a missing file treated as empty.
+  Default the plan to `personal` and return `personal` or `business` in lowercase after
+  ordinal case-insensitive validation. Use RFC 6750 Bearer token characters (ASCII alphanumeric
   and `-._~+/`, then optional trailing `=`) and require a nonempty token before padding.
-  Expose only fixed failure messages.
+  Use `CaptureCredentialsException` for the three fixed diagnostics in the tests.
 
-- [ ] Implement `CaptureClient.cs` with `CreateProductionHandler()` returning
-  `SocketsHttpHandler` configured as in the tests, and
-  `FetchAsync(string target, string key, CancellationToken cancellationToken)` on an internal
-  client wrapping an injected `HttpClient`. Set the client buffer cap to `8 * 1024 * 1024`
-  bytes before sending, keep the default timeout and use the default buffered completion mode.
-  A per-request timeout is `Request failed.`. Caller-requested cancellation propagates.
-  The return value is the response body bytes. Dispose request and response. Reserve
-  application-controlled exception messages for `HTTP <code>.` and `Request failed.`.
-  The runner handles cancellation separately and supplies an already validated target.
+- [ ] Implement `CaptureClient.cs` with `internal CaptureClient(HttpClient client)`,
+  `internal static SocketsHttpHandler CreateProductionHandler()` with redirects and cookies
+  disabled and `MaxResponseDrainSize = 0` to prevent background body reads on disposal,
+  and `internal Task<byte[]> FetchAsync(string target, string key,
+  CancellationToken cancellationToken = default)`. The runner owns the injected client and
+  supplies the validated escaped target. Send one Bearer GET to `https://api.massive.com`
+  with `HttpCompletionOption.ResponseHeadersRead`. For any status other than 200 throw
+  `CaptureRequestException` immediately, without opening or reading the content.
+  For 200, stream the body and enforce the cap of `8 * 1024 * 1024` (8388608) bytes during
+  reads, even without `Content-Length`. Return the body bytes on success. Keep the production
+  `HttpClient.Timeout` default of 100 seconds. Link the caller's token and set
+  `CancelAfter(client.Timeout)` before sending, then use that linked token through the final
+  body read. Dispose request, response, stream and linked token source.
+  `CaptureRequestException` has `internal int? StatusCode { get; }`. A non-200 sets that
+  property and has the fixed message `HTTP <code>.` with invariant decimal digits. A transport
+  or body I/O failure, cap breach or timeout has null status and `Request failed.`. Propagate
+  caller-requested cancellation as `OperationCanceledException`. The runner maps these typed
+  failures without using server text or underlying exception messages.
 
-- [ ] Implement `CaptureGuard.EnsureSafe(JsonElement root, string rawJson, string key)`.
-  Walk each property name and string token, apply the design's exact account-name set and
-  credential checks, and examine the raw text for the key and `apiKey=`. Inspect URL query
-  key names and the path segments specified in the design in decoded string values with an
-  absolute HTTP(S) URL. For percent escapes, repeatedly unescape while the string changes
-  and shrinks, checking each spelling. Decode JSON strings through the DOM before checking
-  escaped forms. Throw only `Response contains sensitive data.` for a refusal.
+- [ ] Implement `internal static void CaptureGuard.EnsureSafe(JsonElement root, string rawJson,
+  string key)` and `internal static void CaptureGuard.EnsureRawTextSafe(string rawText, string key)`
+  as members of `CaptureGuard`. Apply `EnsureRawTextSafe` to the raw JSON. In the raw text,
+  decoded property names and decoded string values, look for the key as an ordinal substring
+  and `apiKey=` as an ordinal case-insensitive substring. Check the original spelling and each
+  successive percent-decoded form until stable, including nested escapes in the raw text.
+  In decoded property names and URL query keys, reject `account`, `accountid`, `accountidentifier`,
+  `accountnumber`, `userid`, `organizationid` and `subscriptionid` after ignoring ASCII case,
+  hyphens and underscores. Inspect query syntax in string values at every decoding layer, for
+  absolute and relative URLs including query-only references. Take the query after `?` and
+  before `#`, split at `&` and inspect each key before the first `=`. In absolute HTTP(S) URLs
+  also refuse a nonempty identifier segment immediately after `/account/` or `/accounts/`.
+  Use the DOM for JSON string unescaping. Throw `SensitiveCaptureException` with only
+  `Response contains sensitive data.` for a refusal.
 
 - [ ] Build and run. **Done.** The transport has a fixed credential destination, and the
   guard refuses encoded credential and account fields using body-free diagnostics.
@@ -307,10 +373,12 @@ internal IReadOnlyDictionary<string, string> Bodies { get; }
 ## Task 4 · Check command and exit contract
 
 - [ ] Add the tests in `CheckCommandTests.cs`. `CommandWorkspace.cs` creates a temporary
-  root, minimal source and manifest at the design's relative paths, two output writers and
-  injected credential and handler delegates. Dispose it after each test. Use xUnit's
-  cancellation token. Unless stated otherwise, the manifest names one eligible fixture
-  `Sample` with target `/sample`, plan `any`, `refresh: true` and body `{"x":1}`.
+  root with `tests/MassiveDotNet.Rest.Tests/Fixtures.cs` and
+  `tools/MassiveDotNet.FixtureCapture/fixtures.json`, two output writers and injected
+  environment, settings and `RecordingHandler` factory delegates. Dispose it after each
+  test. Use xUnit's cancellation token. Unless stated otherwise, inject key
+  `fixture-test-token` and plan `personal`. The manifest names one eligible fixture `Sample`
+  with target `/sample`, plan `any`, `refresh: true` and body `{"x":1}`.
 
 | Test | Assertion and intended RED |
 |---|---|
@@ -318,30 +386,53 @@ internal IReadOnlyDictionary<string, string> Bodies { get; }
 | `CheckReturnsOneForAChangedKind` | Stub `{"x":"1"}`. Stdout is `DRIFT Sample`, `  KIND $/x - fixture Number, live String`, `Checked 1, drift 1, skipped 0, errors 0.`. Exit 1. A checker that prints drift but exits 0 fails. |
 | `CheckContinuesAfterRequestErrorsAndSortsRows` | Supply rows `Zulu`, `Alpha` and `Other` in that order. `Alpha` gets 403, `Other` changes kind and `Zulu` matches. Assert lines start `ERROR Alpha - HTTP 403.`, `DRIFT Other`, then `OK Zulu` with the `Other` detail in place. Summary `Checked 2, drift 1, skipped 0, errors 1.`, exit 2, three requests. An early abort or exit 1 loses the transport error. |
 | `CheckSkipsExcludedRowsAndRowsOnTheOtherPlan` | On personal with eligible `Sample`, disabled `Disabled` having reason `Derived page.` and business `Other`, assert one request, `SKIP Disabled - Derived page.`, `SKIP Other - Requires MASSIVE_PLAN=business.` and summary `Checked 1, drift 0, skipped 2, errors 0.`. Single `--fixture Other` sends no request, prints that skip and exits 2. |
+| `CheckRedactsEarlySkipsBeforeWriting` | Disabled `Alpha` with reason `Uses fixture-test-token.` sorts before eligible `Sample`. Assert stdout starts with `SKIP Alpha - Uses [redacted].`, then `OK Sample`, with one request. Neither writer contains `fixture-test-token`. Printing a skip before key resolution leaks the key. |
+| `CheckRendersComparisonPathsAsSingleJsonEscapedLines` | With fixture `{}` and live `{"lineA":1,"line\nbreak":2}`, assert the indented `NEW $/line\nbreak - live field` and `NEW $/lineA - live field` each occupy one line and occur in that order. Rendering an unescaped path or sorting after escaping fails. |
 | `AnEmptyLiveSampleCannotReportACleanShape` | With `sampleArray: "/results"`, compare `{"results":[{"x":1}]}` with `{"results":[]}`. Expect `ERROR Sample - Empty response sample.`, summary `Checked 0, drift 0, skipped 0, errors 1.` and exit 2. Comparison on the empty set cannot stand in for coverage. |
 | `RejectsAConfiguredArrayPointerWithNoFixtureItems` | With `sampleArray: "/results"` and fixture `{"results":[]}`, assert exit 2, stderr `Invalid fixture manifest.` and zero requests. Validating only the live response sends a pointless request. |
+| `CheckPreflightsEveryEligibleFixtureBeforeTheFirstRequest` | `Alpha` is a valid eligible row. Eligible `Zulu` has either malformed JSON `{` or body `{"results":[]}` with pointer `/results`. Assert exit 2, empty stdout, zero requests and no handler construction. Stderr is respectively `Invalid fixture source.` or `Invalid fixture manifest.`. Per-row validation in the fetch loop sends `Alpha` first. |
 | `InvalidInputsNeverEchoArgumentsOrResponseBodies` | Theory for unknown flag `--fixture-test-token`, unknown fixture selected by the name `fixture-test-token`, malformed response containing that text and a valid response with that text in a property name. Expect the relevant fixed message below, exit 2, and neither writer contains the marker. No request for either invalid CLI case. |
-| `AllSkippedCannotReportACleanCheck` | Manifest with one disabled row. Assert `Checked 0, drift 0, skipped 1, errors 0.`, exit 2, and no credential or handler access. Returning success based on drift count alone fails. |
+| `AllSkippedCannotReportACleanCheck` | Manifest with one disabled row. Assert `Checked 0, drift 0, skipped 1, errors 0.`, exit 2, and zero calls to the environment, settings and handler delegates. In the wrong-plan-only variant, supply `personal` for `MASSIVE_PLAN` from env and assert no `MASSIVE_API_KEY`, settings or handler access. Resolving a key or returning success fails. |
+| `NullRepositoryRootUsesTheAppContextWalk` | Call `RunAsync` with a null root, `check --fixture ReferenceSecFiling`, synthetic environment values, a settings delegate that throws if called and a stub 403. Assert one GET to `https://api.massive.com/v1/reference/sec/filings/0001683168-26-006873`, `ERROR ReferenceSecFiling - HTTP 403.` and exit 2. A null-root rejection cannot reach the stub. |
+| `RefreshIsNotYetAvailable` | `refresh --fixture Sample` with an injected root that does not exist returns 2, writes `Refresh is not yet available.` on stderr, leaves stdout empty and calls none of the injected environment, settings or handler delegates. Workspace lookup or usage output is premature. |
 
 - [ ] Implement the entry point around
   `internal static Task<int> CaptureApplication.RunAsync(string[] args, string? repositoryRoot,
   TextWriter output, TextWriter error, Func<string, string?> environment,
-  Func<IEnumerable<string>> settings, Func<HttpMessageHandler> handler,
-  CancellationToken cancellationToken)`.
+  Func<IEnumerable<string>>? settings, Func<HttpMessageHandler> handler,
+  CancellationToken cancellationToken = default)`.
   The only check forms are `check` and `check --fixture NAME`, with exact lowercase tokens.
-  Parse the refresh form now and connect it in Task 5. Validate source and complete manifest
-  coverage before credential access. A named row is selected by an ordinal match. For an
-  eligible row with `sampleArray`, resolve the pointer in the fixture and require a nonempty
-  array before issuing its request. Resolve it in the response to detect a present empty array.
-  Parse both documents with `JsonShape.Read` and run the guard before reporting any path.
-  A source JSON parse failure is
-  `Invalid fixture source.`; an invalid array pointer in source is `Invalid fixture manifest.`.
-  Check processes rows sequentially. Resolve the plan only when an enabled row was selected,
-  and the key and handler only when there is a request to send. All rows with plan `any`
-  qualify under either plan. Catch expected I/O, HTTP, JSON and cancellation failures with
-  fixed messages, and ensure the process boundary cannot print an unhandled exception with
-  raw input. Replace any occurrence of the active key in a rendered output line with
-  `[redacted]` before writing.
+  Parse `refresh --fixture NAME` now. Until it is connected, a valid refresh form exits 2
+  with `Refresh is not yet available.` on stderr before any workspace or credential access.
+  For a null `repositoryRoot`, use the CodeGen walk from `AppContext.BaseDirectory` up to
+  the first directory containing `MassiveDotNet.slnx`. Use a supplied root directly.
+  If `settings` is null, provide a lazy checkout-root `.env` adapter to `CaptureCredentials`.
+  A missing file is empty. Other settings I/O failures use `Could not read credential settings.`.
+
+  Validate the source declarations, every manifest row and complete coverage before plan or
+  key lookup. Select a named row by ordinal match. Resolve `MASSIVE_PLAN` only when an enabled
+  row was selected. All rows with plan `any` qualify under either plan. Before the first HTTP
+  request, preflight every selected eligible row by parsing its fixture body with `JsonShape.Read`
+  and resolving any `sampleArray` via `SamplePointer.TryResolve`. Require it to select a nonempty
+  array in the fixture. Any parse or pointer failure aborts the entire check with exit 2 and
+  `Invalid fixture source.` or `Invalid fixture manifest.` respectively on stderr. Parse each
+  response with `JsonShape.Read` and run `CaptureGuard.EnsureSafe` on both inputs before reporting
+  comparison paths. Resolve the same pointer in the response. A present empty array is a row
+  error. Compare a missing or wrong-kind live value as usual.
+
+  Process rows sequentially in ordinal name order. Buffer early `SKIP` lines until the active
+  key has been resolved on a run that will fetch. If startup or key resolution fails, emit the
+  fixed stderr diagnostic and discard pending skips. For an all-skipped run, emit skips and the
+  summary through the same output boundary with no active key. A disabled-only selection calls
+  neither credential delegate. A wrong-plan selection may resolve the plan to establish
+  eligibility. Neither case resolves `MASSIVE_API_KEY` or constructs an HTTP handler. For fetching
+  runs build one `HttpClient` from the handler factory after preflight and key resolution, use
+  `new CaptureClient(client)` and dispose the client when finished.
+
+  Write all stdout and stderr lines through one boundary. Replace every ordinal occurrence of a
+  resolved active key with `[redacted]` before writing. Redaction takes precedence over the
+  exact strings below, including for early skips. Map expected failures by type and close the
+  process boundary with `FixtureCapture failed.` for unexpected exceptions.
 
   ```text
   Usage:
@@ -352,91 +443,144 @@ internal IReadOnlyDictionary<string, string> Bodies { get; }
   | Condition | Exact output |
   |---|---|
   | Invalid arguments | Usage above on stderr |
-  | Startup failure | Fixed diagnostic on stderr, for example `Could not locate the repository root (MassiveDotNet.slnx).`, `Unknown fixture.`, `Invalid fixture manifest.`, `Invalid fixture source.`, `Fixture manifest does not match Fixtures.cs.`, `Could not read fixture inputs.`, a credential message from Task 3, or `FixtureCapture failed.` for an unexpected process failure |
+  | Refresh recognized before wiring | `Refresh is not yet available.` on stderr, exit 2 |
+  | Startup failure | Fixed diagnostic on stderr, exit 2. Use `Could not locate the repository root (MassiveDotNet.slnx).`, `Unknown fixture.`, `Invalid fixture manifest.`, `Invalid fixture source.`, `Fixture manifest does not match Fixtures.cs.`, `Could not read fixture inputs.`, `Could not read credential settings.`, `MASSIVE_API_KEY is required.`, `MASSIVE_API_KEY has an invalid Bearer token format.`, `MASSIVE_PLAN must be personal or business.`, or `FixtureCapture failed.` as appropriate. |
   | Per-row match, drift or skip | `OK <name>`, `DRIFT <name>`, or `SKIP <name> - <reason>` on stdout. Wrong plan uses `Requires MASSIVE_PLAN=<plan>.`. |
-  | Per-row error | `ERROR <name> - <message>` on stdout. Message is from Task 3, `Invalid JSON response.` or `Empty response sample.`. |
-  | Comparison detail | Two leading spaces followed by `<code> <path> - <detail>` on stdout |
+  | Per-row error | `ERROR <name> - <message>` on stdout. Map `CaptureRequestException.StatusCode` to `HTTP <code>.` or `Request failed.` when null, `SensitiveCaptureException` to `Response contains sensitive data.`, and invalid response JSON or a live empty sample to `Invalid JSON response.` or `Empty response sample.` respectively. |
+  | Comparison detail | Two leading spaces followed by `<code> <path> - <detail>` on stdout. Pass the sorted finding's `Path` through `JsonShape.EscapePathForDisplay` when rendering. |
   | Check summary | `Checked <n>, drift <n>, skipped <n>, errors <n>.` on stdout. Checked includes both OK and DRIFT. |
   | Cancellation | `Cancelled.` on stderr, exit 2 |
 
   Exit 0 for at least one check comparison and zero drift or errors. Exit 1 for drift when
   there are no errors. Exit 2 for request errors, invalid input, cancellation or zero
-  completed comparisons. Wire `Program.cs` to locate the root as CodeGen does, use
-  `Console.Out`, `Console.Error`, `Environment.GetEnvironmentVariable`, the root's
-  gitignored credential file and the production handler factory. Supply the process's
-  cancellation token and cancel it from `Console.CancelKeyPress`.
+  completed comparisons. Wire `Program.cs` to `RunAsync` with null root and settings,
+  `Console.Out`, `Console.Error`, `Environment.GetEnvironmentVariable` and
+  `CaptureClient.CreateProductionHandler`. Supply the process's cancellation token and
+  cancel it from `Console.CancelKeyPress`.
 
 - [ ] Rebuild and run. **Done.** The check command has a stable output and exit contract
   and a stubbed negative case, and its only production entry point is the local executable.
 
 ## Task 5 · Normalize and refresh the selected raw string
 
-- [ ] Add these tests and record RED. Reuse `CommandWorkspace` and `RecordingHandler`.
+- [ ] Add these tests and record RED. Reuse `CommandWorkspace` with synthetic key
+  `fixture-test-token`, plan `personal` and `RecordingHandler`. In `RefreshCommandTests`,
+  put `Sample` between constants `Before` and `After` with bodies `{"before":1}` and
+  `{"after":2}`. Give both neighbors disabled manifest rows with exactly `name` and
+  `reason: "Neighbor fixture."`. The selected row is `Sample`, target `/sample`, plan `any`,
+  `refresh: true` and body `{"x":1}` unless a test overrides it. Inject `RefreshFileOperations`
+  to record every exclusive create, move and delete. Clear the recorder before the second
+  invocation in the idempotence test. Assert zero calls at refusal and unchanged boundaries.
 
 | Test | Assertion and intended RED |
 |---|---|
 | `FixtureRefreshTests.SortKeysAndKeepArrayOrderAndNumberSpelling` | Body `{"z":[{"b":1.0,"a":9007199254740993},{"a":2}],"a":null}` normalizes to two-space LF-indented JSON with outer order `a,z`, inner order `a,b`, unchanged numeric spellings and array order, and no terminal LF. Floating-point roundtripping or sorting arrays fails. |
-| `FixtureRefreshTests.NormalizesOnlyTopLevelStringVolatileTokens` | With `{"z":{"request_id":"nested"},"next_url":"https://api.massive.com/a?cursor=one","request_id":"populated"}`, expect the two exact sentinels from the design and `"nested"` intact. Separate theory keeps an absent token absent and null token null. A blanket key rewrite or removal fails. |
+| `FixtureRefreshTests.NormalizesOnlyTopLevelStringVolatileTokens` | With `{"z":{"request_id":"nested"},"next_url":"https://api.massive.com/a?cursor=one","request_id":"populated"}`, expect `"https://api.massive.com/?cursor=fixture-capture"` and `"fixture-capture"` at the top level and `"nested"` intact. Separate theory keeps an absent token absent and null token null. A blanket key rewrite or removal fails. |
 | `FixtureSourceTests.ReplacePreservesBomCrlfCommentsAndNeighborBytes` | Embed two constants, XML comments, a non-ASCII character and mixed line endings in a BOM-prefixed byte array. Use CRLF on the first opening line, replace that fixture, compare the expected complete byte array and parse both constants. Whole-file line-ending normalization or a semicolon change breaks equality. |
 | `FixtureSourceTests.ReplaceUsesOneMoreQuoteThanTheLongestRun` | Exercise the splicer directly with synthetic body `before """ after`. Assert four quotes on each delimiter, with the content and suffix preserved. A hard-coded three collides. |
-| `RefreshCommandTests.RefreshWithUnchangedDataProducesNoSecondDiff` | Two scripted 200s for `Sample` use identical data and reversed key order, distinct `request_id` and `next_url` strings. First prints `REFRESHED Sample`, second `UNCHANGED Sample`, both exit 0. Verify the selected constant after the first write, neighboring bytes, exact identical bytes after the second, two requests total and absence of temporary files. Keeping volatile values causes a second diff. |
-| `RefreshCommandTests.RefusesSensitiveBodiesBeforeTouchingTheSource` | Use each refused body from Task 3, including `{"request_id":"fixture-test-token"}`. Exit 2 and `ERROR Sample - Response contains sensitive data.`. Original file and directory entries are identical. A guard after normalization misses the volatile-field credential. |
-| `RefreshCommandTests.RefusesSensitiveDataElsewhereInCandidateSource` | Theory injecting the active key or `apiKey=other` in a neighboring comment, or `{"account_id":7}` in a neighboring constant. Expect exit 2, `ERROR Sample - Response contains sensitive data.`, and unchanged source and directory entries. Guarding only the response lets sensitive bytes reach the temp file. |
+| `RefreshCommandTests.RefreshWithUnchangedDataProducesNoSecondDiff` | Script `{"x":2,"request_id":"one","next_url":"https://api.massive.com/a?cursor=one"}` and `{"next_url":"https://api.massive.com/a?cursor=two","request_id":"two","x":2}`. First prints `REFRESHED Sample`, second `UNCHANGED Sample`, both exit 0. Verify the selected body is sorted `next_url`, `request_id`, `x` with both sentinels and `x: 2` after the first write. Verify neighboring bytes, identical second file bytes, two requests, absence of temporary files and zero file-operation calls on the second run. Rewriting identical bytes fails the recorder assertion. |
+| `RefreshCommandTests.AcceptsScalarJsonWithoutASampleArray` | Each of `"scalar"`, `12.50e+1`, `true`, `false` and `null` as the complete 200 body yields `REFRESHED Sample` and exit 0. Parse the replaced fixture and assert its body exactly equals that scalar spelling. A root-kind restriction refuses valid JSON. |
+| `RefreshCommandTests.PreflightsTheSelectedFixtureBeforeFetching` | Theory using `Sample` body `{` with no pointer, or `{"results":[]}` with `/results`. Expect respectively `ERROR Sample - Invalid fixture source.` or `ERROR Sample - Invalid fixture manifest.` on stdout, exit 2, empty stderr and no requests or file-operation calls. Validating after fetch sends a request for invalid input. |
+| `RefreshCommandTests.RequiresAConfiguredSampleArrayInTheReplacement` | With `Sample` body `{"results":[{}]}` and `sampleArray: "/results"`, stub `{"results":[]}`, `{}`, `{"results":{}}` or `true`. Assert exit 2, `ERROR Sample - Empty response sample.` for the empty array and `ERROR Sample - Invalid JSON response.` for the other cases, with zero file-operation calls. Replacing with a body without a nonempty selected array invalidates the fixture. |
+| `RefreshCommandTests.RefusesSensitiveBodiesBeforeTouchingTheSource` | Use the refused bodies below as 200 responses. Exit 2 and `ERROR Sample - Response contains sensitive data.`. Assert zero file-operation calls and identical original file bytes and directory entries. A guard after normalization misses the volatile-field credential. |
+| `RefreshCommandTests.RefusesSensitiveDataElsewhereInCandidateSource` | With live body `{"x":2}`, inject `fixture-test-token`, `apiKey=other` or `fixture-test-%2574oken` in an `After` comment, or replace the `After` body with `{"account_id":7}`. Expect exit 2, `ERROR Sample - Response contains sensitive data.`, zero file-operation calls and unchanged source and directory entries. Guarding only the response lets sensitive bytes reach the temp file. |
 | `RefreshCommandTests.IneligibleRefreshSendsNoRequest` | A published-sample row is checkable but has `refresh: false`, `refreshReason: "Published values."`. Expect `SKIP Sample - Published values.`, exit 2 and zero requests. Ignoring refresh eligibility sends a request. |
-| `RefreshCommandTests.ConcurrentSourceEditPreventsReplacement` | In the stub handler, add a comment to the source after the command took its snapshot. Expect exit 2 and `ERROR Sample - Fixtures.cs changed during refresh.`. The edited bytes and directory entries survive. Blind replacement loses the edit. |
-| `FixtureRefreshTests.ActiveReplacementLockPreventsASecondWrite` | Pre-own `.Fixtures.cs.fixture-capture.lock` in the temporary source directory. Attempt a changed replacement. The error is `Another refresh is replacing Fixtures.cs.`. The original bytes and the pre-existing lock survive. Concurrent refreshes without a lock can overwrite each other. |
+| `RefreshCommandTests.ConcurrentSourceEditPreventsReplacement` | Stub `{"x":2}`. In `CreateNew` for `.Fixtures.cs.fixture-capture-<guid>.tmp`, append `// concurrent edit` to the source after the initial snapshot check. Expect exit 2 and `ERROR Sample - Fixtures.cs changed during refresh.`. Assert the edited bytes survive, the move was never called and the owned temp and lock were removed. Checking only before the temp write loses the edit. |
+| `FixtureRefreshTests.ActiveReplacementLockPreventsASecondWrite` | Pre-own `.Fixtures.cs.fixture-capture.lock` in the temporary source directory. Attempt a changed replacement. Expect `FixtureReplacementException` with `Another refresh is replacing Fixtures.cs.`. The original bytes and the pre-existing lock survive. Concurrent refreshes without a lock can overwrite each other. |
+| `FixtureRefreshTests.LockCreationIoFailureReportsAWriteError` | With no lock present, inject an `IOException` from `CreateNew` for the lock. Expect `FixtureReplacementException` with `Could not replace Fixtures.cs.`, no temp create, move or delete, and intact source. Mapping every lock I/O failure to contention gives the wrong diagnostic. |
 
-- [ ] In `FixtureRefresh.cs` implement `Normalize(JsonElement response)` with
+  Refused responses are `{"request_id":"fixture-test-token"}`, `{"x":"fixture-test-\u0074oken"}`,
+  `{"x":"fixture-test-%2574oken"}`, `{"x":"https://example.invalid/?%2561piKEY%253Dother"}`,
+  `{"fixture-test-token":1}`, `{"x":[{"AcCoUnT_Id":17}]}`, `{"account-number":null}`,
+  `{"x":"https://example.invalid/a?user_id=1"}`, `{"x":"https://example.invalid/accounts/123"}`,
+  `{"x":"/a?user_id=1"}`, `{"x":"?user_id=1"}` and `{"x":"a?%2575ser%255fid=1"}`.
+
+- [ ] In `FixtureRefresh.cs` implement `internal static string Normalize(JsonElement response)` with
   `Utf8JsonWriter` using `Indented = true`, `IndentSize = 2`, `IndentCharacter = ' '`
   and `NewLine = "\n"`. Sort object properties recursively and write original numeric
   tokens via `WriteRawValue`. Keep ordinary values. Use `"fixture-capture"` for the
   top-level string `request_id` and `"https://api.massive.com/?cursor=fixture-capture"`
-  for the top-level string `next_url`. Require a JSON object or array for refresh,
-  and use `Invalid JSON response.` for a scalar, invalid syntax or duplicate keys.
+  for the top-level string `next_url`. Accept any single valid JSON value, including a
+  scalar, when there is no `sampleArray` constraint. Use `Invalid JSON response.` for
+  invalid syntax or duplicate keys. Return a logical body without a terminal newline.
 
 - [ ] Add `internal byte[] Replace(string name, string body)` to `FixtureSource`.
-  Track the original bytes, the literal's opening and closing quote offsets and the
-  opening line's newline. Build LF or CRLF line breaks from that newline, prefix
-  body lines with eight spaces and compute the quote run as in the design. Strict UTF-8
-  plus explicit BOM preservation gives byte round-tripping outside the selected span.
-  Validate the selected fixture JSON and run the response guard before normalizing.
-  For an eligible `sampleArray`, apply the same live empty-row check as check mode.
-  Before writing the candidate, scan its complete text for the active key and
-  case-insensitive `apiKey=`. Parse and guard the JSON of each preserved body.
-  Use `Invalid fixture source.` for unparseable source and the guard's fixed message for
-  sensitive data. Finish these checks before acquiring a lock or opening a temp file.
+  Track the original bytes, the literal's opening and closing quote offsets and the opening
+  line's newline. Replace from the opening quote through the closing quote, excluding the
+  semicolon. Match the opening line's LF or CRLF and prefix body lines with eight spaces.
+  Use one more quote than the longest consecutive quote run in the body, with a minimum of
+  three. Strict UTF-8 and explicit BOM preservation keep bytes outside that span identical.
+  Before requesting the selected eligible row, parse its fixture body with `JsonShape.Read`.
+  If `sampleArray` is set, use `SamplePointer.TryResolve(JsonElement root, string pointer,
+  out JsonElement value)` to require a nonempty array. Parse the 200 response with
+  `JsonShape.Read` and pass its DOM and raw text to `CaptureGuard.EnsureSafe` before
+  normalizing. For a configured `sampleArray`, use the same resolver in the response.
+  A resolved empty array gives `Empty response sample.`. A missing or wrong-kind value
+  gives `Invalid JSON response.` because the replacement must remain a valid fixture.
+  Scan the complete candidate source text with `CaptureGuard.EnsureRawTextSafe`, including
+  comments. Parse and guard every preserved fixture body with `JsonShape.Read` and
+  `CaptureGuard.EnsureSafe`. Finish these checks before acquiring a lock or opening a temp file.
 
-- [ ] In `FixtureRefresh.cs` implement
-  `ReplaceFile(string path, byte[] original, byte[] candidate)` returning true on
-  replacement, false on unchanged. For an unchanged candidate confirm the current bytes
-  match the snapshot and return before opening a lock or temp file. For a changed
-  candidate, hold `.Fixtures.cs.fixture-capture.lock` (exclusive create, no sharing)
-  while comparing current bytes to the snapshot and writing
-  `.Fixtures.cs.fixture-capture-<guid>.tmp` with exclusive create in the same directory.
-  Close the temp then atomically overwrite the source with `File.Move` using overwrite.
-  Delete only files owned by this invocation, in `finally`. The application reports
-  `Could not replace Fixtures.cs.` for other write errors. A lock left by abrupt process
-  termination may be removed after confirming that no refresh is active.
+- [ ] In `FixtureRefresh.cs` implement `internal static bool ReplaceFile(string path, byte[] original,
+  byte[] candidate, RefreshFileOperations? fileOperations = null)` returning true on
+  replacement and false on unchanged. Define `internal sealed record RefreshFileOperations(
+  Func<string, Stream> CreateNew, Action<string, string> MoveOverwriting, Action<string> Delete)`.
+  Route each mutating filesystem operation through that seam. Production uses `FileMode.CreateNew`,
+  `FileAccess.Write` and `FileShare.None` for `CreateNew`, `File.Move` with `overwrite: true`
+  for `MoveOverwriting`, and `File.Delete` for `Delete`.
 
-- [ ] Connect `refresh --fixture NAME` in `CaptureApplication`. Use the same selection,
-  credential, HTTP and guard paths. Send one request for one eligible fixture. Print
-  `REFRESHED <name>` or `UNCHANGED <name>` and exit 0. Skip or failure uses the same per-row
-  messages and exit 2, with no check summary. When a source edit invalidates the snapshot,
-  a fresh invocation starts with the newer source.
+  For an unchanged candidate, confirm the current bytes match the snapshot and return before
+  any mutation call. For a changed candidate acquire sibling `.Fixtures.cs.fixture-capture.lock`
+  first, then compare current bytes to the snapshot. Write `.Fixtures.cs.fixture-capture-<guid>.tmp`
+  by exclusive create in the same directory. Close the temp, re-read `Fixtures.cs` and compare it
+  byte-for-byte to the original snapshot immediately before `MoveOverwriting`. A mismatch at
+  either comparison gives `Fixtures.cs changed during refresh.`. Release the lock and delete
+  only files owned by this invocation in `finally`.
+
+  An `IOException` from the lock's exclusive create with an existing file at that lock path
+  gives `Another refresh is replacing Fixtures.cs.`. Other I/O and permission failures give
+  `Could not replace Fixtures.cs.`. Use `FixtureReplacementException` with those fixed messages
+  or the snapshot mismatch message. A lock left by abrupt process termination may be removed
+  after confirming that no refresh is active.
+
+- [ ] Replace the `Refresh is not yet available.` branch and its `RefreshIsNotYetAvailable`
+  test with the refresh path and the `RefreshCommandTests` above. Keep the existing `RunAsync`
+  signature and add an internal overload with `RefreshFileOperations? refreshFiles` immediately
+  before `CancellationToken cancellationToken`. The original overload supplies null. Pass
+  `refreshFiles` to `FixtureRefresh.ReplaceFile` and keep the credential, output redaction and
+  HTTP adapters shared. Send one request for one eligible fixture.
+
+  Invalid arguments, workspace read errors, malformed source declarations, invalid manifest
+  syntax or coverage, unknown fixture names and credential failures remain startup diagnostics
+  on stderr. After selecting an eligible refresh row, failures of its fixture JSON or its
+  configured pointer, a preserved body's JSON, the response, the capture guard or replacement
+  use `ERROR <name> - <message>` on stdout and exit 2. Use `Invalid fixture source.` for
+  unparseable fixture JSON, `Invalid fixture manifest.` for a fixture-side pointer failure,
+  `Invalid JSON response.` or `Empty response sample.` for response validation, and
+  `Response contains sensitive data.` for `SensitiveCaptureException`. Map `CaptureRequestException`
+  to `HTTP <code>.` or `Request failed.` from `StatusCode`. Use the fixed replacement diagnostic
+  for `FixtureReplacementException`. Cancellation is `Cancelled.` on stderr and exit 2.
+  An ineligible row prints `SKIP <name> - <reason>` and exits 2. Use `reason` for disabled
+  rows, `Requires MASSIVE_PLAN=<plan>.` for plan mismatches and `refreshReason` for an eligible
+  check row with `refresh: false`. Success prints
+  `REFRESHED <name>` or `UNCHANGED <name>` and exits 0. Omit the check summary in refresh.
 
 - [ ] Rebuild and run. **Done.** A guarded splice replaces one literal, and a second
   refresh over unchanged data writes nothing. A refusal or concurrent edit preserves the source.
 
-## Task 6 · Solution, CI discovery and contributor documentation
+## Task 6 · CI discovery and contributor documentation
 
 - [ ] Create `tests/MassiveDotNet.FixtureCapture.Tests/ProjectWiringTests.cs`.
   `FixtureCaptureProjectsAreInTheSolutionAndOnlyTheTestProjectIsDiscoverable` locates the
-  checkout as Task 1 does, reads `MassiveDotNet.slnx` with `XDocument`, and asserts the two
-  exact project paths in the expected `/tools/` and `/tests/` folders, with
-  `IsPackable=false` on both and `IsTestProject=true` declared only on the test project.
-  RED before editing the solution is the missing console and test project paths.
+  checkout by walking from `AppContext.BaseDirectory` to `MassiveDotNet.slnx`. Read the
+  solution with `XDocument`. Assert `tools/MassiveDotNet.FixtureCapture/MassiveDotNet.FixtureCapture.csproj`
+  in `/tools/` and `tests/MassiveDotNet.FixtureCapture.Tests/MassiveDotNet.FixtureCapture.Tests.csproj`
+  in `/tests/`, with `IsPackable=false` on both and `IsTestProject=true` declared only on the
+  test project. Task 1 already added both solution entries. For RED, temporarily remove the
+  test-project entry from the in-memory XML before asserting membership, then restore the
+  assertion against the real document for GREEN.
 
-- [ ] Add the two solution members. The `build` job in `.github/workflows/ci.yml` restores
+- [ ] Verify the existing CI wiring. The `build` job in `.github/workflows/ci.yml` restores
   and builds the solution, runs `dotnet test ... --filter "Category!=Integration"`, then
   checks the filtered list for `LiveTests`. `no-live-credentials` scans workflows for
   references matching `secrets\.[A-Za-z_]*(MASSIVE|POLYGON)[A-Za-z_]*`. The new tests
@@ -456,7 +600,9 @@ internal IReadOnlyDictionary<string, string> Bodies { get; }
   > **Repository tooling** — local REST fixture shape checks and guarded, single-fixture
   > refresh through `MassiveDotNet.FixtureCapture` (#27).
 
-- [ ] Build the solution warning-free and run the five offline assemblies directly.
+- [ ] Ensure the full solution has restored assets. If needed, the controller runs
+  `dotnet restore MassiveDotNet.slnx` before any solution `--no-restore` build. Build the
+  solution warning-free and run the five offline assemblies directly.
 
 ```bash
 dotnet build MassiveDotNet.slnx --no-restore -m:1 -nodeReuse:false -p:UseSharedCompilation=false -p:NuGetAudit=false
@@ -465,8 +611,29 @@ for fixture_capture_suite in Rest WebSocket CodeGen Extensions.DependencyInjecti
 done
 ```
 
-  Record the six known direct-runner REST allocation cases if they occur. The controller runs
-  the CI-style filter under the normal harness for the allocation gate.
+  Record any failures per assembly. The preflight observed these six Debug direct-runner
+  cases in `MassiveDotNet.Rest.Tests.AllocationTests`.
+
+  | Theory | `rows` | `ceiling` in bytes |
+  |---|---:|---:|
+  | `DeserializingAggregateRowsStaysUnderItsCeiling` | `1_000` | `109_000` |
+  | `DeserializingAggregateRowsStaysUnderItsCeiling` | `10_000` | `1_059_000` |
+  | `DeserializingAggregateRowsStaysUnderItsCeiling` | `50_000` | `5_283_000` |
+  | `DeserializingTradeRowsStaysUnderItsCeiling` | `1_000` | `170_000` |
+  | `DeserializingTradeRowsStaysUnderItsCeiling` | `10_000` | `1_675_000` |
+  | `DeserializingTradeRowsStaysUnderItsCeiling` | `50_000` | `8_715_000` |
+
+- [ ] **Controller gate.** Build Release and run the CI-style filter under `dotnet test`.
+  In `--list-tests`, confirm `FixtureManifestTests.ManifestCoversEveryRestFixture` and
+  `ProjectWiringTests.FixtureCaptureProjectsAreInTheSolutionAndOnlyTheTestProjectIsDiscoverable`
+  are discovered and no `LiveTests` are listed. The filtered Release test run is the
+  allocation gate. Its result stays pending until the controller runs it.
+
+```bash
+dotnet build MassiveDotNet.slnx --no-restore -c Release -m:1 -nodeReuse:false -p:UseSharedCompilation=false -p:NuGetAudit=false
+dotnet test MassiveDotNet.slnx --no-build -c Release --filter "Category!=Integration" --list-tests
+dotnet test MassiveDotNet.slnx --no-build -c Release --verbosity normal --filter "Category!=Integration"
+```
 
 - [ ] **Done.** The solution compiles the tool, the offline selection covers the new assembly,
   and the documented local commands and manifest policy match the implementation.
@@ -479,20 +646,24 @@ local checkout or preserve the source bytes for restoration. Run the snapshots w
 expected fields are populated. Keep the record to fixture names, path diagnostics, exit codes
 and the reviewed source diff.
 
-- [ ] **Clean baseline.** Run the all-row check once with a suitably entitled personal key
-  and once with a suitably entitled Business key, each with matching `MASSIVE_PLAN`.
+- [ ] **Clean baseline.** Run the all-row check with the available entitled Business key and
+  `MASSIVE_PLAN=business` for the `business` and `any` rows. Record `ReferenceBalanceSheets`,
+  `ReferenceCashFlowStatements`, `ReferenceIncomeStatements` and `ReferenceRatios` as uncovered
+  until a suitably entitled personal key is available. Complete that pass with
+  `MASSIVE_PLAN=personal` when the key is available.
 
 ```bash
 dotnet run --project tools/MassiveDotNet.FixtureCapture --no-build -- check
 ```
 
-  Expected exit 0, `drift 0` and `errors 0` on both runs, at least one compared row per run,
-  and each eligible row compared on its required plan. Confirm the initially proposed routes
-  and parameters against real results. If a request selects different records from those
-  intended, correct the selector. For a demonstrated presence-only sample difference, record
-  its precise path and reason, or document why the entire sample lacks a comparable request.
-  Genuine structural drift blocks the zero-drift acceptance until resolved and remains visible
-  in the report. Do not treat 401, 403, 404, 429 or empty results as a successful comparison.
+  Each entitled pass must exit 0 with `drift 0`, `errors 0`, at least one compared row and
+  all eligible rows compared. Change `tools/MassiveDotNet.FixtureCapture/fixtures.json` only
+  on evidence from real results. Correct a selector whose route or parameters select different
+  records from those intended. For presence-only sample variability, add the exact path and
+  nonblank evidenced reason under `sampleKeys`. Disable a row only with evidence that its
+  fixture lacks a comparable request, using exactly `name` and a nonblank `reason`.
+  Preserve genuine structural drift in the report and keep zero-drift acceptance pending until
+  it is resolved. Statuses 401, 403, 404, 429 and empty results give no comparison evidence.
 
 - [ ] **Deliberately altered fixture.** Confirm
   `dotnet run --project tools/MassiveDotNet.FixtureCapture --no-build -- check --fixture ReferenceSecFiling`
@@ -515,10 +686,13 @@ dotnet tests/MassiveDotNet.Rest.Tests/bin/Debug/net10.0/MassiveDotNet.Rest.Tests
   -class "MassiveDotNet.Rest.Tests.ReferenceSecFilingsTests"
 ```
 
-  In particular, `GetFilingBuildsThePathAndDeserializesTheObject` still asserts the accession
-  number, form type and public CIK with the refreshed constant. Restore the original source
-  bytes after acceptance. Keep any independent recapture in its own reviewed change.
+  In particular, `GetFilingBuildsThePathAndDeserializesTheObject` still asserts request URI
+  `https://api.massive.com/v1/reference/sec/filings/0001683168-26-006873`, filing ID
+  `0001683168-26-006873`, filing date `20260902` and the single entity's company name
+  `MYX Inc.` with the refreshed constant. Restore the original source bytes after acceptance.
+  Keep any independent recapture in its own reviewed change.
 
-- [ ] **Done.** Both live plan passes are clean, the deliberate kind mutation exits 1 and
-  the fixed live recapture compiles, passes the existing tests and leaves zero second diff
-  against unchanged upstream. The controller records any unfinished acceptance criterion.
+- [ ] **Done.** Record the Business and personal results separately, leaving personal
+  acceptance pending while its four rows are uncovered. The deliberate kind mutation exits 1.
+  The fixed live recapture compiles, passes the existing tests and leaves zero second diff
+  against unchanged upstream. The controller records any other unfinished acceptance criterion.
