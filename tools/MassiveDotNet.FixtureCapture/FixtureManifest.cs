@@ -116,7 +116,7 @@ internal static partial class FixtureManifest
                 throw InvalidManifest();
             }
 
-            keys.Add(path, ReadReason(reason));
+            keys.Add(path, ReadNonblankString(reason));
         }
 
         return keys;
@@ -149,8 +149,14 @@ internal static partial class FixtureManifest
 
     private static string ReadReason(JsonElement element)
     {
-        string reason = ReadString(element);
-        return string.IsNullOrWhiteSpace(reason) ? throw InvalidManifest() : reason;
+        string reason = ReadNonblankString(element);
+        return reason.Any(char.IsControl) ? throw InvalidManifest() : reason;
+    }
+
+    private static string ReadNonblankString(JsonElement element)
+    {
+        string text = ReadString(element);
+        return string.IsNullOrWhiteSpace(text) ? throw InvalidManifest() : text;
     }
 
     private static bool IsValidTarget(string target)

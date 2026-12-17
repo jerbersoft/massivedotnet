@@ -54,6 +54,17 @@ public sealed class FixtureManifestTests
     public void RejectsIncompleteRowsAndDuplicateNames(string rows, int version) =>
         AssertInvalidManifest($$"""{"version":{{version}},"fixtures":[{{rows}}]}""");
 
+    /// <summary>Refuses control characters in both reasons that can appear on a skip line.</summary>
+    [Theory]
+    [InlineData("""{"name":"Sample","reason":"First\nsecond."}""")]
+    [InlineData("""{"name":"Sample","reason":"First\rsecond."}""")]
+    [InlineData("""{"name":"Sample","reason":"First\tsecond."}""")]
+    [InlineData("""{"name":"Sample","target":"/a","plan":"any","refresh":false,"refreshReason":"First\nsecond."}""")]
+    [InlineData("""{"name":"Sample","target":"/a","plan":"any","refresh":false,"refreshReason":"First\rsecond."}""")]
+    [InlineData("""{"name":"Sample","target":"/a","plan":"any","refresh":false,"refreshReason":"First\tsecond."}""")]
+    public void RejectsControlCharactersInSkipReasons(string row) =>
+        AssertInvalidManifest($$"""{"version":1,"fixtures":[{{row}}]}""");
+
     /// <summary>Rejects ambiguous or credential-bearing targets at every decoding layer.</summary>
     [Theory]
     [InlineData("https://example.invalid/a")]

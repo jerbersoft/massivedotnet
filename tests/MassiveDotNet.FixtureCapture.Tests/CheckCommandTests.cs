@@ -85,6 +85,27 @@ public sealed class CheckCommandTests
         Assert.Empty(selected.Requests);
     }
 
+    /// <summary>Prints one line per selected fixture and refuses a reason that would add another line.</summary>
+    [Fact]
+    public async Task CheckKeepsSkipReasonsToOneLine()
+    {
+        using CommandWorkspace valid = new(new("Sample"), new("Disabled", Reason: "Derived page."));
+
+        Assert.Equal(0, await valid.RunAsync("check"));
+        AssertOutput(valid, "SKIP Disabled - Derived page.", "OK Sample", "Checked 1, drift 0, skipped 1, errors 0.");
+        Assert.Empty(valid.Error.ToString());
+
+        using CommandWorkspace invalid = new(new("Sample"), new("Disabled", Reason: "Derived page.\nExtra line."));
+
+        int exitCode = await invalid.RunAsync("check");
+
+        Assert.Empty(invalid.Output.ToString());
+        Assert.Equal(2, exitCode);
+        Assert.Equal("Invalid fixture manifest.\n", invalid.Error.ToString());
+        Assert.Empty(invalid.EnvironmentCalls);
+        Assert.Equal(0, invalid.HandlerCalls);
+    }
+
     /// <summary>Redacts the active key even when a skip sorts before the first fetch.</summary>
     [Fact]
     public async Task CheckRedactsEarlySkipsBeforeWriting()
