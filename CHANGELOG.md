@@ -104,6 +104,13 @@ Two conventions worth knowing before reading a breaking-change entry:
 - **`MassiveDotNet`** — the shared JSON reader now refuses numbers that overflow to infinity
   (#134). Generated REST struct converters reject the response, and WebSocket subscriptions drop
   and count the malformed event. Numbers that underflow to zero still read as zero (D47).
+- **`MassiveDotNet`** — `FiniteDoubleJsonConverter` applies the shared JSON reader's overflow
+  check to System.Text.Json's double converter path and writes numbers in the built-in format
+  (#137, D47).
+- **`MassiveDotNet.Rest`** — class models now reject numbers that overflow to infinity in
+  `double` and `double?` properties, including fair market value in stock snapshots (#137).
+  The client reports a malformed response as a `MassiveApiException` with an inner
+  `JsonException`. Numbers that underflow to zero still read as zero (D47).
 
 ## [0.4.1] — 2026-09-24
 
