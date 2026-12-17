@@ -854,14 +854,17 @@ public class EventParsingTests
     }
 
     [Theory]
-    [InlineData("""[{"ev":"FMV","sym":"AAPL","fmv":1e309,"t":1}]""")]
-    [InlineData("""[{"ev":"FMV","sym":"AAPL","fmv":-1e309,"t":1}]""")]
-    public void ANonFiniteFairMarketValueThrowsJsonException(string json)
+    [InlineData("1e309")]
+    [InlineData("-1e309")]
+    public void ANonFiniteFairMarketValueThrowsJsonException(string price)
     {
-        JsonException error = Assert.Throws<JsonException>(() => ReadFairMarketValue(json));
+        JsonException error = Assert.Throws<JsonException>(() =>
+            ReadFairMarketValue($$"""[{"ev":"FMV","sym":"AAPL","fmv":{{price}},"t":1}]"""));
 
-        Assert.Contains("StockFairMarketValue", error.Message, StringComparison.Ordinal);
-        Assert.Contains("fmv", error.Message, StringComparison.Ordinal);
+        Assert.Contains(
+            $"The number in StockFairMarketValue.fmv ({price}) does not fit a double.",
+            error.Message,
+            StringComparison.Ordinal);
     }
 
     [Fact]

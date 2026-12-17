@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using MassiveDotNet.Http;
 using MassiveDotNet.Rest.Models;
 using Xunit;
@@ -18,6 +19,9 @@ namespace MassiveDotNet.Rest.Tests;
 /// nothing about what it <em>accepts</em> or <em>rejects</em>. A performance change that quietly
 /// starts tolerating a malformed body, or stops tolerating a valid one, is a behaviour change
 /// wearing a benchmark's clothing.
+/// </para>
+/// <para>
+/// D47 makes one deliberate exception for a number that overflows to infinity.
 /// </para>
 /// <para>
 /// Driven through the public API rather than a converter in isolation, so the assertions cover the
@@ -214,6 +218,23 @@ public sealed class StructModelJsonContractTests
     [InlineData("""{"id":"t1","decimal_size":"2.0","conditions":[14,"41"]}""")]
     [InlineData("""{"id":"t1","decimal_size":"2.0","price":{"v":1}}""")]
     public async Task RejectsAValueOfTheWrongKind(string row) => await RejectsAsync(row);
+
+    /// <summary>The generated converter refuses overflow that the built-in object converter accepts (D47).</summary>
+    [Theory]
+    [InlineData("1e309", double.PositiveInfinity)]
+    [InlineData("-1e309", double.NegativeInfinity)]
+    public async Task RejectsAPriceThatOverflowsToInfinityReadBySystemTextJson(string price, double infinity)
+    {
+        string row = $$"""{"id":"t1","decimal_size":"2.0","price":{{price}}}""";
+
+        Assert.Equal(infinity, JsonSerializer.Deserialize<BuiltInTradePrice>(row, RoundTrip).Price);
+
+        JsonException error = await RejectsAsync(row);
+
+        Assert.Contains($"The number in Trade.price ({price}) does not fit a double.", error.Message, StringComparison.Ordinal);
+    }
+
+    private readonly record struct BuiltInTradePrice([property: JsonPropertyName("price")] double Price);
 
     /// <summary>A truncated body fails rather than yielding the rows that arrived before the cut.</summary>
     [Fact]

@@ -4,7 +4,8 @@ namespace MassiveDotNet.Rest;
 
 /// <summary>
 /// The entry point to the Massive REST API. Endpoints are reached through groups that mirror
-/// the platform's own taxonomy, for example <see cref="Stocks"/> and <see cref="Reference"/>.
+/// the platform's own taxonomy, including <see cref="Stocks"/>, <see cref="Reference"/>,
+/// and <see cref="Snapshots"/>.
 /// </summary>
 /// <remarks>
 /// This type is thread-safe and intended to be long-lived. Create one per application and
@@ -50,6 +51,9 @@ public sealed class MassiveRestClient : IDisposable
 
     /// <summary>Reference data: tickers, news, corporate actions, exchanges, and conditions.</summary>
     public ReferenceGroup Reference => new(_transport);
+
+    /// <summary>Snapshots across stocks, options, cryptocurrencies, foreign exchange, and indices.</summary>
+    public SnapshotsGroup Snapshots => new(_transport);
 
     /// <inheritdoc />
     public void Dispose()

@@ -41,6 +41,7 @@ namespace MassiveDotNet.Rest.Serialization;
 [JsonSerializable(typeof(GetStocksSnapshotTickerResponse))]
 [JsonSerializable(typeof(GetStocksSnapshotTickersResponse))]
 [JsonSerializable(typeof(GetStocksSnapshotDirectionResponse))]
+[JsonSerializable(typeof(SnapshotsResponse))]
 [JsonSerializable(typeof(EMAResponse))]
 [JsonSerializable(typeof(RSIResponse))]
 [JsonSerializable(typeof(MACDResponse))]

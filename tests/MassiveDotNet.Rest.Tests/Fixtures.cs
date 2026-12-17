@@ -1170,6 +1170,475 @@ internal static class Fixtures
         }
         """;
 
+    /// <summary>The published sample for GET /v3/snapshot in specs/openapi.json.</summary>
+    public const string SnapshotsUniversal = """
+        {
+          "request_id": "abc123",
+          "results": [
+            {
+              "break_even_price": 171.075,
+              "details": {
+                "contract_type": "call",
+                "exercise_style": "american",
+                "expiration_date": "2022-10-14",
+                "shares_per_contract": 100,
+                "strike_price": 5,
+                "underlying_ticker": "NCLH"
+              },
+              "fmv": 0.05,
+              "fmv_last_updated": 1636573458757383400,
+              "greeks": {
+                "delta": 0.5520187372272933,
+                "gamma": 0.00706756515659829,
+                "theta": -0.018532772783847958,
+                "vega": 0.7274811132998142
+              },
+              "implied_volatility": 0.3048997097864957,
+              "last_quote": {
+                "ask": 21.25,
+                "ask_exchange": 12,
+                "ask_size": 110,
+                "bid": 20.9,
+                "bid_exchange": 10,
+                "bid_size": 172,
+                "last_updated": 1636573458756383500,
+                "midpoint": 21.075,
+                "timeframe": "REAL-TIME"
+              },
+              "last_trade": {
+                "conditions": [
+                  209
+                ],
+                "exchange": 316,
+                "price": 0.05,
+                "sip_timestamp": 1675280958783136800,
+                "size": 2,
+                "timeframe": "REAL-TIME"
+              },
+              "market_status": "closed",
+              "name": "NCLH $5 Call",
+              "open_interest": 8921,
+              "session": {
+                "change": -0.06,
+                "change_percent": -0.894,
+                "close": 6.65,
+                "decimal_volume": "67.0",
+                "early_trading_change": -0.01,
+                "early_trading_change_percent": -0.149,
+                "high": 7.01,
+                "late_trading_change": 0.05,
+                "late_trading_change_percent": 0.752,
+                "low": 5.42,
+                "open": 6.7,
+                "previous_close": 6.71,
+                "regular_trading_change": -0.06,
+                "regular_trading_change_percent": -0.894,
+                "volume": 67
+              },
+              "ticker": "O:NCLH221014C00005000",
+              "type": "options",
+              "underlying_asset": {
+                "change_to_break_even": 23.123999999999995,
+                "last_updated": 1636573459862384600,
+                "price": 147.951,
+                "ticker": "AAPL",
+                "timeframe": "REAL-TIME"
+              }
+            },
+            {
+              "fmv": 0.05,
+              "fmv_last_updated": 1636573458757383400,
+              "last_minute": {
+                "close": 412.05,
+                "decimal_volume": "610.0",
+                "high": 412.1,
+                "low": 412.05,
+                "open": 412.1,
+                "transactions": 26,
+                "volume": 610,
+                "vwap": 412.0881
+              },
+              "last_quote": {
+                "ask": 21.25,
+                "ask_exchange": 300,
+                "ask_size": 110,
+                "bid": 20.9,
+                "bid_exchange": 323,
+                "bid_size": 172,
+                "last_updated": 1636573458756383500,
+                "timeframe": "REAL-TIME"
+              },
+              "last_trade": {
+                "conditions": [
+                  209
+                ],
+                "decimal_size": "2.0",
+                "exchange": 316,
+                "id": "4064",
+                "last_updated": 1675280958783136800,
+                "price": 0.05,
+                "size": 2,
+                "timeframe": "REAL-TIME"
+              },
+              "market_status": "closed",
+              "name": "Apple Inc.",
+              "session": {
+                "change": -1.05,
+                "change_percent": -4.67,
+                "close": 21.4,
+                "decimal_volume": "37.0",
+                "early_trading_change": -0.39,
+                "early_trading_change_percent": -0.07,
+                "high": 22.49,
+                "late_trading_change": 1.2,
+                "late_trading_change_percent": 3.92,
+                "low": 21.35,
+                "open": 22.49,
+                "previous_close": 22.45,
+                "volume": 37
+              },
+              "ticker": "AAPL",
+              "type": "stocks"
+            },
+            {
+              "error": "NOT_FOUND",
+              "message": "Ticker not found.",
+              "ticker": "TSLAAPL"
+            }
+          ],
+          "status": "OK"
+        }
+        """;
+
+    /// <summary>GET /v3/snapshot for AAPL and MSFT, captured on a Business plan on 2026-12-17.</summary>
+    public const string SnapshotsUniversalLive = """
+        {
+          "results": [
+            {
+              "market_status": "overnight_trading",
+              "name": "Apple Inc.",
+              "ticker": "AAPL",
+              "type": "stocks",
+              "session": {
+                "overnight_trading_change": 1.935,
+                "overnight_trading_change_percent": 0.593,
+                "close": 328.46,
+                "high": 329.125,
+                "low": 326.521,
+                "open": 326.831,
+                "volume": 121648,
+                "previous_close": 326.57,
+                "last_updated": 1797495541077527740,
+                "vwap": 328.13675,
+                "decimal_volume": "121648.344139"
+              },
+              "last_quote": {
+                "last_updated": 1797454800015210849,
+                "timeframe": "DELAYED",
+                "ask": 343.1,
+                "ask_size": 40,
+                "ask_exchange": 15,
+                "bid": 310.12,
+                "bid_size": 40,
+                "bid_exchange": 15
+              },
+              "last_trade": {
+                "last_updated": 1797454817768064356,
+                "timeframe": "DELAYED",
+                "id": "32847",
+                "price": 325.78,
+                "size": 1,
+                "exchange": 15,
+                "conditions": [
+                  12,
+                  37
+                ],
+                "decimal_size": "1.0"
+              },
+              "last_minute": {
+                "close": 328.505,
+                "high": 328.505,
+                "low": 328.46,
+                "transactions": 20,
+                "open": 328.46,
+                "volume": 220,
+                "vwap": 328.50219,
+                "last_updated": 1797495601079423465,
+                "decimal_volume": "220.500000"
+              },
+              "fmv": 328.505,
+              "fmv_last_updated": 1797495596452398336
+            },
+            {
+              "market_status": "overnight_trading",
+              "name": "Microsoft Corp",
+              "ticker": "MSFT",
+              "type": "stocks",
+              "session": {
+                "overnight_trading_change": 7.411,
+                "overnight_trading_change_percent": 1.755,
+                "close": 429.701,
+                "high": 429.725,
+                "low": 424.541,
+                "open": 424.541,
+                "volume": 131953,
+                "previous_close": 422.29,
+                "last_updated": 1797495601074934060,
+                "vwap": 427.45238,
+                "decimal_volume": "131953.460387"
+              },
+              "last_quote": {
+                "last_updated": 1797454800014581585,
+                "timeframe": "DELAYED",
+                "ask": 444.75,
+                "ask_size": 40,
+                "ask_exchange": 15,
+                "bid": 402.05,
+                "bid_size": 40,
+                "bid_exchange": 15
+              },
+              "last_trade": {
+                "last_updated": 1797454798569096652,
+                "timeframe": "DELAYED",
+                "id": "24298",
+                "price": 421.64,
+                "size": 100,
+                "exchange": 15,
+                "decimal_size": "100.0"
+              },
+              "last_minute": {
+                "close": 429.701,
+                "high": 429.725,
+                "low": 429.701,
+                "transactions": 15,
+                "open": 429.725,
+                "volume": 275,
+                "vwap": 429.7099,
+                "last_updated": 1797495601075402716,
+                "decimal_volume": "275.0"
+              },
+              "fmv": 429.701,
+              "fmv_last_updated": 1797495593572924928
+            }
+          ],
+          "status": "OK",
+          "request_id": "3c1a81659beb96b0ed2a3cdf38084291"
+        }
+        """;
+
+    /// <summary>GET /v3/snapshot for five asset classes, captured on a Business plan on 2026-12-17.</summary>
+    public const string SnapshotsUniversalMixedLive = """
+        {
+          "results": [
+            {
+              "market_status": "overnight_trading",
+              "name": "Apple Inc.",
+              "ticker": "AAPL",
+              "type": "stocks",
+              "session": {
+                "overnight_trading_change": 1.935,
+                "overnight_trading_change_percent": 0.593,
+                "close": 328.505,
+                "high": 329.125,
+                "low": 326.521,
+                "open": 326.831,
+                "volume": 121868,
+                "previous_close": 326.57,
+                "last_updated": 1797495601086813952,
+                "vwap": 328.13741,
+                "decimal_volume": "121868.844139"
+              },
+              "last_quote": {
+                "last_updated": 1797454800015210849,
+                "timeframe": "DELAYED",
+                "ask": 343.1,
+                "ask_size": 40,
+                "ask_exchange": 15,
+                "bid": 310.12,
+                "bid_size": 40,
+                "bid_exchange": 15
+              },
+              "last_trade": {
+                "last_updated": 1797454817768064356,
+                "timeframe": "DELAYED",
+                "id": "32847",
+                "price": 325.78,
+                "size": 1,
+                "exchange": 15,
+                "conditions": [
+                  12,
+                  37
+                ],
+                "decimal_size": "1.0"
+              },
+              "last_minute": {
+                "close": 328.505,
+                "high": 328.505,
+                "low": 328.46,
+                "transactions": 20,
+                "open": 328.46,
+                "volume": 220,
+                "vwap": 328.50219,
+                "last_updated": 1797495601079423465,
+                "decimal_volume": "220.500000"
+              },
+              "fmv": 328.505,
+              "fmv_last_updated": 1797495596452398336
+            },
+            {
+              "ticker": "O:AAPL270115C00200000",
+              "error": "NOT_ENTITLED",
+              "message": "Not entitled to this ticker."
+            },
+            {
+              "ticker": "X:BTCUSD",
+              "error": "NOT_ENTITLED",
+              "message": "Not entitled to this ticker."
+            },
+            {
+              "ticker": "C:EURUSD",
+              "error": "NOT_ENTITLED",
+              "message": "Not entitled to this ticker."
+            },
+            {
+              "ticker": "I:SPX",
+              "error": "NOT_ENTITLED",
+              "message": "Not entitled to this ticker."
+            }
+          ],
+          "status": "OK",
+          "request_id": "736ef57c48bd5ed72f3c817906c6fa43"
+        }
+        """;
+
+    /// <summary>GET /v3/snapshot?type=stocks&amp;limit=2, captured on a Business plan on 2026-12-17.</summary>
+    public const string SnapshotsUniversalPageLive = """
+        {
+          "results": [
+            {
+              "market_status": "overnight_trading",
+              "name": "Agilent Technologies Inc.",
+              "ticker": "A",
+              "type": "stocks",
+              "session": {
+                "change": 0.49,
+                "change_percent": 0.267,
+                "overnight_trading_change": 0.76,
+                "overnight_trading_change_percent": 0.414,
+                "close": 184.17,
+                "high": 184.17,
+                "low": 183.41,
+                "open": 183.41,
+                "volume": 250,
+                "previous_close": 183.41,
+                "price": 183.9,
+                "last_updated": 1797495361076273031,
+                "vwap": 183.43432,
+                "decimal_volume": "250.0"
+              },
+              "last_quote": {
+                "last_updated": 1797494697436992018,
+                "timeframe": "DELAYED",
+                "ask": 186.9,
+                "ask_size": 100,
+                "ask_exchange": 21,
+                "bid": 183.41,
+                "bid_size": 100,
+                "bid_exchange": 11
+              },
+              "last_trade": {
+                "last_updated": 1797493995037210914,
+                "timeframe": "DELAYED",
+                "id": "52983525032496",
+                "price": 183.9,
+                "size": 1,
+                "exchange": 11,
+                "conditions": [
+                  12,
+                  37
+                ],
+                "decimal_size": "1.0"
+              },
+              "last_minute": {
+                "close": 184.17,
+                "high": 184.17,
+                "low": 184.17,
+                "transactions": 1,
+                "open": 184.17,
+                "volume": 8,
+                "vwap": 184.17,
+                "last_updated": 1797495361075902365,
+                "decimal_volume": "8.0"
+              },
+              "fmv": 184.17,
+              "fmv_last_updated": 1797495331435412224
+            },
+            {
+              "market_status": "overnight_trading",
+              "name": "Alcoa Corporation",
+              "ticker": "AA",
+              "type": "stocks",
+              "session": {
+                "change": 0.62,
+                "change_percent": 1.833,
+                "overnight_trading_change": 0.635,
+                "overnight_trading_change_percent": 1.877,
+                "close": 34.465,
+                "high": 34.61,
+                "low": 34.15,
+                "open": 34.15,
+                "volume": 8437,
+                "previous_close": 33.83,
+                "price": 34.45,
+                "last_updated": 1797493501430711581,
+                "vwap": 34.33087,
+                "decimal_volume": "8437.148210"
+              },
+              "last_quote": {
+                "last_updated": 1797492601254395976,
+                "timeframe": "DELAYED",
+                "ask": 35.8,
+                "ask_size": 100,
+                "ask_exchange": 11,
+                "bid": 34.45,
+                "bid_size": 100,
+                "bid_exchange": 12
+              },
+              "last_trade": {
+                "last_updated": 1797492601261426706,
+                "timeframe": "DELAYED",
+                "id": "52983542071367",
+                "price": 34.45,
+                "size": 179,
+                "exchange": 12,
+                "conditions": [
+                  14,
+                  12,
+                  41
+                ],
+                "decimal_size": "179.0"
+              },
+              "last_minute": {
+                "close": 34.465,
+                "high": 34.465,
+                "low": 34.465,
+                "transactions": 1,
+                "open": 34.465,
+                "volume": 179,
+                "vwap": 34.465,
+                "last_updated": 1797492661074570619,
+                "decimal_volume": "179.0"
+              },
+              "fmv": 34.465,
+              "fmv_last_updated": 1797492601572358656
+            }
+          ],
+          "status": "OK",
+          "request_id": "877769d92a48a361928a48c723706961",
+          "next_url": "https://api.massive.com/v3/snapshot?cursor=bGltaXQ9MiZvcmRlcj1hc2Mmc29ydD10aWNrZXImdGlja2VyLmd0PUFBJnRpY2tlci5sdGU9JnR5cGU9c3RvY2tz"
+        }
+        """;
+
     /// <summary>The documented sample for GET /v1/indicators/ema/{stockTicker}, verbatim.</summary>
     public const string StocksEma = """
         {
@@ -2471,7 +2940,10 @@ internal static class Fixtures
         }
         """;
 
-    /// <summary>The documented sample for GET /stocks/filings/vX/13-F. It carries a cursor of its own and a null <c>put_call</c>.</summary>
+    /// <summary>
+    /// The documented sample for GET /stocks/filings/vX/13-F. It carries a cursor of its own,
+    /// the institutional filer's <c>filer_name</c>, and a null <c>put_call</c>.
+    /// </summary>
     public const string ReferenceThirteenFHoldings = """
         {
           "next_url": "https://api.massive.com/stocks/filings/vX/13-F?cursor=eyJsaW1pd...",
@@ -2482,6 +2954,7 @@ internal static class Fixtures
               "cusip": "023135106",
               "file_number": "028-04545",
               "filer_cik": "0001067983",
+              "filer_name": "Berkshire Hathaway Inc",
               "filing_date": "2024-11-14",
               "filing_url": "https://www.sec.gov/Archives/edgar/data/1067983/0000950123-24-011775.txt",
               "film_number": "241461756",
@@ -2506,6 +2979,7 @@ internal static class Fixtures
               "cusip": "025816109",
               "file_number": "028-04545",
               "filer_cik": "0001067983",
+              "filer_name": "Berkshire Hathaway Inc",
               "filing_date": "2024-11-14",
               "filing_url": "https://www.sec.gov/Archives/edgar/data/1067983/0000950123-24-011775.txt",
               "film_number": "241461756",

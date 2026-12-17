@@ -63,6 +63,8 @@
 *REMOVED*MassiveDotNet.Rest.Models.FinancialStatements.FinancialStatements() -> void
 *REMOVED*MassiveDotNet.Rest.Models.FinancialStatements.IncomeStatement.get -> System.Collections.Generic.Dictionary<string!, MassiveDotNet.Rest.Models.FinancialDataPoint!>?
 *REMOVED*MassiveDotNet.Rest.Models.FinancialStatements.IncomeStatement.init -> void
+MassiveDotNet.Rest.Models.MarketStatus.Overnight.get -> bool?
+MassiveDotNet.Rest.Models.MarketStatus.Overnight.init -> void
 MassiveDotNet.Rest.Models.OptionsContract.CompanyTicker.get -> string?
 MassiveDotNet.Rest.Models.OptionsContract.CompanyTicker.init -> void
 MassiveDotNet.Rest.Models.OptionsContract.Metric.get -> string?
@@ -79,6 +81,8 @@ MassiveDotNet.Rest.Models.OptionsContract.UnderlyingType.get -> string?
 MassiveDotNet.Rest.Models.OptionsContract.UnderlyingType.init -> void
 MassiveDotNet.Rest.Models.PreviousCloseBar.Ticker.get -> string!
 MassiveDotNet.Rest.Models.PreviousCloseBar.Ticker.init -> void
+MassiveDotNet.Rest.Models.ThirteenFHolding.FilerName.get -> string?
+MassiveDotNet.Rest.Models.ThirteenFHolding.FilerName.init -> void
 *REMOVED*MassiveDotNet.Rest.Models.Trade.ParticipantTimestamp.get -> NodaTime.Instant
 MassiveDotNet.Rest.Models.Trade.ParticipantTimestamp.get -> NodaTime.Instant?
 *REMOVED*MassiveDotNet.Rest.Models.Trade.ParticipantTimestampNanoseconds.get -> long
@@ -100,3 +104,248 @@ MassiveDotNet.Rest.Models.Trade.ParticipantTimestampNanoseconds.get -> long?
 *REMOVED*static MassiveDotNet.Rest.Models.FinancialReport.operator ==(MassiveDotNet.Rest.Models.FinancialReport? left, MassiveDotNet.Rest.Models.FinancialReport? right) -> bool
 *REMOVED*static MassiveDotNet.Rest.Models.FinancialStatements.operator !=(MassiveDotNet.Rest.Models.FinancialStatements? left, MassiveDotNet.Rest.Models.FinancialStatements? right) -> bool
 *REMOVED*static MassiveDotNet.Rest.Models.FinancialStatements.operator ==(MassiveDotNet.Rest.Models.FinancialStatements? left, MassiveDotNet.Rest.Models.FinancialStatements? right) -> bool
+MassiveDotNet.Rest.MassiveRestClient.Snapshots.get -> MassiveDotNet.Rest.SnapshotsGroup
+MassiveDotNet.Rest.Models.Greeks
+MassiveDotNet.Rest.Models.Greeks.Delta.get -> double
+MassiveDotNet.Rest.Models.Greeks.Delta.init -> void
+MassiveDotNet.Rest.Models.Greeks.Equals(MassiveDotNet.Rest.Models.Greeks other) -> bool
+MassiveDotNet.Rest.Models.Greeks.Gamma.get -> double
+MassiveDotNet.Rest.Models.Greeks.Gamma.init -> void
+MassiveDotNet.Rest.Models.Greeks.Greeks() -> void
+MassiveDotNet.Rest.Models.Greeks.Theta.get -> double
+MassiveDotNet.Rest.Models.Greeks.Theta.init -> void
+MassiveDotNet.Rest.Models.Greeks.Vega.get -> double
+MassiveDotNet.Rest.Models.Greeks.Vega.init -> void
+MassiveDotNet.Rest.Models.UnderlyingAsset
+MassiveDotNet.Rest.Models.UnderlyingAsset.ChangeToBreakEven.get -> double
+MassiveDotNet.Rest.Models.UnderlyingAsset.ChangeToBreakEven.init -> void
+MassiveDotNet.Rest.Models.UnderlyingAsset.Equals(MassiveDotNet.Rest.Models.UnderlyingAsset other) -> bool
+MassiveDotNet.Rest.Models.UnderlyingAsset.IndexValue.get -> double?
+MassiveDotNet.Rest.Models.UnderlyingAsset.IndexValue.init -> void
+MassiveDotNet.Rest.Models.UnderlyingAsset.Price.get -> double?
+MassiveDotNet.Rest.Models.UnderlyingAsset.Price.init -> void
+MassiveDotNet.Rest.Models.UnderlyingAsset.Ticker.get -> string!
+MassiveDotNet.Rest.Models.UnderlyingAsset.Ticker.init -> void
+MassiveDotNet.Rest.Models.UnderlyingAsset.Timeframe.get -> string?
+MassiveDotNet.Rest.Models.UnderlyingAsset.Timeframe.init -> void
+MassiveDotNet.Rest.Models.UnderlyingAsset.UnderlyingAsset() -> void
+MassiveDotNet.Rest.Models.UnderlyingAsset.Updated.get -> NodaTime.Instant?
+MassiveDotNet.Rest.Models.UnderlyingAsset.UpdatedNanoseconds.get -> long?
+MassiveDotNet.Rest.Models.UnderlyingAsset.UpdatedNanoseconds.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot
+MassiveDotNet.Rest.Models.UniversalSnapshot.<Clone>$() -> MassiveDotNet.Rest.Models.UniversalSnapshot!
+MassiveDotNet.Rest.Models.UniversalSnapshot.BreakEvenPrice.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshot.BreakEvenPrice.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.Details.get -> MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails?
+MassiveDotNet.Rest.Models.UniversalSnapshot.Details.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.Equals(MassiveDotNet.Rest.Models.UniversalSnapshot? other) -> bool
+MassiveDotNet.Rest.Models.UniversalSnapshot.Error.get -> string?
+MassiveDotNet.Rest.Models.UniversalSnapshot.Error.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.FairMarketValue.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshot.FairMarketValue.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.FairMarketValueUpdated.get -> NodaTime.Instant?
+MassiveDotNet.Rest.Models.UniversalSnapshot.FairMarketValueUpdatedNanoseconds.get -> long?
+MassiveDotNet.Rest.Models.UniversalSnapshot.FairMarketValueUpdatedNanoseconds.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.Greeks.get -> MassiveDotNet.Rest.Models.Greeks?
+MassiveDotNet.Rest.Models.UniversalSnapshot.Greeks.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.ImpliedVolatility.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshot.ImpliedVolatility.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.LastMinute.get -> MassiveDotNet.Rest.Models.UniversalSnapshotMinute?
+MassiveDotNet.Rest.Models.UniversalSnapshot.LastMinute.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.LastQuote.get -> MassiveDotNet.Rest.Models.UniversalSnapshotQuote?
+MassiveDotNet.Rest.Models.UniversalSnapshot.LastQuote.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.LastTrade.get -> MassiveDotNet.Rest.Models.UniversalSnapshotTrade?
+MassiveDotNet.Rest.Models.UniversalSnapshot.LastTrade.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.MarketStatus.get -> string?
+MassiveDotNet.Rest.Models.UniversalSnapshot.MarketStatus.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.Message.get -> string?
+MassiveDotNet.Rest.Models.UniversalSnapshot.Message.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.Name.get -> string?
+MassiveDotNet.Rest.Models.UniversalSnapshot.Name.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.OpenInterest.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshot.OpenInterest.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.Session.get -> MassiveDotNet.Rest.Models.UniversalSnapshotSession?
+MassiveDotNet.Rest.Models.UniversalSnapshot.Session.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.Ticker.get -> string!
+MassiveDotNet.Rest.Models.UniversalSnapshot.Ticker.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.Timeframe.get -> string?
+MassiveDotNet.Rest.Models.UniversalSnapshot.Timeframe.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.Type.get -> string?
+MassiveDotNet.Rest.Models.UniversalSnapshot.Type.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.UnderlyingAsset.get -> MassiveDotNet.Rest.Models.UnderlyingAsset?
+MassiveDotNet.Rest.Models.UniversalSnapshot.UnderlyingAsset.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.UniversalSnapshot() -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.Updated.get -> NodaTime.Instant?
+MassiveDotNet.Rest.Models.UniversalSnapshot.UpdatedNanoseconds.get -> long?
+MassiveDotNet.Rest.Models.UniversalSnapshot.UpdatedNanoseconds.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshot.Value.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshot.Value.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotMinute
+MassiveDotNet.Rest.Models.UniversalSnapshotMinute.Close.get -> double
+MassiveDotNet.Rest.Models.UniversalSnapshotMinute.Close.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotMinute.DecimalVolume.get -> decimal?
+MassiveDotNet.Rest.Models.UniversalSnapshotMinute.DecimalVolume.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotMinute.Equals(MassiveDotNet.Rest.Models.UniversalSnapshotMinute other) -> bool
+MassiveDotNet.Rest.Models.UniversalSnapshotMinute.High.get -> double
+MassiveDotNet.Rest.Models.UniversalSnapshotMinute.High.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotMinute.Low.get -> double
+MassiveDotNet.Rest.Models.UniversalSnapshotMinute.Low.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotMinute.Open.get -> double
+MassiveDotNet.Rest.Models.UniversalSnapshotMinute.Open.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotMinute.TransactionCount.get -> int
+MassiveDotNet.Rest.Models.UniversalSnapshotMinute.TransactionCount.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotMinute.UniversalSnapshotMinute() -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotMinute.Volume.get -> double
+MassiveDotNet.Rest.Models.UniversalSnapshotMinute.Volume.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotMinute.VolumeWeightedAveragePrice.get -> double
+MassiveDotNet.Rest.Models.UniversalSnapshotMinute.VolumeWeightedAveragePrice.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails
+MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails.<Clone>$() -> MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails!
+MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails.ContractType.get -> string!
+MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails.ContractType.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails.Equals(MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails? other) -> bool
+MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails.ExerciseStyle.get -> string!
+MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails.ExerciseStyle.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails.ExpirationDate.get -> NodaTime.LocalDate
+MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails.ExpirationDate.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails.SharesPerContract.get -> double
+MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails.SharesPerContract.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails.StrikePrice.get -> double
+MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails.StrikePrice.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails.UniversalSnapshotOptionDetails() -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.AskExchangeId.get -> int?
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.AskExchangeId.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.AskPrice.get -> double
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.AskPrice.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.AskSize.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.AskSize.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.BidExchangeId.get -> int?
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.BidExchangeId.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.BidPrice.get -> double
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.BidPrice.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.BidSize.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.BidSize.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.Equals(MassiveDotNet.Rest.Models.UniversalSnapshotQuote other) -> bool
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.Midpoint.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.Midpoint.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.Timeframe.get -> string!
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.Timeframe.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.UniversalSnapshotQuote() -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.Updated.get -> NodaTime.Instant?
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.UpdatedNanoseconds.get -> long?
+MassiveDotNet.Rest.Models.UniversalSnapshotQuote.UpdatedNanoseconds.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.Change.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.Change.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.ChangePercent.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.ChangePercent.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.Close.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.Close.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.DecimalVolume.get -> decimal?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.DecimalVolume.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.EarlyTradingChange.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.EarlyTradingChange.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.EarlyTradingChangePercent.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.EarlyTradingChangePercent.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.Equals(MassiveDotNet.Rest.Models.UniversalSnapshotSession other) -> bool
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.High.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.High.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.LateTradingChange.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.LateTradingChange.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.LateTradingChangePercent.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.LateTradingChangePercent.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.Low.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.Low.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.Open.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.Open.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.OvernightTradingChange.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.OvernightTradingChange.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.OvernightTradingChangePercent.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.OvernightTradingChangePercent.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.PreviousClose.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.PreviousClose.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.Price.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.Price.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.RegularTradingChange.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.RegularTradingChange.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.RegularTradingChangePercent.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.RegularTradingChangePercent.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.UniversalSnapshotSession() -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.Updated.get -> NodaTime.Instant?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.UpdatedNanoseconds.get -> long?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.UpdatedNanoseconds.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.Volume.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.Volume.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.VolumeWeightedAveragePrice.get -> double?
+MassiveDotNet.Rest.Models.UniversalSnapshotSession.VolumeWeightedAveragePrice.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.Conditions.get -> int[]?
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.Conditions.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.DecimalSize.get -> decimal?
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.DecimalSize.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.Equals(MassiveDotNet.Rest.Models.UniversalSnapshotTrade other) -> bool
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.ExchangeId.get -> int?
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.ExchangeId.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.ParticipantTimestamp.get -> NodaTime.Instant?
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.ParticipantTimestampNanoseconds.get -> long?
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.ParticipantTimestampNanoseconds.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.Price.get -> double
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.Price.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.SipTimestamp.get -> NodaTime.Instant?
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.SipTimestampNanoseconds.get -> long?
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.SipTimestampNanoseconds.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.Size.get -> int
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.Size.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.Timeframe.get -> string?
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.Timeframe.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.TradeId.get -> string?
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.TradeId.init -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.UniversalSnapshotTrade() -> void
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.Updated.get -> NodaTime.Instant?
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.UpdatedNanoseconds.get -> long?
+MassiveDotNet.Rest.Models.UniversalSnapshotTrade.UpdatedNanoseconds.init -> void
+MassiveDotNet.Rest.SnapshotsGroup
+MassiveDotNet.Rest.SnapshotsGroup.EnumerateUniversalSnapshotsAsync(MassiveDotNet.Filter<string!>? ticker = null, MassiveDotNet.MarketType? type = null, MassiveDotNet.SortOrder? order = null, int? limit = null, string? sort = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<MassiveDotNet.Rest.Models.UniversalSnapshot!>!
+MassiveDotNet.Rest.SnapshotsGroup.ListUniversalSnapshotsAsync(MassiveDotNet.Filter<string!>? ticker = null, MassiveDotNet.MarketType? type = null, MassiveDotNet.SortOrder? order = null, int? limit = null, string? sort = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MassiveDotNet.MassivePage<MassiveDotNet.Rest.Models.UniversalSnapshot!>>!
+MassiveDotNet.Rest.SnapshotsGroup.SnapshotsGroup() -> void
+override MassiveDotNet.Rest.Models.Greeks.GetHashCode() -> int
+override MassiveDotNet.Rest.Models.UnderlyingAsset.GetHashCode() -> int
+override MassiveDotNet.Rest.Models.UniversalSnapshot.Equals(object? obj) -> bool
+override MassiveDotNet.Rest.Models.UniversalSnapshot.GetHashCode() -> int
+override MassiveDotNet.Rest.Models.UniversalSnapshot.ToString() -> string!
+override MassiveDotNet.Rest.Models.UniversalSnapshotMinute.GetHashCode() -> int
+override MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails.Equals(object? obj) -> bool
+override MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails.GetHashCode() -> int
+override MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails.ToString() -> string!
+override MassiveDotNet.Rest.Models.UniversalSnapshotQuote.GetHashCode() -> int
+override MassiveDotNet.Rest.Models.UniversalSnapshotSession.GetHashCode() -> int
+override MassiveDotNet.Rest.Models.UniversalSnapshotTrade.GetHashCode() -> int
+static MassiveDotNet.Rest.Models.Greeks.operator !=(MassiveDotNet.Rest.Models.Greeks left, MassiveDotNet.Rest.Models.Greeks right) -> bool
+static MassiveDotNet.Rest.Models.Greeks.operator ==(MassiveDotNet.Rest.Models.Greeks left, MassiveDotNet.Rest.Models.Greeks right) -> bool
+static MassiveDotNet.Rest.Models.UnderlyingAsset.operator !=(MassiveDotNet.Rest.Models.UnderlyingAsset left, MassiveDotNet.Rest.Models.UnderlyingAsset right) -> bool
+static MassiveDotNet.Rest.Models.UnderlyingAsset.operator ==(MassiveDotNet.Rest.Models.UnderlyingAsset left, MassiveDotNet.Rest.Models.UnderlyingAsset right) -> bool
+static MassiveDotNet.Rest.Models.UniversalSnapshot.operator !=(MassiveDotNet.Rest.Models.UniversalSnapshot? left, MassiveDotNet.Rest.Models.UniversalSnapshot? right) -> bool
+static MassiveDotNet.Rest.Models.UniversalSnapshot.operator ==(MassiveDotNet.Rest.Models.UniversalSnapshot? left, MassiveDotNet.Rest.Models.UniversalSnapshot? right) -> bool
+static MassiveDotNet.Rest.Models.UniversalSnapshotMinute.operator !=(MassiveDotNet.Rest.Models.UniversalSnapshotMinute left, MassiveDotNet.Rest.Models.UniversalSnapshotMinute right) -> bool
+static MassiveDotNet.Rest.Models.UniversalSnapshotMinute.operator ==(MassiveDotNet.Rest.Models.UniversalSnapshotMinute left, MassiveDotNet.Rest.Models.UniversalSnapshotMinute right) -> bool
+static MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails.operator !=(MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails? left, MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails? right) -> bool
+static MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails.operator ==(MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails? left, MassiveDotNet.Rest.Models.UniversalSnapshotOptionDetails? right) -> bool
+static MassiveDotNet.Rest.Models.UniversalSnapshotQuote.operator !=(MassiveDotNet.Rest.Models.UniversalSnapshotQuote left, MassiveDotNet.Rest.Models.UniversalSnapshotQuote right) -> bool
+static MassiveDotNet.Rest.Models.UniversalSnapshotQuote.operator ==(MassiveDotNet.Rest.Models.UniversalSnapshotQuote left, MassiveDotNet.Rest.Models.UniversalSnapshotQuote right) -> bool
+static MassiveDotNet.Rest.Models.UniversalSnapshotSession.operator !=(MassiveDotNet.Rest.Models.UniversalSnapshotSession left, MassiveDotNet.Rest.Models.UniversalSnapshotSession right) -> bool
+static MassiveDotNet.Rest.Models.UniversalSnapshotSession.operator ==(MassiveDotNet.Rest.Models.UniversalSnapshotSession left, MassiveDotNet.Rest.Models.UniversalSnapshotSession right) -> bool
+static MassiveDotNet.Rest.Models.UniversalSnapshotTrade.operator !=(MassiveDotNet.Rest.Models.UniversalSnapshotTrade left, MassiveDotNet.Rest.Models.UniversalSnapshotTrade right) -> bool
+static MassiveDotNet.Rest.Models.UniversalSnapshotTrade.operator ==(MassiveDotNet.Rest.Models.UniversalSnapshotTrade left, MassiveDotNet.Rest.Models.UniversalSnapshotTrade right) -> bool
+~override MassiveDotNet.Rest.Models.Greeks.Equals(object obj) -> bool
+~override MassiveDotNet.Rest.Models.Greeks.ToString() -> string
+~override MassiveDotNet.Rest.Models.UnderlyingAsset.Equals(object obj) -> bool
+~override MassiveDotNet.Rest.Models.UnderlyingAsset.ToString() -> string
+~override MassiveDotNet.Rest.Models.UniversalSnapshotMinute.Equals(object obj) -> bool
+~override MassiveDotNet.Rest.Models.UniversalSnapshotMinute.ToString() -> string
+~override MassiveDotNet.Rest.Models.UniversalSnapshotQuote.Equals(object obj) -> bool
+~override MassiveDotNet.Rest.Models.UniversalSnapshotQuote.ToString() -> string
+~override MassiveDotNet.Rest.Models.UniversalSnapshotSession.Equals(object obj) -> bool
+~override MassiveDotNet.Rest.Models.UniversalSnapshotSession.ToString() -> string
+~override MassiveDotNet.Rest.Models.UniversalSnapshotTrade.Equals(object obj) -> bool
+~override MassiveDotNet.Rest.Models.UniversalSnapshotTrade.ToString() -> string

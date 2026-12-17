@@ -305,6 +305,27 @@ internal sealed class GetStocksSnapshotDirectionResponse
     public TickerSnapshot[]? Tickers { get; init; }
 }
 
+/// <summary>The response envelope returned by /v3/snapshot.</summary>
+internal sealed class SnapshotsResponse : IPagedEnvelope<UniversalSnapshot>
+{
+    /// <summary>If present, this value can be used to fetch the next page of data.</summary>
+    [JsonPropertyName("next_url")]
+    public string? NextUrl { get; init; }
+
+    /// <summary>A request id assigned by the server.</summary>
+    [JsonPropertyName("request_id")]
+    public string? RequestId { get; init; }
+
+    /// <summary>An array of results containing the requested data.</summary>
+    [JsonPropertyName("results")]
+    [JsonConverter(typeof(PooledArrayConverter<UniversalSnapshot>))]
+    public UniversalSnapshot[]? Results { get; init; }
+
+    /// <summary>The status of this request's response.</summary>
+    [JsonPropertyName("status")]
+    public string? Status { get; init; }
+}
+
 /// <summary>The response envelope returned by /v1/indicators/ema/{stockTicker}.</summary>
 internal sealed class EMAResponse : IPagedEnvelope<IndicatorValue>
 {

@@ -21,7 +21,10 @@ namespace MassiveDotNet.Rest.Models;
 /// <remarks>
 /// Reference data, so a class rather than a struct (decision D4). Prefixed by family because other
 /// asset classes list exchanges of their own, whose shapes the generator's structural check will
-/// judge when those groups arrive (decision D16).
+/// judge when those groups arrive (decision D16). The 2026-12-17 description marks <see
+/// cref="Locale"/> required. The schema comes from <c>/stocks/v1/exchanges</c>, whose pinned
+/// plain-text 404 (decision D21) leaves that claim unverified. The description's requiredness is
+/// unreliable (decision D17), so the shipped member stays nullable.
 /// </remarks>
 public sealed partial record StockExchange
 {

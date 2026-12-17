@@ -161,6 +161,30 @@ public class StockStreamTests
         Assert.Equal(2, enumerator.Current.SequenceNumber);
     }
 
+    [Fact]
+    public async Task ATradePriceThatOverflowsToInfinityDropsAndCountsOneEvent()
+    {
+        (MassiveStockStream stream, FakeWebSocket socket) = await ConnectAsync();
+        await using MassiveStockStream _ = stream;
+        CancellationToken ct = TestContext.Current.CancellationToken;
+
+        MassiveTopicSubscription<StockTrade> trades = await SubscribeTradesAsync(stream, socket, "AAPL", ct);
+
+        socket.EnqueueText(
+            """
+            [{"ev":"T","sym":"AAPL","i":"1","p":1e309,"s":1,"t":1,"q":1},
+             {"ev":"T","sym":"AAPL","i":"2","p":189.22,"s":1,"t":2,"q":2}]
+            """);
+
+        using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(Duration.FromSeconds(5).ToTimeSpan());
+        await using IAsyncEnumerator<StockTrade> enumerator = trades.GetAsyncEnumerator(timeout.Token);
+
+        Assert.True(await enumerator.MoveNextAsync());
+        Assert.Equal(189.22, enumerator.Current.Price);
+        Assert.Equal(1, trades.MalformedCount);
+    }
+
     // An event for a topic nobody subscribed to must not throw, because a wildcard subscription
     // and a server-side addition both produce exactly that.
     [Fact]
