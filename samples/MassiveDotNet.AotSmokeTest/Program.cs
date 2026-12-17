@@ -465,8 +465,9 @@ const string StreamQuoteFrame =
 
 TickerPool streamTickers = new(16);
 
-// Matches TopicSink<T>'s EmptyOptions. A fresh instance avoids the
-// RequiresUnreferencedCode/RequiresDynamicCode annotations on JsonSerializerOptions.Default (rule 3).
+// Matches TopicSink<T>'s own EmptyOptions: JsonSerializerOptions.Default is annotated
+// RequiresUnreferencedCode/RequiresDynamicCode, which would fail this very publish (rule 3) --
+// and no converter's Read ever consults its options parameter regardless.
 JsonSerializerOptions streamJsonOptions = new();
 
 Utf8JsonReader tradeReader = new(Encoding.UTF8.GetBytes(StreamTradeFrame));

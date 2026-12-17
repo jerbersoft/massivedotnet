@@ -808,6 +808,7 @@ public class EventParsingTests
 
         Assert.Equal("AAPL", live.Ticker);
         Assert.Equal(326.976, live.Value);
+        Assert.Equal(1797459481572318743L, live.TimestampNanoseconds);
         Assert.Equal(2026, live.Timestamp.InUtc().Year);
     }
 

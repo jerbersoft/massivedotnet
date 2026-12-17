@@ -428,9 +428,12 @@ public class StockStreamTests
         socket.EnqueueText("""[{"ev":"FMV","sym":"MSFT","t":1}]""");
         socket.EnqueueText("""[{"ev":"AM","sym":"MSFT","v":7,"s":1,"e":2}]""");
 
+        using CancellationTokenSource minuteBarTimeout =
+            CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         await using IAsyncEnumerator<StockAggregate> minuteBars =
-            minute.GetAsyncEnumerator(TestContext.Current.CancellationToken);
+            minute.GetAsyncEnumerator(minuteBarTimeout.Token);
 
+        minuteBarTimeout.CancelAfter(Duration.FromSeconds(5).ToTimeSpan());
         Assert.True(await minuteBars.MoveNextAsync());
         Assert.Equal(7, minuteBars.Current.Volume);
         Assert.Equal("FMV", topicCode);
@@ -778,12 +781,20 @@ public class StockStreamTests
 
         socket.EnqueueText("""[{"ev":"AM","sym":"MSFT","v":1,"s":1,"e":2},{"ev":"FMV","sym":"MSFT","fmv":412.5,"t":1}]""");
 
+        using CancellationTokenSource minuteBarTimeout =
+            CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         await using IAsyncEnumerator<StockAggregate> minuteBars =
-            minute.GetAsyncEnumerator(TestContext.Current.CancellationToken);
-        await using IAsyncEnumerator<StockFairMarketValue> values =
-            fairMarketValues.GetAsyncEnumerator(TestContext.Current.CancellationToken);
+            minute.GetAsyncEnumerator(minuteBarTimeout.Token);
 
+        minuteBarTimeout.CancelAfter(Duration.FromSeconds(5).ToTimeSpan());
         Assert.True(await minuteBars.MoveNextAsync());
+
+        using CancellationTokenSource fairMarketValueTimeout =
+            CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        await using IAsyncEnumerator<StockFairMarketValue> values =
+            fairMarketValues.GetAsyncEnumerator(fairMarketValueTimeout.Token);
+
+        fairMarketValueTimeout.CancelAfter(Duration.FromSeconds(5).ToTimeSpan());
         Assert.True(await values.MoveNextAsync());
         Assert.Equal("MSFT", minuteBars.Current.Ticker);
         Assert.Equal(412.5, values.Current.Value);

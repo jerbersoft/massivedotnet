@@ -414,8 +414,8 @@ public sealed class MassiveStockStream : IAsyncDisposable
     /// <returns>This stream's fair market value sequence, on the same terms as the other topics.</returns>
     /// <exception cref="ObjectDisposedException">The stream has been disposed.</exception>
     /// <exception cref="MassiveStreamSubscriptionException">
-    /// The server acknowledged fewer subscriptions than were requested. If the key or host lacks
-    /// access to this topic, the server refuses the request and its own words appear in
+    /// The server acknowledged fewer subscriptions than were requested. When the server sends a
+    /// refusal, the exception carries the server's own words in
     /// <see cref="MassiveStreamSubscriptionException.ServerMessage"/>.
     /// </exception>
     public async Task<MassiveTopicSubscription<StockFairMarketValue>> SubscribeFairMarketValuesAsync(
