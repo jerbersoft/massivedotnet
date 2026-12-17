@@ -14,8 +14,8 @@ internal static class CaptureGuard
         Inspect(root, key);
     }
 
-    /// <summary>Scans arbitrary text for the active key and query authentication.</summary>
-    internal static void EnsureRawTextSafe(string rawText, string key)
+    /// <summary>Scans arbitrary text for query authentication and any supplied active key.</summary>
+    internal static void EnsureRawTextSafe(string rawText, string? key = null)
     {
         foreach (string layer in PercentDecodedForms(rawText))
         {
@@ -87,9 +87,10 @@ internal static class CaptureGuard
         }
     }
 
-    private static void RejectSecrets(string text, string key)
+    private static void RejectSecrets(string text, string? key)
     {
-        if (text.Contains(key, StringComparison.Ordinal) || text.Contains("apiKey=", StringComparison.OrdinalIgnoreCase))
+        if (text.Contains("apiKey=", StringComparison.OrdinalIgnoreCase) ||
+            (key is not null && text.Contains(key, StringComparison.Ordinal)))
         {
             throw new SensitiveCaptureException();
         }

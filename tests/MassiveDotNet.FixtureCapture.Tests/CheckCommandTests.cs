@@ -114,7 +114,7 @@ public sealed class CheckCommandTests
 
         Assert.Equal(0, await workspace.RunAsync("check"));
 
-        AssertOutput(workspace, "SKIP Alpha - Uses [redacted].", "OK Sample", "Checked 1, drift 0, skipped 1, errors 0.");
+        AssertOutput(workspace, "SKIP Alpha - Uses ***.", "OK Sample", "Checked 1, drift 0, skipped 1, errors 0.");
         Assert.Single(workspace.Requests);
         AssertKeyHidden(workspace);
     }

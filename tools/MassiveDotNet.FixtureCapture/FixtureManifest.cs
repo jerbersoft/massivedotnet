@@ -48,7 +48,8 @@ internal static partial class FixtureManifest
 
             return rows;
         }
-        catch (Exception exception) when (exception is JsonException or InvalidOperationException or EncoderFallbackException)
+        catch (Exception exception) when (exception is JsonException or InvalidOperationException or EncoderFallbackException or
+            SensitiveCaptureException)
         {
             // The underlying exception can include text from an untrusted manifest.
             throw InvalidManifest();
@@ -150,7 +151,13 @@ internal static partial class FixtureManifest
     private static string ReadReason(JsonElement element)
     {
         string reason = ReadNonblankString(element);
-        return reason.Any(char.IsControl) ? throw InvalidManifest() : reason;
+        if (reason.Any(char.IsControl))
+        {
+            throw InvalidManifest();
+        }
+
+        CaptureGuard.EnsureRawTextSafe(reason);
+        return reason;
     }
 
     private static string ReadNonblankString(JsonElement element)

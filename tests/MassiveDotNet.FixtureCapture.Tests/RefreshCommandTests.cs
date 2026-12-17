@@ -94,7 +94,7 @@ public sealed class RefreshCommandTests
             Environment = name => name == "MASSIVE_PLAN" ? "personal" : "Sample",
         };
 
-        await AssertRefusalAsync(workspace, "ERROR [redacted] - Invalid fixture source.", requests: 0);
+        await AssertRefusalAsync(workspace, "ERROR *** - Invalid fixture source.", requests: 0);
     }
 
     /// <summary>Requires the configured response sample to resolve to a nonempty array.</summary>
@@ -197,13 +197,60 @@ public sealed class RefreshCommandTests
         Assert.Equal(0, workspace.HandlerCalls);
     }
 
+    /// <summary>Rejects unsafe skip text in either manifest reason before checking for a configured key.</summary>
+    [Theory]
+    [InlineData("apiKey=other", null)]
+    [InlineData("apiKey=other", CommandWorkspace.Key)]
+    [InlineData("%61piKey%3Dother", null)]
+    [InlineData("%61piKey%3Dother", CommandWorkspace.Key)]
+    [InlineData("%252525252525252561piKey%25252525252525253Dother", null)]
+    [InlineData("%252525252525252561piKey%25252525252525253Dother", CommandWorkspace.Key)]
+    [InlineData("%252525252525252561", null)]
+    [InlineData("%252525252525252561", CommandWorkspace.Key)]
+    [InlineData("APIKEY=other", null)]
+    public async Task RejectsUnsafeManifestSkipReasons(string reason, string? key)
+    {
+        Fixture[] fixtures = [new("Sample", Reason: reason), new("Sample", RefreshReason: reason)];
+        foreach (Fixture fixture in fixtures)
+        {
+            using CommandWorkspace workspace = new(fixture)
+            {
+                Environment = name => name == "MASSIVE_API_KEY" ? key : "personal",
+            };
+            RecordingRefreshFiles files = new();
+
+            Assert.Equal(2, await workspace.RefreshAsync(files.Operations));
+
+            Assert.Equal("Invalid fixture manifest.\n", workspace.Error.ToString());
+            Assert.Empty(workspace.Output.ToString());
+            Assert.Empty(workspace.EnvironmentCalls);
+            Assert.Equal(0, workspace.SettingsCalls);
+            Assert.Equal(0, workspace.HandlerCalls);
+            Assert.Empty(files.Calls);
+        }
+    }
+
+    /// <summary>Keeps a benign reason whose percent decoding stabilizes at the eighth layer.</summary>
+    [Fact]
+    public async Task AllowsABenignSkipReasonAtTheDecodingLimit()
+    {
+        const string reason = "Reason %2525252525252561.";
+        using CommandWorkspace workspace = CreateWorkspace(() => """{"x":2}""", new("Sample", Reason: reason));
+
+        await AssertRefusalAsync(workspace, $"SKIP Sample - {reason}", requests: 0);
+    }
+
     /// <summary>Redacts the active key even when the selected fixture will be skipped.</summary>
     [Theory]
-    [InlineData("Uses fixture-test-token.", "Uses [redacted].")]
-    [InlineData("Uses fixture-test-%2574oken.", "[redacted]")]
-    public async Task IneligibleRefreshRedactsTheSkipReason(string reason, string redacted)
+    [InlineData(CommandWorkspace.Key, "Uses fixture-test-token.", "Uses ***.")]
+    [InlineData(CommandWorkspace.Key, "Uses fixture-test-%2574oken.", "***")]
+    [InlineData("redacted", "Uses redacted.", "Uses ***.")]
+    public async Task IneligibleRefreshRedactsTheSkipReason(string key, string reason, string redacted)
     {
-        using CommandWorkspace workspace = CreateWorkspace(() => """{"x":2}""", new("Sample", Reason: reason));
+        using CommandWorkspace workspace = new(new Fixture("Sample", Reason: reason))
+        {
+            Environment = name => name == "MASSIVE_API_KEY" ? key : "personal",
+        };
 
         await AssertRefusalAsync(workspace, $"SKIP Sample - {redacted}", requests: 0);
     }
@@ -251,6 +298,37 @@ public sealed class RefreshCommandTests
         Assert.Matches(@"^\.Fixtures\.cs\.fixture-capture-[0-9a-f-]+\.tmp$", Path.GetFileName(files.Calls[1].Path));
         Assert.Equal(files.Calls[1].Path, files.Calls[2].Path);
         Assert.Equal(files.Calls[0].Path, files.Calls[3].Path);
+    }
+
+    /// <summary>Reports the committed replacement and the stale lock separately when lock removal fails.</summary>
+    [Fact]
+    public async Task LockRemovalFailureReportsCommittedRefresh()
+    {
+        using CommandWorkspace workspace = CreateWorkspace(() => """{"x":2}""");
+        byte[] original = File.ReadAllBytes(workspace.SourcePath);
+        string lockPath = Path.Combine(Path.GetDirectoryName(workspace.SourcePath)!, ".Fixtures.cs.fixture-capture.lock");
+        RecordingRefreshFiles files = new()
+        {
+            BeforeDelete = path =>
+            {
+                if (path == lockPath)
+                {
+                    throw new IOException(CommandWorkspace.Key);
+                }
+            },
+        };
+
+        Assert.Equal(2, await workspace.RefreshAsync(files.Operations));
+
+        byte[] refreshed = File.ReadAllBytes(workspace.SourcePath);
+        Assert.Equal("{\n  \"x\": 2\n}".ReplaceLineEndings(Environment.NewLine), FixtureSource.Parse(refreshed).Bodies["Sample"]);
+        AssertNeighborsUnchanged(original, refreshed);
+        Assert.Equal("REFRESHED Sample\n", workspace.Output.ToString());
+        Assert.Equal("Could not remove .Fixtures.cs.fixture-capture.lock. Remove it before refreshing again.\n",
+            workspace.Error.ToString());
+        Assert.Equal(["create", "create", "move", "delete"], files.Calls.Select(call => call.Operation));
+        Assert.Equal(lockPath, files.Calls[^1].Path);
+        Assert.Equal([lockPath, workspace.SourcePath], SourceDirectoryEntries(workspace));
     }
 
     private static CommandWorkspace CreateWorkspace(Func<string> response, Fixture? sample = null, string afterBody = AfterBody) =>

@@ -128,6 +128,7 @@ internal sealed class RecordingRefreshFiles
     internal RefreshFileOperations Operations { get; }
     internal List<(string Operation, string Path)> Calls { get; } = [];
     internal Action<string>? BeforeCreate { get; init; }
+    internal Action<string>? BeforeDelete { get; init; }
 
     private FileStream CreateNew(string path)
     {
@@ -145,6 +146,7 @@ internal sealed class RecordingRefreshFiles
     private void Delete(string path)
     {
         Calls.Add(("delete", path));
+        BeforeDelete?.Invoke(path);
         File.Delete(path);
     }
 }

@@ -31,6 +31,7 @@ internal static class FixtureRefresh
     }
 
     /// <summary>Replaces a changed source under a sibling lock, or verifies an unchanged snapshot without writing.</summary>
+    /// <exception cref="FixtureLockRemovalException">The replacement committed and lock removal failed.</exception>
     internal static bool ReplaceFile(string path, byte[] original, byte[] candidate, RefreshFileOperations? fileOperations = null)
     {
         RefreshFileOperations files = fileOperations ?? DefaultFileOperations;
@@ -54,17 +55,32 @@ internal static class FixtureRefresh
                 throw new FixtureReplacementException("Another refresh is replacing Fixtures.cs.");
             }
 
+            bool committed = false;
+            bool lockRemovalFailed = false;
             try
             {
                 using (replacementLock)
                 {
                     RequireSnapshot(path, original);
                     ReplaceUnderLock(path, original, candidate, $"{prefix}-{Guid.NewGuid():D}.tmp", files);
+                    committed = true;
                 }
             }
             finally
             {
-                files.Delete(lockPath);
+                try
+                {
+                    files.Delete(lockPath);
+                }
+                catch (Exception exception) when (committed && exception is (IOException or UnauthorizedAccessException))
+                {
+                    lockRemovalFailed = true;
+                }
+            }
+
+            if (lockRemovalFailed)
+            {
+                throw new FixtureLockRemovalException();
             }
 
             return true;
@@ -164,3 +180,7 @@ internal sealed record RefreshFileOperations(Func<string, Stream> CreateNew, Act
 
 /// <summary>A replacement failure with a fixed diagnostic.</summary>
 internal sealed class FixtureReplacementException(string message) : Exception(message);
+
+/// <summary>Signals that the source was replaced and the lock needs operator attention.</summary>
+internal sealed class FixtureLockRemovalException() : Exception(
+    "Could not remove .Fixtures.cs.fixture-capture.lock. Remove it before refreshing again.");

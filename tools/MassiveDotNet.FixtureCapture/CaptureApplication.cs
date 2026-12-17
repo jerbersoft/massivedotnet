@@ -210,6 +210,12 @@ internal static class CaptureApplication
             messages.WriteOutput($"{(replaced ? "REFRESHED" : "UNCHANGED")} {row.Name}");
             return 0;
         }
+        catch (FixtureLockRemovalException exception)
+        {
+            messages.WriteOutput($"REFRESHED {row.Name}");
+            messages.WriteError(exception.Message);
+            return 2;
+        }
         catch (Exception exception) when (exception is CommandInputException or SensitiveCaptureException or FixtureReplacementException)
         {
             failure = exception.Message;
@@ -367,7 +373,7 @@ internal static class CaptureApplication
 
     private sealed class CommandOutput(TextWriter output, TextWriter error)
     {
-        private const string Redacted = "[redacted]";
+        private const string Redacted = "***";
 
         internal string? Key { get; set; }
 
