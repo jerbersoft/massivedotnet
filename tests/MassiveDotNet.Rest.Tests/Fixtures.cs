@@ -2994,29 +2994,92 @@ internal static class Fixtures
         }
         """;
 
-    /// <summary>The documented sample for GET /stocks/filings/vX/form-3. It carries a cursor of its own and several explicit nulls.</summary>
+    /// <summary>
+    /// Live capture from 2026-12-17 for GET /stocks/filings/vX/form-3. It replaces the published
+    /// sample because the service omits <c>count</c>, <c>aff_10b5_one</c>, and
+    /// <c>not_subject_to_section_16</c>. The selected records populate optional fields, including
+    /// the original submission date, shares owned, and option terms.
+    /// </summary>
     public const string ReferenceForm3Filings = """
         {
-          "count": 1,
-          "next_url": "https://api.massive.com/stocks/filings/vX/form-3?cursor=eyJsaW1pd...",
-          "request_id": "047c7035a86042b1925118e5f68d81b0",
+          "next_url": "https://api.massive.com/?cursor=fixture-capture",
+          "request_id": "fixture-capture",
           "results": [
             {
-              "accession_number": "0001628280-26-022046",
-              "aff_10b5_one": null,
-              "date_of_original_submission": null,
+              "accession_number": "0001213900-26-036195",
+              "date_of_original_submission": "2026-03-23",
               "direct_or_indirect": "D",
-              "exercise_date": null,
-              "exercise_price": null,
               "filing_date": "2026-03-30",
-              "filing_url": "https://www.sec.gov/Archives/edgar/data/1903508/0001628280-26-022046.txt",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/1879248/0001213900-26-036195.txt",
               "footnotes": [
                 {
-                  "description": "The options granted on May 17, 2022 vested 100% on the third anniversary of the grant date.",
+                  "description": "This Form 3/A is filed solely to correct the total number of ordinary shares of the issuer, nominal value $0.0001 per share (\u0022Ordinary Shares\u0022) held by the reporting person as of March 18, 2026. The reported number of shares represent 10,294 Ordinary Shares and 19,511 restricted stock units (\u0022RSUs\u0022) granted pursuant to the issuer\u0027s 2021 Omnibus Incentive Plan. Each RSU represents a contingent right to receive one Ordinary Share. Of the RSUs reported, (i) 10,294 are fully vested, (ii) 7,084 were granted on July 5, 2023, and will vest in two equal installments commencing the third and fourth anniversary of the grant date, (iii) 6,107 were granted on April 15, 2024 and will vest in three equal installments commencing the second, third, and fourth anniversary of the grant date (ii) 6,320 were granted on May 1, 2025, and will vest in four equal installments commencing the first anniversary of the grant date.",
                   "id": "F1"
-                },
+                }
+              ],
+              "form_type": "3/A",
+              "is_director": false,
+              "is_officer": true,
+              "is_other": false,
+              "is_ten_percent_owner": false,
+              "issuer_cik": "0001879248",
+              "issuer_name": "Ads-Tec Energy Public Ltd Co",
+              "officer_title": "Chief Operations Officer",
+              "owner_cik": "0002049946",
+              "owner_name": "Rudloff Michael",
+              "period_of_report": "2026-03-18",
+              "security_title": "Ordinary Shares, $0.0001 nominal value per share",
+              "security_type": "non_derivative",
+              "shares_owned": 29805.0,
+              "tickers": [
+                "ADSE",
+                "ADSEW"
+              ]
+            },
+            {
+              "accession_number": "0001213900-26-036194",
+              "direct_or_indirect": "D",
+              "exercise_date": "2027-07-05",
+              "exercise_price": 6.0,
+              "filing_date": "2026-03-30",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/1879248/0001213900-26-036194.txt",
+              "footnotes": [
                 {
-                  "description": "The exercise price of the options granted on May 17, 2022 was GPB 8.85, or approximately $11.80 based on a GBP to USD exchange rate as of March 27, 2026 of 1.3336.",
+                  "description": "Granted pursuant to the issuer\u0027s 2021 Omnibus Incentive Plan. 106,250 NQOs were granted on July 5, 2023. Of the reported number of NQOs, 53,124 NQOs are vested and unexercised. The remaining 53,126 NQOs will vest in two equal installments commencing the third and fourth anniversary of the grant date.",
+                  "id": "F3"
+                }
+              ],
+              "form_type": "3",
+              "is_director": false,
+              "is_officer": true,
+              "is_other": false,
+              "is_ten_percent_owner": false,
+              "issuer_cik": "0001879248",
+              "issuer_name": "Ads-Tec Energy Public Ltd Co",
+              "officer_title": "See Remarks",
+              "owner_cik": "0002049996",
+              "owner_name": "Schypulla Sebastian",
+              "period_of_report": "2026-03-18",
+              "remarks": "Chief Purchase \u0026 Logistics Officer",
+              "security_title": "Non-Qualified Stock Options",
+              "security_type": "derivative",
+              "tickers": [
+                "ADSE",
+                "ADSEW"
+              ],
+              "underlying_security_shares": 106250.0,
+              "underlying_security_title": "Ordinary Shares"
+            },
+            {
+              "accession_number": "0001213900-26-036194",
+              "direct_or_indirect": "D",
+              "exercise_date": "2026-07-18",
+              "exercise_price": 6.72,
+              "filing_date": "2026-03-30",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/1879248/0001213900-26-036194.txt",
+              "footnotes": [
+                {
+                  "description": "Granted pursuant to the issuer\u0027s 2021 Omnibus Incentive Plan. The reported number of NQOs represent (i) 22,500 vested and unexercised NQOs and (ii) 22,500 unvested NQOs that will vest in in full on July 18, 2026.",
                   "id": "F2"
                 }
               ],
@@ -3025,23 +3088,86 @@ internal static class Fixtures
               "is_officer": true,
               "is_other": false,
               "is_ten_percent_owner": false,
-              "issuer_cik": "0001903508",
-              "issuer_name": "Public Policy Holding Company, Inc.",
-              "nature_of_ownership": null,
-              "not_subject_to_section_16": null,
-              "officer_title": "Chief Administrative Officer",
-              "owner_cik": "0002125791",
-              "owner_name": "Mazzanti Matthew Ross",
-              "period_of_report": "2026-03-20",
-              "remarks": null,
-              "security_title": "Options",
+              "issuer_cik": "0001879248",
+              "issuer_name": "Ads-Tec Energy Public Ltd Co",
+              "officer_title": "See Remarks",
+              "owner_cik": "0002049996",
+              "owner_name": "Schypulla Sebastian",
+              "period_of_report": "2026-03-18",
+              "remarks": "Chief Purchase \u0026 Logistics Officer",
+              "security_title": "Non-Qualified Stock Options",
               "security_type": "derivative",
-              "shares_owned": null,
               "tickers": [
-                "PPHC"
+                "ADSE",
+                "ADSEW"
               ],
-              "underlying_security_shares": 9000,
-              "underlying_security_title": "Common Stock, $0.001 par value"
+              "underlying_security_shares": 45000.0,
+              "underlying_security_title": "Ordinary Shares"
+            },
+            {
+              "accession_number": "0001213900-26-036194",
+              "direct_or_indirect": "D",
+              "filing_date": "2026-03-30",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/1879248/0001213900-26-036194.txt",
+              "footnotes": [
+                {
+                  "description": "The reported number of shares represent 27,325 restricted stock units (\u0022RSUs\u0022) granted pursuant to the issuer\u0027s 2021 Omnibus Incentive Plan. Each RSU represents a contingent right to receive one ordinary share of the issuer, nominal value $0.0001 per share (\u0022Ordinary Share\u0022). Of the RSUs reported, (i) 7,814 were granted on May 1, 2022 and will vest in full on May 1, 2026, (ii) 7,084 were granted on July 5, 2023 and will vest in two equal installments commencing on the third and fourth anniversary of the grant date and (iii) 6,320 were granted on May 1, 2025, and will vest in four equal installments commencing the first anniversary of the grant date.",
+                  "id": "F1"
+                }
+              ],
+              "form_type": "3",
+              "is_director": false,
+              "is_officer": true,
+              "is_other": false,
+              "is_ten_percent_owner": false,
+              "issuer_cik": "0001879248",
+              "issuer_name": "Ads-Tec Energy Public Ltd Co",
+              "officer_title": "See Remarks",
+              "owner_cik": "0002049996",
+              "owner_name": "Schypulla Sebastian",
+              "period_of_report": "2026-03-18",
+              "remarks": "Chief Purchase \u0026 Logistics Officer",
+              "security_title": "Ordinary Shares, $0.0001 nominal value per share",
+              "security_type": "non_derivative",
+              "shares_owned": 27325.0,
+              "tickers": [
+                "ADSE",
+                "ADSEW"
+              ]
+            },
+            {
+              "accession_number": "0001213900-26-036194",
+              "direct_or_indirect": "D",
+              "exercise_date": "2029-05-01",
+              "exercise_price": 13.45,
+              "filing_date": "2026-03-30",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/1879248/0001213900-26-036194.txt",
+              "footnotes": [
+                {
+                  "description": "Granted pursuant to the issuer\u0027s 2021 Omnibus Incentive Plan. 31,599 NQOs were granted on May 1, 2025, and will vest in four equal installments commencing the first anniversary of the grant date.",
+                  "id": "F5"
+                }
+              ],
+              "form_type": "3",
+              "is_director": false,
+              "is_officer": true,
+              "is_other": false,
+              "is_ten_percent_owner": false,
+              "issuer_cik": "0001879248",
+              "issuer_name": "Ads-Tec Energy Public Ltd Co",
+              "officer_title": "See Remarks",
+              "owner_cik": "0002049996",
+              "owner_name": "Schypulla Sebastian",
+              "period_of_report": "2026-03-18",
+              "remarks": "Chief Purchase \u0026 Logistics Officer",
+              "security_title": "Non-Qualified Stock Options",
+              "security_type": "derivative",
+              "tickers": [
+                "ADSE",
+                "ADSEW"
+              ],
+              "underlying_security_shares": 31599.0,
+              "underlying_security_title": "Ordinary Shares"
             }
           ],
           "status": "OK"

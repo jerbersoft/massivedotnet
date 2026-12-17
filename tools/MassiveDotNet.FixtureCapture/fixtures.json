@@ -91,10 +91,10 @@
     },
     {
       "name": "ReferenceForm3Filings",
-      "target": "/stocks/filings/vX/form-3?tickers=PPHC&filing_date=2026-03-30&limit=5",
+      "target": "/stocks/filings/vX/form-3?issuer_cik=0001879248&filing_date=2026-03-30&limit=5",
       "plan": "any",
       "refresh": false,
-      "refreshReason": "The tests assert values from the published sample.",
+      "refreshReason": "The tests assert values from a particular live capture.",
       "sampleArray": "/results"
     },
     {

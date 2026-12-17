@@ -7,8 +7,8 @@ namespace MassiveDotNet.Rest.Tests;
 
 /// <summary>
 /// The ownership filings: 13-F holdings and forms 3 and 4. Set filters over the CIKs, an array
-/// filter over tickers, calendar-date ranges bound from the map (D-R9), and the published samples
-/// round-tripping, the two forms through one <see cref="FilingFootnote"/> model (D16).
+/// filter over tickers, and calendar-date ranges bound from the map (D-R9). The Form 3 live
+/// capture and the Form 4 published sample exercise the shared <see cref="FilingFootnote"/> model (D16).
 /// </summary>
 public sealed class ReferenceOwnershipFilingsTests
 {
@@ -108,7 +108,7 @@ public sealed class ReferenceOwnershipFilingsTests
     }
 
     [Fact]
-    public async Task Form3DeserializesThePublishedSampleThroughTheFootnotes()
+    public async Task Form3DeserializesTheLiveCaptureThroughTheFootnotes()
     {
         StubHandler handler = new(Fixtures.ReferenceForm3Filings);
         (MassiveRestClient client, MassiveHttpTransport transport) = Create(handler);
@@ -118,33 +118,42 @@ public sealed class ReferenceOwnershipFilingsTests
         using (client)
         using (transport)
         {
-            page = await client.Reference.ListForm3FilingsAsync(tickers: ArrayFilter.Contains("PPHC"), cancellationToken: Ct);
+            page = await client.Reference.ListForm3FilingsAsync(issuerCik: "0001879248", cancellationToken: Ct);
         }
 
-        Form3Filing filing = Assert.Single(page.Results);
+        Assert.Equal(5, page.Results.Length);
         Assert.True(page.HasMore);
-        Assert.Equal("0001628280-26-022046", filing.AccessionNumber);
+
+        // The derivative row carries the option terms. The amendment carries the share balance.
+        Form3Filing filing = page.Results[1];
+        Assert.Equal("0001213900-26-036194", filing.AccessionNumber);
         Assert.Equal("3", filing.FormType);
         Assert.Equal(new LocalDate(2026, 3, 30), filing.FilingDate);
-        Assert.Equal(new LocalDate(2026, 3, 20), filing.PeriodOfReport);
-        Assert.Equal("Public Policy Holding Company, Inc.", filing.IssuerName);
-        Assert.Equal("Mazzanti Matthew Ross", filing.OwnerName);
-        Assert.Equal("Chief Administrative Officer", filing.OfficerTitle);
+        Assert.Equal(new LocalDate(2026, 3, 18), filing.PeriodOfReport);
+        Assert.Equal("Ads-Tec Energy Public Ltd Co", filing.IssuerName);
+        Assert.Equal("Schypulla Sebastian", filing.OwnerName);
+        Assert.Equal("See Remarks", filing.OfficerTitle);
         Assert.True(filing.IsOfficer);
         Assert.False(filing.IsDirector);
         Assert.Null(filing.IsRule10b51Plan);
         Assert.Null(filing.IsNotSubjectToSection16);
-        Assert.Equal("Options", filing.SecurityTitle);
+        Assert.Equal("Non-Qualified Stock Options", filing.SecurityTitle);
         Assert.Equal("D", filing.DirectOrIndirect);
         Assert.Null(filing.SharesOwned);
-        Assert.Null(filing.ExercisePrice);
-        Assert.Equal(9000d, filing.UnderlyingSecurityShares);
-        Assert.Equal(["PPHC"], filing.Tickers!);
+        Assert.Equal(6d, filing.ExercisePrice);
+        Assert.Equal(106250d, filing.UnderlyingSecurityShares);
+        Assert.Equal(["ADSE", "ADSEW"], filing.Tickers!);
 
         Assert.NotNull(filing.Footnotes);
-        Assert.Equal(2, filing.Footnotes.Length);
-        Assert.Equal("F1", filing.Footnotes[0].Id);
-        Assert.StartsWith("The options granted", filing.Footnotes[0].Description, StringComparison.Ordinal);
+        FilingFootnote footnote = Assert.Single(filing.Footnotes);
+        Assert.Equal("F3", footnote.Id);
+        Assert.StartsWith("Granted pursuant to the issuer's 2021 Omnibus Incentive Plan.", footnote.Description, StringComparison.Ordinal);
+
+        Form3Filing amendment = page.Results[0];
+        Assert.Equal("3/A", amendment.FormType);
+        Assert.Equal(new LocalDate(2026, 3, 23), amendment.DateOfOriginalSubmission);
+        Assert.Equal(29805d, amendment.SharesOwned);
+        Assert.Null(amendment.ExercisePrice);
     }
 
     [Fact]
