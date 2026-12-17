@@ -51,7 +51,7 @@
     },
     {
       "name": "ReferenceEightKDisclosures",
-      "target": "/stocks/filings/8-K/vX/disclosures?cik=0000320193&tickers=AAPL&filing_date=2025-01-14&limit=5",
+      "target": "/stocks/filings/8-K/vX/disclosures?cik=0000320193&tickers=AAPL&filing_date=2026-11-02&limit=5",
       "plan": "any",
       "refresh": false,
       "refreshReason": "The tests assert values from the published sample.",
@@ -59,7 +59,7 @@
     },
     {
       "name": "ReferenceEightKText",
-      "target": "/stocks/filings/8-K/vX/text?ticker=AAPL&filing_date=2025-01-14&limit=2",
+      "target": "/stocks/filings/8-K/vX/text?ticker=AAPL&filing_date=2026-11-02&limit=2",
       "plan": "any",
       "refresh": false,
       "refreshReason": "The tests assert values from the published sample.",
@@ -99,11 +99,14 @@
     },
     {
       "name": "ReferenceForm4Filings",
-      "target": "/stocks/filings/vX/form-4?tickers=PAM&filing_date=2026-03-30&transaction_code=A&limit=5",
+      "target": "/stocks/filings/vX/form-4?issuer_cik=0001469395&filing_date=2026-03-30&transaction_code=A&limit=5",
       "plan": "any",
       "refresh": false,
       "refreshReason": "The tests assert values from the published sample.",
-      "sampleArray": "/results"
+      "sampleArray": "/results",
+      "sampleKeys": {
+        "$/results/*/date_of_original_submission": "Present only on amended filings: 9 of 100 Form 4 rows filed 2026-03-30, observed 2026-12-17."
+      }
     },
     {
       "name": "ReferenceIncomeStatements",
@@ -134,7 +137,7 @@
     },
     {
       "name": "ReferenceNews",
-      "target": "/v2/reference/news?ticker=UBS&published_utc.gte=2024-06-24&published_utc.lt=2024-06-25&limit=10",
+      "target": "/v2/reference/news?ticker=UBS&published_utc.gte=2026-12-11&published_utc.lt=2026-12-12&limit=10",
       "plan": "any",
       "refresh": false,
       "refreshReason": "The tests replay the committed cursor and assert recorded values.",
@@ -156,7 +159,7 @@
     },
     {
       "name": "ReferenceOptionsContracts",
-      "target": "/v3/reference/options/contracts?underlying_ticker=AAPL&contract_type=call&expiration_date=2021-11-19&as_of=2021-11-01&strike_price.gte=85&strike_price.lte=90&expired=true&limit=10",
+      "target": "/v3/reference/options/contracts?underlying_ticker=AAPL&contract_type=call&expiration_date=2026-11-20&strike_price.gte=200&strike_price.lte=210&expired=true&limit=10",
       "plan": "any",
       "refresh": false,
       "refreshReason": "The tests assert values from the published sample.",
@@ -257,7 +260,10 @@
       "plan": "any",
       "refresh": false,
       "refreshReason": "The tests assert values from the published sample.",
-      "sampleArray": "/results"
+      "sampleArray": "/results",
+      "sampleKeys": {
+        "$/results/*/put_call": "Present only on option holdings: 503 of 1,000 rows in a 2024-11-14 13F that holds options, none of 100 in this filer's, observed 2026-12-17."
+      }
     },
     {
       "name": "ReferenceTickerDetails",
@@ -308,7 +314,11 @@
       "plan": "business",
       "refresh": false,
       "refreshReason": "The tests assert values from a particular live capture.",
-      "sampleArray": "/results"
+      "sampleArray": "/results",
+      "sampleKeys": {
+        "$/results/*/session/overnight_trading_change": "Present per ticker and session: on 51 of 250 stocks results in the universal snapshot at 10:36 UTC on 2026-12-17, while early_trading_change was on 53.",
+        "$/results/*/session/overnight_trading_change_percent": "Present per ticker and session: on 51 of 250 stocks results in the universal snapshot at 10:36 UTC on 2026-12-17, while early_trading_change was on 53."
+      }
     },
     {
       "name": "SnapshotsUniversalMixedLive",
@@ -316,7 +326,11 @@
       "plan": "business",
       "refresh": false,
       "refreshReason": "The tests assert values from a particular live capture.",
-      "sampleArray": "/results"
+      "sampleArray": "/results",
+      "sampleKeys": {
+        "$/results/*/session/overnight_trading_change": "Present per ticker and session: on 51 of 250 stocks results in the universal snapshot at 10:36 UTC on 2026-12-17, while early_trading_change was on 53.",
+        "$/results/*/session/overnight_trading_change_percent": "Present per ticker and session: on 51 of 250 stocks results in the universal snapshot at 10:36 UTC on 2026-12-17, while early_trading_change was on 53."
+      }
     },
     {
       "name": "SnapshotsUniversalPageLive",
@@ -441,7 +455,10 @@
       "plan": "any",
       "refresh": false,
       "refreshReason": "The tests replay the committed cursor and assert recorded values.",
-      "sampleArray": "/results"
+      "sampleArray": "/results",
+      "sampleKeys": {
+        "$/results/*/conditions": "Present per quote feed: on all of the first 50,000 BRK.A quotes of 2024-01-16 and none of 100,000 AAPL quotes that day, observed 2026-12-17."
+      }
     },
     {
       "name": "StocksQuotesLastPage",
@@ -472,14 +489,21 @@
       "target": "/v2/snapshot/locale/us/markets/stocks/tickers/AAPL",
       "plan": "any",
       "refresh": false,
-      "refreshReason": "The tests assert values from the published sample."
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleKeys": {
+        "$/ticker/lastTrade/c": "Present only on some last trades: c and ds each appeared on 1,260 of 13,288 tickers in the all-tickers snapshot on 2026-12-17.",
+        "$/ticker/lastTrade/ds": "Present only on some last trades: c and ds each appeared on 1,260 of 13,288 tickers in the all-tickers snapshot on 2026-12-17."
+      }
     },
     {
       "name": "StocksSnapshotLive",
       "target": "/v2/snapshot/locale/us/markets/stocks/tickers/AAPL",
       "plan": "business",
       "refresh": false,
-      "refreshReason": "The tests assert values from a particular live capture."
+      "refreshReason": "The tests assert values from a particular live capture.",
+      "sampleKeys": {
+        "$/ticker/lastTrade/ds": "Present only on some last trades: c and ds each appeared on 1,260 of 13,288 tickers in the all-tickers snapshot on 2026-12-17."
+      }
     },
     {
       "name": "StocksSnapshots",
@@ -487,7 +511,11 @@
       "plan": "any",
       "refresh": false,
       "refreshReason": "The tests assert values from the published sample.",
-      "sampleArray": "/tickers"
+      "sampleArray": "/tickers",
+      "sampleKeys": {
+        "$/tickers/*/lastTrade/c": "Present only on some last trades: c and ds each appeared on 1,260 of 13,288 tickers in the all-tickers snapshot on 2026-12-17.",
+        "$/tickers/*/lastTrade/ds": "Present only on some last trades: c and ds each appeared on 1,260 of 13,288 tickers in the all-tickers snapshot on 2026-12-17."
+      }
     },
     {
       "name": "StocksSnapshotsLive",
@@ -495,7 +523,10 @@
       "plan": "business",
       "refresh": false,
       "refreshReason": "The tests assert values from a particular live capture.",
-      "sampleArray": "/tickers"
+      "sampleArray": "/tickers",
+      "sampleKeys": {
+        "$/tickers/*/lastTrade/ds": "Present only on some last trades: c and ds each appeared on 1,260 of 13,288 tickers in the all-tickers snapshot on 2026-12-17."
+      }
     },
     {
       "name": "StocksSnapshotsMissingDecimals",
