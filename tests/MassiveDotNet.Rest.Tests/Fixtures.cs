@@ -72,46 +72,57 @@ internal static class Fixtures
         """;
 
     /// <summary>
-    /// The documented sample for GET /v2/reference/news, verbatim. Its <c>next_url</c> names the
-    /// origin with an explicit <c>:443</c>, which the same-origin check (D14) must treat as the
-    /// configured base address.
+    /// Live capture from 2026-12-17 for GET /v2/reference/news. It replaces the published sample
+    /// because the service omits <c>amp_url</c>.
     /// </summary>
     public const string ReferenceNews = """
         {
           "count": 1,
-          "next_url": "https://api.massive.com:443/v2/reference/news?cursor=eyJsaW1pdCI6MSwic29ydCI6InB1Ymxpc2hlZF91dGMiLCJvcmRlciI6ImFzY2VuZGluZyIsInRpY2tlciI6e30sInB1Ymxpc2hlZF91dGMiOnsiZ3RlIjoiMjAyMS0wNC0yNiJ9LCJzZWFyY2hfYWZ0ZXIiOlsxNjE5NDA0Mzk3MDAwLG51bGxdfQ",
-          "request_id": "831afdb0b8078549fed053476984947a",
+          "next_url": "https://api.massive.com/?cursor=fixture-capture",
+          "request_id": "fixture-capture",
           "results": [
             {
-              "amp_url": "https://m.uk.investing.com/news/stock-market-news/markets-are-underestimating-fed-cuts-ubs-3559968?ampMode=1",
-              "article_url": "https://uk.investing.com/news/stock-market-news/markets-are-underestimating-fed-cuts-ubs-3559968",
-              "author": "Sam Boughedda",
-              "description": "UBS analysts warn that markets are underestimating the extent of future interest rate cuts by the Federal Reserve, as the weakening economy is likely to justify more cuts than currently anticipated.",
-              "id": "8ec638777ca03b553ae516761c2a22ba2fdd2f37befae3ab6fdab74e9e5193eb",
-              "image_url": "https://i-invdn-com.investing.com/news/LYNXNPEC4I0AL_L.jpg",
+              "article_url": "https://www.fool.com/investing/2026/12/11/why-helmerich-and-payne-plunged-today/?source=iedfolrf0000001",
+              "author": "Billy Duberstein",
+              "description": "Helmerich \u0026 Payne (HP) fell about 9% on December 11, 2026, tracking a roughly 6% drop in oil prices. Hopes for de-escalation of the Iran conflict, including Israel\u0027s new prime minister signaling reluctance to strike Iran again and a U.S. House War Powers resolution, pushed oil lower. UBS also cut its HP price target from $50 to $47, citing limited oil price upside in 2027. The company\u0027s Saudi Arabia operations, disrupted by the Saudi-Houthi conflict in Yemen, add lingering war-related exposure, though a possible resumption of drilling there could partly offset weaker oil prices.",
+              "id": "e8ac4f9709317d939cb15fa358a1d8434819f0ea0f892b8a5adfcb39610a4dac",
+              "image_url": "https://g.foolcdn.com/image/?url=https%3A%2F%2Fcdn.content.foolcdn.com%2Fimages%2F1umn9qeh%2Fproduction%2Fa08dda2ef1db0b1a4b2a06b95162563f921c9d87-2121x1414.jpg\u0026w=1200\u0026op=resize",
               "insights": [
                 {
-                  "sentiment": "positive",
-                  "sentiment_reasoning": "UBS analysts are providing a bullish outlook on the extent of future Federal Reserve rate cuts, suggesting that markets are underestimating the number of cuts that will occur.",
+                  "sentiment": "negative",
+                  "sentiment_reasoning": "Shares fell about 9% as oil prices dropped and UBS lowered its price target. The company is expected to trade in line with oil, and its Saudi Arabia operations remain disrupted by regional conflict, though a possible resumption of activity there could partly offset weaker oil prices.",
+                  "ticker": "HP"
+                },
+                {
+                  "sentiment": "negative",
+                  "sentiment_reasoning": "UBS lowered its HP price target from $50 to $47, noting that oil prices likely have limited upside in 2027, which could weigh on equipment suppliers\u0027 earnings next year.",
                   "ticker": "UBS"
                 }
               ],
               "keywords": [
-                "Federal Reserve",
-                "interest rates",
-                "economic data"
+                "Helmerich \u0026 Payne",
+                "oil prices",
+                "Iran",
+                "drilling equipment",
+                "price target cut",
+                "UBS",
+                "Saudi Arabia",
+                "Houthis",
+                "War Powers resolution",
+                "energy stocks"
               ],
-              "published_utc": "2024-06-24T18:33:53Z",
+              "published_utc": "2026-12-11T20:57:07Z",
               "publisher": {
-                "favicon_url": "https://s3.massive.com/public/assets/news/favicons/investing.ico",
-                "homepage_url": "https://www.investing.com/",
-                "logo_url": "https://s3.massive.com/public/assets/news/logos/investing.png",
-                "name": "Investing.com"
+                "favicon_url": "https://s3.massive.com/public/assets/news/favicons/themotleyfool.ico",
+                "homepage_url": "https://www.fool.com/",
+                "logo_url": "https://s3.massive.com/public/assets/news/logos/themotleyfool.svg",
+                "name": "The Motley Fool"
               },
               "tickers": [
+                "HP",
                 "UBS"
               ],
-              "title": "Markets are underestimating Fed cuts: UBS By Investing.com - Investing.com UK"
+              "title": "Why Helmerich \u0026 Payne Plunged Today"
             }
           ],
           "status": "OK"

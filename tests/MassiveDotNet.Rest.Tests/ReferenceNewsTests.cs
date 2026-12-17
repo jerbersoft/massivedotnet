@@ -14,8 +14,6 @@ public sealed class ReferenceNewsTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static readonly Instant Published = Instant.FromUtc(2024, 6, 24, 18, 33, 53);
-
     /// <summary>An article carrying only the schema-required scalars: no publisher at all.</summary>
     private const string ArticleWithoutPublisher = """
         {
@@ -100,7 +98,7 @@ public sealed class ReferenceNewsTests
     }
 
     [Fact]
-    public async Task DeserializesThePublishedSample()
+    public async Task DeserializesTheLiveCapture()
     {
         StubHandler handler = new(Fixtures.ReferenceNews);
         (MassiveRestClient client, MassiveHttpTransport transport) = Create(handler);
@@ -115,29 +113,43 @@ public sealed class ReferenceNewsTests
 
         NewsArticle article = Assert.Single(page.Results);
 
-        Assert.Equal("8ec638777ca03b553ae516761c2a22ba2fdd2f37befae3ab6fdab74e9e5193eb", article.Id);
-        Assert.Equal("Markets are underestimating Fed cuts: UBS By Investing.com - Investing.com UK", article.Title);
-        Assert.Equal("Sam Boughedda", article.Author);
-        Assert.Equal("https://uk.investing.com/news/stock-market-news/markets-are-underestimating-fed-cuts-ubs-3559968", article.ArticleUrl);
-        Assert.Equal("https://m.uk.investing.com/news/stock-market-news/markets-are-underestimating-fed-cuts-ubs-3559968?ampMode=1", article.AmpUrl);
-        Assert.Equal("https://i-invdn-com.investing.com/news/LYNXNPEC4I0AL_L.jpg", article.ImageUrl);
-        Assert.StartsWith("UBS analysts warn", article.Description, StringComparison.Ordinal);
-        Assert.Equal(Published, article.PublishedUtc);
-        Assert.Equal(["UBS"], article.Tickers);
-        Assert.Equal(["Federal Reserve", "interest rates", "economic data"], article.Keywords!);
+        Assert.Equal("e8ac4f9709317d939cb15fa358a1d8434819f0ea0f892b8a5adfcb39610a4dac", article.Id);
+        Assert.Equal("Why Helmerich & Payne Plunged Today", article.Title);
+        Assert.Equal("Billy Duberstein", article.Author);
+        Assert.Equal("https://www.fool.com/investing/2026/12/11/why-helmerich-and-payne-plunged-today/?source=iedfolrf0000001", article.ArticleUrl);
+        Assert.Null(article.AmpUrl);
+        Assert.Equal(
+            "https://g.foolcdn.com/image/?url=https%3A%2F%2Fcdn.content.foolcdn.com%2Fimages%2F1umn9qeh%2Fproduction%2Fa08dda2ef1db0b1a4b2a06b95162563f921c9d87-2121x1414.jpg&w=1200&op=resize",
+            article.ImageUrl);
+        Assert.StartsWith("Helmerich & Payne (HP) fell about 9%", article.Description, StringComparison.Ordinal);
+        Assert.Equal(Instant.FromUtc(2026, 12, 11, 20, 57, 7), article.PublishedUtc);
+        Assert.Equal(["HP", "UBS"], article.Tickers);
+        Assert.Equal(
+            ["Helmerich & Payne", "oil prices", "Iran", "drilling equipment", "price target cut", "UBS", "Saudi Arabia", "Houthis", "War Powers resolution", "energy stocks"],
+            article.Keywords!);
 
-        Assert.Equal("Investing.com", article.Publisher.Name);
-        Assert.Equal("https://www.investing.com/", article.Publisher.HomepageUrl);
-        Assert.Equal("https://s3.massive.com/public/assets/news/logos/investing.png", article.Publisher.LogoUrl);
-        Assert.Equal("https://s3.massive.com/public/assets/news/favicons/investing.ico", article.Publisher.FaviconUrl);
+        Assert.Equal("The Motley Fool", article.Publisher.Name);
+        Assert.Equal("https://www.fool.com/", article.Publisher.HomepageUrl);
+        Assert.Equal("https://s3.massive.com/public/assets/news/logos/themotleyfool.svg", article.Publisher.LogoUrl);
+        Assert.Equal("https://s3.massive.com/public/assets/news/favicons/themotleyfool.ico", article.Publisher.FaviconUrl);
 
-        NewsInsight insight = Assert.Single(article.Insights!);
-        Assert.Equal("UBS", insight.Ticker);
-        Assert.Equal("positive", insight.Sentiment);
-        Assert.StartsWith("UBS analysts are providing a bullish outlook", insight.SentimentReasoning, StringComparison.Ordinal);
+        Assert.Collection(
+            article.Insights!,
+            insight =>
+            {
+                Assert.Equal("HP", insight.Ticker);
+                Assert.Equal("negative", insight.Sentiment);
+                Assert.StartsWith("Shares fell about 9% as oil prices dropped", insight.SentimentReasoning, StringComparison.Ordinal);
+            },
+            insight =>
+            {
+                Assert.Equal("UBS", insight.Ticker);
+                Assert.Equal("negative", insight.Sentiment);
+                Assert.StartsWith("UBS lowered its HP price target from $50 to $47", insight.SentimentReasoning, StringComparison.Ordinal);
+            });
 
         Assert.True(page.HasMore);
-        Assert.Equal("831afdb0b8078549fed053476984947a", page.RequestId);
+        Assert.Equal("fixture-capture", page.RequestId);
     }
 
     [Fact]
@@ -181,9 +193,12 @@ public sealed class ReferenceNewsTests
     }
 
     [Fact]
-    public async Task AMalformedTimestampIsRejected()
+    public async Task RejectsAMalformedTimestampInjectedIntoTheLiveCapture()
     {
-        string body = Fixtures.ReferenceNews.Replace("2024-06-24T18:33:53Z", "2024-06-24 18:33:53", StringComparison.Ordinal);
+        const string MalformedTimestamp = "2026-12-11 20:57:07";
+        string body = Fixtures.ReferenceNews.Replace("2026-12-11T20:57:07Z", MalformedTimestamp, StringComparison.Ordinal);
+        Assert.NotEqual(Fixtures.ReferenceNews, body);
+
         StubHandler handler = new(body);
         (MassiveRestClient client, MassiveHttpTransport transport) = Create(handler);
 
@@ -193,14 +208,30 @@ public sealed class ReferenceNewsTests
             MassiveApiException exception = await Assert.ThrowsAsync<MassiveApiException>(
                 () => client.Reference.ListNewsAsync(cancellationToken: Ct));
 
-            Assert.IsType<JsonException>(exception.InnerException);
+            JsonException jsonException = Assert.IsType<JsonException>(exception.InnerException);
+            Assert.Contains($"found '{MalformedTimestamp}'", jsonException.Message, StringComparison.Ordinal);
         }
     }
 
-    [Fact]
-    public async Task EnumerateFollowsThePublishedCursorVerbatim()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task EnumerateFollowsTheLiveCaptureCursorVerbatim(bool includeDefaultPort)
     {
-        PagingStubHandler handler = new(Fixtures.ReferenceNews, Fixtures.ReferenceNewsLastPage);
+        using JsonDocument firstPage = JsonDocument.Parse(Fixtures.ReferenceNews);
+        string capturedCursor = firstPage.RootElement.GetProperty("next_url").GetString()!;
+        Uri nextUrl = new(capturedCursor);
+        string body = Fixtures.ReferenceNews;
+
+        if (includeDefaultPort)
+        {
+            // D14 treats an explicitly written HTTPS default port as the same origin.
+            string cursorWithPort = $"{nextUrl.Scheme}://{nextUrl.Host}:443{nextUrl.PathAndQuery}";
+            body = body.Replace(capturedCursor, cursorWithPort, StringComparison.Ordinal);
+            Assert.NotEqual(Fixtures.ReferenceNews, body);
+        }
+
+        PagingStubHandler handler = new(body, Fixtures.ReferenceNewsLastPage);
         (MassiveRestClient client, MassiveHttpTransport transport) = Create(handler);
 
         List<string> ids = [];
@@ -214,14 +245,10 @@ public sealed class ReferenceNewsTests
             }
         }
 
-        Assert.Equal(["8ec638777ca03b553ae516761c2a22ba2fdd2f37befae3ab6fdab74e9e5193eb", "second"], ids);
+        Assert.Equal(["e8ac4f9709317d939cb15fa358a1d8434819f0ea0f892b8a5adfcb39610a4dac", "second"], ids);
         Assert.Equal(2, handler.Requests.Count);
 
-        // The cursor is followed verbatim (D14): the second request's path and query must match
-        // the fixture's own next_url exactly, not merely start with its cursor.
-        using JsonDocument firstPage = JsonDocument.Parse(Fixtures.ReferenceNews);
-        Uri nextUrl = new(firstPage.RootElement.GetProperty("next_url").GetString()!);
-
-        Assert.Equal(nextUrl.PathAndQuery, handler.Requests[1].PathAndQuery);
+        // Comparing the normalized URI includes the full path and query (D14).
+        Assert.Equal(nextUrl.AbsoluteUri, handler.Requests[1].AbsoluteUri);
     }
 }
