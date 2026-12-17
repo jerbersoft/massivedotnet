@@ -2584,14 +2584,12 @@ internal static class Fixtures
         """;
 
     /// <summary>
-    /// The documented sample for GET /stocks/v1/short-interest, with one departure from the
-    /// published text: <c>"request_id": 1</c> becomes a string, for the reason given on
-    /// <see cref="StocksDividends"/>.
+    /// Live capture from 2026-12-17 for GET /stocks/v1/short-interest. It replaces the published
+    /// sample because the service no longer sends <c>count</c>.
     /// </summary>
     public const string ReferenceShortInterest = """
         {
-          "count": 1,
-          "request_id": "1",
+          "request_id": "fixture-capture",
           "results": [
             {
               "avg_daily_volume": 2340158,
@@ -2606,31 +2604,29 @@ internal static class Fixtures
         """;
 
     /// <summary>
-    /// The documented sample for GET /stocks/v1/short-volume, with one departure from the
-    /// published text: <c>"request_id": 1</c> becomes a string, for the reason given on
-    /// <see cref="StocksDividends"/>.
+    /// Live capture from 2026-12-17 for GET /stocks/v1/short-volume. It replaces the published
+    /// sample because the service no longer sends <c>count</c>.
     /// </summary>
     public const string ReferenceShortVolume = """
         {
-          "count": 1,
-          "request_id": "1",
+          "request_id": "fixture-capture",
           "results": [
             {
               "adf_short_volume": 0,
               "adf_short_volume_exempt": 0,
               "date": "2025-03-25",
-              "exempt_volume": 1,
+              "exempt_volume": 1.000000,
               "nasdaq_carteret_short_volume": 179943,
               "nasdaq_carteret_short_volume_exempt": 1,
               "nasdaq_chicago_short_volume": 1,
               "nasdaq_chicago_short_volume_exempt": 0,
-              "non_exempt_volume": 181218,
+              "non_exempt_volume": 181218.000000,
               "nyse_short_volume": 1275,
               "nyse_short_volume_exempt": 0,
-              "short_volume": 181219,
+              "short_volume": 181219.000000,
               "short_volume_ratio": 31.57,
               "ticker": "A",
-              "total_volume": 574084
+              "total_volume": 574084.000000
             }
           ],
           "status": "OK"

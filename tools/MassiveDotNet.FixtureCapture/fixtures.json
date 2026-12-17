@@ -227,7 +227,7 @@
       "target": "/stocks/v1/short-interest?ticker=A&settlement_date=2025-03-14&limit=5",
       "plan": "any",
       "refresh": false,
-      "refreshReason": "The tests assert values from the published sample.",
+      "refreshReason": "The tests assert values from a particular live capture.",
       "sampleArray": "/results"
     },
     {
@@ -235,7 +235,7 @@
       "target": "/stocks/v1/short-volume?ticker=A&date=2025-03-25&limit=5",
       "plan": "any",
       "refresh": false,
-      "refreshReason": "The tests assert values from the published sample.",
+      "refreshReason": "The tests assert values from a particular live capture.",
       "sampleArray": "/results"
     },
     {
