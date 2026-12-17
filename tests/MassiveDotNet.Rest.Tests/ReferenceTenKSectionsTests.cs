@@ -53,7 +53,7 @@ public sealed class ReferenceTenKSectionsTests
     }
 
     [Fact]
-    public async Task DeserializesThePublishedSample()
+    public async Task DeserializesTheLiveCapture()
     {
         StubHandler handler = new(Fixtures.ReferenceTenKSections);
         (MassiveRestClient client, MassiveHttpTransport transport) = Create(handler);
@@ -63,23 +63,20 @@ public sealed class ReferenceTenKSectionsTests
         using (client)
         using (transport)
         {
-            page = await client.Reference.List10KSectionsAsync(ticker: "AAPL", section: "risk_factors", cancellationToken: Ct);
+            page = await client.Reference.List10KSectionsAsync(ticker: "AAPL", section: "business", cancellationToken: Ct);
         }
 
-        Assert.Equal(2, page.Results.Length);
+        TenKSection section = Assert.Single(page.Results);
         Assert.True(page.HasMore);
-        Assert.Equal("a3f8b2c1d4e5f6g7", page.RequestId);
+        Assert.Equal("fixture-capture", page.RequestId);
 
-        TenKSection section = page.Results[0];
         Assert.Equal("0000320193", section.Cik);
         Assert.Equal("AAPL", section.Ticker);
-        Assert.Equal("risk_factors", section.Section);
+        Assert.Equal("business", section.Section);
         Assert.Equal(new LocalDate(2023, 11, 3), section.FilingDate);
         Assert.Equal(new LocalDate(2023, 9, 30), section.PeriodEnd);
         Assert.Equal("https://www.sec.gov/Archives/edgar/data/320193/0000320193-23-000106.txt", section.FilingUrl);
-        Assert.StartsWith("Item 1A. Risk Factors\n\n", section.Text, StringComparison.Ordinal);
-
-        Assert.Equal("MSFT", page.Results[1].Ticker);
+        Assert.StartsWith("Item 1.    Business\nCompany Background\n", section.Text, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -103,11 +100,10 @@ public sealed class ReferenceTenKSectionsTests
     }
 
     [Fact]
-    public async Task EnumerateFollowsTheSampleCursorThenStops()
+    public async Task EnumerateFollowsTheLiveCaptureCursorThenRejectsItsRepetition()
     {
-        // The sample's cursor points at the same origin, so the traversal follows it verbatim
-        // (D14); the stub serves the same page again, which has a cursor too, so the test stops
-        // the traversal itself after the seam it set out to cross.
+        // The stub replays the capture, so the traversal follows its same-origin cursor once
+        // (D14) and rejects the repeated cursor after yielding the second page (D29).
         PagingStubHandler handler = new(Fixtures.ReferenceTenKSections);
         (MassiveRestClient client, MassiveHttpTransport transport) = Create(handler);
 
@@ -116,19 +112,25 @@ public sealed class ReferenceTenKSectionsTests
         using (client)
         using (transport)
         {
-            await foreach (TenKSection section in client.Reference.Enumerate10KSectionsAsync(section: "risk_factors", cancellationToken: Ct))
+            MassiveApiException exception = await Assert.ThrowsAsync<MassiveApiException>(async () =>
             {
-                tickers.Add(section.Ticker);
-
-                if (tickers.Count == 3)
+                await foreach (TenKSection section in client.Reference.Enumerate10KSectionsAsync(section: "business", cancellationToken: Ct))
                 {
-                    break;
+                    tickers.Add(section.Ticker);
+
+                    // Bound the enumeration if the repeated-cursor guard regresses.
+                    if (tickers.Count == 3)
+                    {
+                        break;
+                    }
                 }
-            }
+            });
+
+            Assert.Contains("same 'next_url' cursor twice in a row", exception.Message, StringComparison.Ordinal);
         }
 
-        Assert.Equal(["AAPL", "MSFT", "AAPL"], tickers);
+        Assert.Equal(["AAPL", "AAPL"], tickers);
         Assert.Equal(2, handler.Requests.Count);
-        Assert.StartsWith("https://api.massive.com/stocks/filings/10-K/vX/sections?cursor=", handler.Requests[1].ToString(), StringComparison.Ordinal);
+        Assert.Equal("https://api.massive.com/?cursor=fixture-capture", handler.Requests[1].AbsoluteUri);
     }
 }

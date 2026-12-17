@@ -248,7 +248,7 @@
     },
     {
       "name": "ReferenceTenKSections",
-      "target": "/stocks/filings/10-K/vX/sections?ticker=AAPL&filing_date=2023-11-03&section=risk_factors&limit=2",
+      "target": "/stocks/filings/10-K/vX/sections?ticker=AAPL&filing_date=2023-11-03&limit=1",
       "plan": "any",
       "refresh": false,
       "refreshReason": "The tests replay the committed cursor and assert recorded values.",
