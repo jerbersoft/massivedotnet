@@ -1,9 +1,9 @@
 # A seventh stocks topic: fair market value (`FMV`)
 
-Issue #58. Touches `MassiveDotNet.WebSocket` only. A small change: one topic, built the way the
-other six are.
+Issue #58. `MassiveDotNet.WebSocket` is the only shipped package that changes. The seventh topic
+uses the same subscription machinery as the other six.
 
-**Status: approved by the owner on 2026-11-21. Nothing is built.**
+**Status: approved by the owner on 2026-11-21. Built on `feat/stocks-fmv-topic` on 2026-12-16/17.**
 
 ## Why
 
@@ -17,9 +17,9 @@ key on 2026-11-19, on `wss://business.massive.com/stocks`:
 | `AM.*` | subscribed; one bar per ticker per minute |
 | `FMV.*` | subscribed; 22,794 events in a 10-second wildcard listen at about 11:15 ET |
 
-So on that licence fair market value is the only real-time price, and the SDK cannot deliver it:
-`StockTopic` has no member for it, and `SubscribeRawAsync` is internal and returns no sequence. A
-Business consumer has minute bars and nothing between them.
+Fair market value was the only real-time price on that licence. Before this change `StockTopic`
+lacked an `FMV` member, and the internal `SubscribeRawAsync` returned no sequence. A Business
+consumer had minute bars and nothing between them.
 
 Everything else a Business licence uses is already here: both hosts (`MassiveFeeds.Business`,
 `MassiveFeeds.DelayedBusiness`), the six other topics, and REST, which is the same host and the
@@ -29,7 +29,7 @@ same routes on every plan.
 
 **Established.**
 
-- Massive documents seven stocks stream topics, and `FMV` is the only one `StockTopic` lacks
+- Massive documents seven stocks stream topics, and `FMV` was the only one `StockTopic` lacked
   (documentation index read 2026-11-21).
 - The documented message has four fields: `ev` (`"FMV"`), `sym`, `fmv` (a number) and `t` (an
   integer). The documented endpoint is `wss://business.massive.com/stocks`, and the topic is
@@ -40,18 +40,22 @@ same routes on every plan.
   subscribe was made on that path. It belongs on the market's own facade.
 - The same key was answered `not authorized` for `FMV.*` on `socket.massive.com`,
   `delayed.massive.com` and `delayed-business.massive.com`. That key carried no delayed expansion,
-  so the last of the three says nothing about a key that does.
+  so the last of the three says nothing about a key that does. On 2026-11-19 `socket.massive.com`
+  also refused `T`, `Q` and `AM` on that Business key.
 - `t` arrived in Unix nanoseconds on 2026-11-19. A probe that read it as milliseconds computed a
-  lag of about −3 × 10^13 minutes, which is a value near 1.795 × 10^18.
+  lag of about −3 × 10^13 minutes, implying a raw value near 1.795 × 10^18. The probe kept no raw
+  frame, so it left the field set open. Massive's documentation says nanoseconds and its published
+  sample carries thirteen digits (`1678220098130`), the same kind of discrepancy seen for `LULD`
+  (D-W15).
+- On 2026-12-16 at about 17:18 ET, `wss://business.massive.com/stocks` sent 60 `FMV` events in one
+  listen. All 60 carried a 19-digit `t` in Unix nanoseconds and exactly the four documented fields,
+  `ev`, `sym`, `fmv` and `t`. The event committed as `Fixtures.StockFairMarketValueLive` carried
+  `1797459481572318743`. The capture confirms the unit and field set for that listen and shows that
+  `FMV` published after 16:00 ET. The converter skips any unfamiliar fields the service may add.
 
 **Not established.**
 
-- The documentation contradicts itself on `t`: its prose says nanoseconds and its published sample
-  carries thirteen digits (`1678220098130`). The same class of defect as `LULD` (D-W15).
-- No raw frame was kept from the probe, so whether the wire carries more than the four documented
-  fields is unknown. The walk skips what a converter does not read, so an extra field is harmless.
-- Whether `FMV` publishes before 09:30 and after 16:00 ET. The documentation does not say. It does
-  not change this design.
+- Whether `FMV` publishes before 09:30 ET. The documentation gives no schedule.
 - What a key with no Business plan is told on the Business host: an authentication failure, or a
   refused subscribe. Not probed.
 
@@ -71,9 +75,7 @@ sensible way.
 
 ## Decisions
 
-Each takes the next free `D-W` number when the plan is written.
-
-### FMV sits on `MassiveStockStream`
+### D-W26 · FMV sits on `MassiveStockStream`
 
 `StockTopic.FairMarketValue`, wire code `FMV`, and
 `MassiveStockStream.SubscribeFairMarketValuesAsync(tickers, cancellationToken)` returning
@@ -85,10 +87,9 @@ the malformed-field drop (D39) and reconnect replay apply unchanged: they belong
 the connection, not to the topic. `UnsubscribeAsync(StockTopic.FairMarketValue, …)` needs nothing
 new.
 
-The other markets' fair market value goes on their own facades when those exist. This change
-references #58 and does not close it.
+The other markets' fair market value goes on their own facades when those exist.
 
-### The event is a struct of three members
+### D-W27 · The event is a struct with three stored members and a computed timestamp
 
 ```csharp
 public readonly record struct StockFairMarketValue
@@ -105,27 +106,36 @@ throughout the SDK (D38), and the REST snapshot already exposes the same quantit
 `TickerSnapshot.FairMarketValue`, a `double?`. The raw epoch value with its unit in the name (D5),
 as `StockLimitUpLimitDown` carries it.
 
-### `t` is read as nanoseconds, and a live test pins it
+### D-W28 · `t` is read as nanoseconds, pinned by a captured frame and a live test
 
-The treatment `LULD` got: the property is `TimestampNanoseconds`, its documentation says the
-published sample disagrees and gives the date of the observation, and a live test asserts the year
-of a real event, so it flips the day the wire or the documentation moves.
+As with `LULD`, the property is `TimestampNanoseconds`. The event's documentation records the
+published sample's discrepancy and the timestamp from the 2026-12-16 capture. The offline test
+checks that the captured event's UTC year is 2026. The live test checks the raw magnitude and UTC
+year of a fresh event, so a change in the wire unit fails the test.
 
-### A frame with no `fmv` is malformed
+### D-W29 · A missing or non-finite `fmv` makes the event malformed
 
-The converter throws for a missing `sym`, as every converter does, and also for a missing `fmv`.
-The other converters let an absent number read as zero. Here the number is the whole event, and a
-fair value of zero is a wrong price that deserializes cleanly. The throw costs one dropped event,
-counted on `MalformedCount` (D39).
+The converter throws for a missing `sym` and requires a finite numeric `fmv`. Defaulting an
+absent `fmv` to zero would turn missing data into a price. `Utf8JsonReader.TryGetDouble` accepts
+`1e309` as infinity, so the converter checks finiteness locally and throws a `JsonException` with
+the message `StockFairMarketValue carried a non-finite 'fmv'.` The local check is the interim fix
+pending the core-wide reader fix in #134. Each throw costs one dropped event, counted on
+`MalformedCount` (D39).
 
-This departs from precedent. It is the one call in this document the owner may want to overturn.
+### D-W30 · The server decides which hosts serve FMV
 
-### No host check on the client
+On the other hosts tested, the server refused `FMV` with `not authorized`.
+`MassiveStreamSubscriptionException.ServerMessage` carries that refusal (D37). Entitlements can
+change, so the server decides whether a topic is served on the selected host (D9). The method's
+documentation says the topic is Business-only and names `MassiveFeeds.Business`.
 
-`FMV` is refused out loud on every host observed but the Business one, so the server's own words
-reach the caller through `MassiveStreamSubscriptionException.ServerMessage` (D37). The SDK does not
-pair topics with hosts: entitlements move, and the posture is that the server rejects (D9). The
-method's documentation says the topic is Business-only and names `MassiveFeeds.Business`.
+### D46 · The row for `CLAUDE.md`
+
+The five decisions above collapse to **D46**. `FMV` belongs on its market's facade, reached for
+stocks through `MassiveFeeds.Business`. The captured frame establishes `t` as Unix nanoseconds.
+An event with missing or non-finite `fmv` is dropped and counts toward `MalformedCount` (D39).
+The server decides whether the topic is available on the chosen host and supplies the refusal when
+it is unavailable (D37).
 
 ## Scope
 
@@ -136,40 +146,41 @@ method's documentation says the topic is Business-only and names `MassiveFeeds.B
 - `MassiveStockStream.cs`: the sink field and the subscribe method.
 - `PublicAPI.Unshipped.txt`: the new members (rule 14).
 - `README.md` and `src/MassiveDotNet.WebSocket/README.md`: the method lists. `CHANGELOG.md`: one
-  line under Unreleased.
-- `samples/MassiveDotNet.AotSmokeTest`: one `FMV` frame through the converter and one subscribe
-  line, beside the six already there (rules 3 and 4).
+  entry under Unreleased.
+- `samples/MassiveDotNet.AotSmokeTest`: one `FMV` frame through the converter and the subscribe
+  and enumeration path rooted for analysis (rules 3 and 4).
 - `docs/performance/2026-09-07-streaming-allocation-figures.md`: the new ceiling (D31).
 - `CLAUDE.md`: the decision rows.
 
-Nothing in core, REST or flat files. The DI package's log bridge is expected to need nothing, since
-it reads drop and malformed counts by wire code; the plan confirms that before relying on it.
+The DI package's existing log bridge reads drop and malformed counts by wire code, so it covers
+`FMV` through the same stream events.
 
 ## Testing
 
 Offline, in `MassiveDotNet.WebSocket.Tests`:
 
-- `EventParsingTests`: Massive's published sample parses to the three members, as #58's acceptance
-  asks. An unknown property is skipped. A missing `sym` or a missing `fmv` throws. No assertion is
-  made on the `Instant` the sample's `t` yields, because that sample is the thing in doubt.
-- `StockStreamTests`: the subscribe sends `FMV.<ticker>`, counts acknowledgements, and surfaces a
-  `not authorized` status as `ServerMessage`.
-- `AllocationTests`: the ceiling is added the way D31 requires. Break the path first, watch the
-  assertion go red, then write the figure down beside the regression that proved it.
+- `EventParsingTests` checks the published sample's three stored members and the definition of
+  `Timestamp`. The captured fixture supplies the UTC year check. The tests also cover the write
+  and read round trip, unknown fields, a missing `t` defaulting to zero, and rejection of missing
+  `sym` and missing, non-numeric or non-finite `fmv`.
+- `StockStreamTests` checks `FMV.<ticker>` on the wire, the acknowledgement shortfall and
+  `not authorized` as `ServerMessage`. It also checks mixed `AM` and `FMV` dispatch and that a
+  missing `fmv` counts as malformed while minute bars keep arriving.
+- `AllocationTests` enforces 0 B to parse one event after the ticker is pooled. Replacing the
+  pooled read with a fresh string raised the allocation to 32 B and failed the assertion (D31).
 
 Live, in `StreamTopicsLiveTests`, in the `SharedStocksSocket` collection, connecting to
 `MassiveFeeds.Business`:
 
 - The `FMV` code is acknowledged.
-- A live event's timestamp lands in a plausible year. It skips when no event arrives in 30 seconds,
-  as the `LULD` test does.
+- The first live event's raw timestamp exceeds 10^18 and its UTC year is in 2020–2100. This test
+  skips when no event arrives before its 30-second timeout.
 
-Both need a Business-entitled key. On a key the service refuses, they skip and give the server's
-own words as the reason.
+Both use `LiveCredentials.Require(LivePlan.Business)` and run with `MASSIVE_PLAN=business`. A
+connection or subscription refusal on a key declared Business fails the test.
 
-When the live tier first runs on a trading day, one frame is captured, reviewed and committed as a
-second fixture, and the converter's documentation quotes its timestamp, as `LULD`'s does. **The
-change does not merge before that run:** until then the nanosecond reading rests on one probe.
+The 2026-12-16 capture met the pre-merge requirement for a reviewed, committed live fixture. The
+event's XML documentation quotes its timestamp.
 
 ## Constraints worth restating
 
@@ -191,10 +202,9 @@ prerelease reference takes it on its next restore. No stable release is needed.
 - Any REST change. `TickerSnapshot.FairMarketValue` is already public.
 - Keeping the latest value per ticker, or conflating updates. The buffer drops the oldest and
   counts it (D34); what a consumer keeps is its own business.
-- Moving the existing live stream tests to a Business key. On a Business key `socket.massive.com`
-  refuses `T`, `Q` and `AM` (observed 2026-11-19), so the live stream tier as written needs a key
-  on a personal plan. What becomes of it if that plan is retired is a separate change, and the
-  owner's decision.
+- Moving personal-only live stream tests to a Business key. Those tests skip under
+  `MASSIVE_PLAN=business`. The Business-only `FMV` tests skip under `MASSIVE_PLAN=personal`, the
+  default when the flag is unset.
 
 ## What would make this a failure
 
@@ -204,5 +214,5 @@ prerelease reference takes it on its next restore. No stable release is needed.
 
 ## Left to the builder
 
-Test names, the decision numbers, the wording of the XML documentation, and whether the struct's
-member is `Value` or `FairMarketValue`.
+The approved design left the test names, decision numbers, XML documentation wording, and the choice
+of `Value` or `FairMarketValue` for the price member to the builder.

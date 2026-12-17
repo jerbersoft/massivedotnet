@@ -35,6 +35,11 @@ Two conventions worth knowing before reading a breaking-change entry:
 - **`MassiveDotNet.Rest`** — seven optional properties on `OptionsContract` for KPI binary options:
   `Type`, `UnderlyingType`, `CompanyTicker`, `Metric`, `ReportingPeriod`, `ReportTime` and `Scale`.
   All are null on a standard contract.
+- **`MassiveDotNet.WebSocket`** — stock fair market value (`FMV`) via
+  `MassiveStockStream.SubscribeFairMarketValuesAsync` (#58). Each `StockFairMarketValue` event
+  carries `Ticker`, `Value`, and `TimestampNanoseconds`, with a computed `Timestamp`. The topic
+  requires a Business plan on `wss://business.massive.com/stocks` (`MassiveFeeds.Business`).
+  The wire sends `t` in Unix nanoseconds. Massive's published sample shows a thirteen-digit `t`.
 
 ### Changed
 
