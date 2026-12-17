@@ -52,7 +52,7 @@ public sealed class ReferenceIposTests
     }
 
     [Fact]
-    public async Task TheServedRevisionDeserializesThePublishedSample()
+    public async Task TheServedRevisionDeserializesTheLiveCapture()
     {
         StubHandler handler = new(Fixtures.ReferenceIpos);
         (MassiveRestClient client, MassiveHttpTransport transport) = Create(handler);
@@ -70,8 +70,8 @@ public sealed class ReferenceIposTests
         Assert.Equal("Rapport Therapeutics Inc.", ipo.IssuerName);
         Assert.Equal("history", ipo.IpoStatus);
         Assert.Equal("CS", ipo.SecurityType);
-        Assert.Equal(new LocalDate(2024, 6, 27), ipo.LastUpdated);
-        Assert.Equal(new LocalDate(2024, 6, 1), ipo.AnnouncedDate);
+        Assert.Equal(new LocalDate(2024, 12, 2), ipo.LastUpdated);
+        Assert.Equal(new LocalDate(2024, 5, 17), ipo.AnnouncedDate);
         Assert.Equal(new LocalDate(2024, 6, 7), ipo.ListingDate);
         Assert.Equal("US75383L1026", ipo.Isin);
         Assert.Equal("75383L102", ipo.UsCode);
@@ -81,12 +81,12 @@ public sealed class ReferenceIposTests
         Assert.Equal(17d, ipo.FinalIssuePrice);
         Assert.Equal(17d, ipo.LowestOfferPrice);
         Assert.Equal(17d, ipo.HighestOfferPrice);
-        Assert.Equal(1000000d, ipo.MinSharesOffered);
+        Assert.Null(ipo.MinSharesOffered);
         Assert.Equal(8000000d, ipo.MaxSharesOffered);
         Assert.Equal(35376457d, ipo.SharesOutstanding);
         Assert.Equal(136000000d, ipo.TotalOfferSize);
         Assert.Equal(100d, ipo.LotSize);
-        Assert.True(page.HasMore);
+        Assert.False(page.HasMore);
     }
 
     [Fact]
