@@ -7,8 +7,8 @@ namespace MassiveDotNet.Rest.Tests;
 
 /// <summary>
 /// Short interest, short volume, and float: range-and-set filters over numeric and calendar-date
-/// fields (D15), with the three <c>request_id</c> corrections of D-G7 in their fixtures. Float is
-/// experimental, which the test project's project file suppresses.
+/// fields (D15). The short-data fixtures are live captures. Float uses the corrected sample
+/// (D-G7) and is experimental, which the test project's project file suppresses.
 /// </summary>
 public sealed class ReferenceShortDataTests
 {
@@ -48,7 +48,7 @@ public sealed class ReferenceShortDataTests
     }
 
     [Fact]
-    public async Task ShortInterestDeserializesTheCorrectedSample()
+    public async Task ShortInterestDeserializesTheLiveCapture()
     {
         StubHandler handler = new(Fixtures.ReferenceShortInterest);
         (MassiveRestClient client, MassiveHttpTransport transport) = Create(handler);
@@ -68,7 +68,7 @@ public sealed class ReferenceShortDataTests
         Assert.Equal(2340158L, row.AverageDailyVolume);
         Assert.Equal(1.67, row.DaysToCover);
         Assert.False(page.HasMore);
-        Assert.Equal("1", page.RequestId);
+        Assert.Equal("fixture-capture", page.RequestId);
     }
 
     [Fact]
@@ -95,7 +95,7 @@ public sealed class ReferenceShortDataTests
     }
 
     [Fact]
-    public async Task ShortVolumeDeserializesTheCorrectedSample()
+    public async Task ShortVolumeDeserializesTheLiveCapture()
     {
         StubHandler handler = new(Fixtures.ReferenceShortVolume);
         (MassiveRestClient client, MassiveHttpTransport transport) = Create(handler);
@@ -124,7 +124,7 @@ public sealed class ReferenceShortDataTests
         Assert.Equal(0L, row.NyseShortVolumeExempt);
         Assert.Equal(0L, row.AdfShortVolume);
         Assert.Equal(0L, row.AdfShortVolumeExempt);
-        Assert.Equal("1", page.RequestId);
+        Assert.Equal("fixture-capture", page.RequestId);
     }
 
     [Fact]

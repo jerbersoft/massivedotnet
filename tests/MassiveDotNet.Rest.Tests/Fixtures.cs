@@ -72,46 +72,57 @@ internal static class Fixtures
         """;
 
     /// <summary>
-    /// The documented sample for GET /v2/reference/news, verbatim. Its <c>next_url</c> names the
-    /// origin with an explicit <c>:443</c>, which the same-origin check (D14) must treat as the
-    /// configured base address.
+    /// Live capture from 2026-12-17 for GET /v2/reference/news. It replaces the published sample
+    /// because the service omits <c>amp_url</c>.
     /// </summary>
     public const string ReferenceNews = """
         {
           "count": 1,
-          "next_url": "https://api.massive.com:443/v2/reference/news?cursor=eyJsaW1pdCI6MSwic29ydCI6InB1Ymxpc2hlZF91dGMiLCJvcmRlciI6ImFzY2VuZGluZyIsInRpY2tlciI6e30sInB1Ymxpc2hlZF91dGMiOnsiZ3RlIjoiMjAyMS0wNC0yNiJ9LCJzZWFyY2hfYWZ0ZXIiOlsxNjE5NDA0Mzk3MDAwLG51bGxdfQ",
-          "request_id": "831afdb0b8078549fed053476984947a",
+          "next_url": "https://api.massive.com/?cursor=fixture-capture",
+          "request_id": "fixture-capture",
           "results": [
             {
-              "amp_url": "https://m.uk.investing.com/news/stock-market-news/markets-are-underestimating-fed-cuts-ubs-3559968?ampMode=1",
-              "article_url": "https://uk.investing.com/news/stock-market-news/markets-are-underestimating-fed-cuts-ubs-3559968",
-              "author": "Sam Boughedda",
-              "description": "UBS analysts warn that markets are underestimating the extent of future interest rate cuts by the Federal Reserve, as the weakening economy is likely to justify more cuts than currently anticipated.",
-              "id": "8ec638777ca03b553ae516761c2a22ba2fdd2f37befae3ab6fdab74e9e5193eb",
-              "image_url": "https://i-invdn-com.investing.com/news/LYNXNPEC4I0AL_L.jpg",
+              "article_url": "https://www.fool.com/investing/2026/12/11/why-helmerich-and-payne-plunged-today/?source=iedfolrf0000001",
+              "author": "Billy Duberstein",
+              "description": "Helmerich \u0026 Payne (HP) fell about 9% on December 11, 2026, tracking a roughly 6% drop in oil prices. Hopes for de-escalation of the Iran conflict, including Israel\u0027s new prime minister signaling reluctance to strike Iran again and a U.S. House War Powers resolution, pushed oil lower. UBS also cut its HP price target from $50 to $47, citing limited oil price upside in 2027. The company\u0027s Saudi Arabia operations, disrupted by the Saudi-Houthi conflict in Yemen, add lingering war-related exposure, though a possible resumption of drilling there could partly offset weaker oil prices.",
+              "id": "e8ac4f9709317d939cb15fa358a1d8434819f0ea0f892b8a5adfcb39610a4dac",
+              "image_url": "https://g.foolcdn.com/image/?url=https%3A%2F%2Fcdn.content.foolcdn.com%2Fimages%2F1umn9qeh%2Fproduction%2Fa08dda2ef1db0b1a4b2a06b95162563f921c9d87-2121x1414.jpg\u0026w=1200\u0026op=resize",
               "insights": [
                 {
-                  "sentiment": "positive",
-                  "sentiment_reasoning": "UBS analysts are providing a bullish outlook on the extent of future Federal Reserve rate cuts, suggesting that markets are underestimating the number of cuts that will occur.",
+                  "sentiment": "negative",
+                  "sentiment_reasoning": "Shares fell about 9% as oil prices dropped and UBS lowered its price target. The company is expected to trade in line with oil, and its Saudi Arabia operations remain disrupted by regional conflict, though a possible resumption of activity there could partly offset weaker oil prices.",
+                  "ticker": "HP"
+                },
+                {
+                  "sentiment": "negative",
+                  "sentiment_reasoning": "UBS lowered its HP price target from $50 to $47, noting that oil prices likely have limited upside in 2027, which could weigh on equipment suppliers\u0027 earnings next year.",
                   "ticker": "UBS"
                 }
               ],
               "keywords": [
-                "Federal Reserve",
-                "interest rates",
-                "economic data"
+                "Helmerich \u0026 Payne",
+                "oil prices",
+                "Iran",
+                "drilling equipment",
+                "price target cut",
+                "UBS",
+                "Saudi Arabia",
+                "Houthis",
+                "War Powers resolution",
+                "energy stocks"
               ],
-              "published_utc": "2024-06-24T18:33:53Z",
+              "published_utc": "2026-12-11T20:57:07Z",
               "publisher": {
-                "favicon_url": "https://s3.massive.com/public/assets/news/favicons/investing.ico",
-                "homepage_url": "https://www.investing.com/",
-                "logo_url": "https://s3.massive.com/public/assets/news/logos/investing.png",
-                "name": "Investing.com"
+                "favicon_url": "https://s3.massive.com/public/assets/news/favicons/themotleyfool.ico",
+                "homepage_url": "https://www.fool.com/",
+                "logo_url": "https://s3.massive.com/public/assets/news/logos/themotleyfool.svg",
+                "name": "The Motley Fool"
               },
               "tickers": [
+                "HP",
                 "UBS"
               ],
-              "title": "Markets are underestimating Fed cuts: UBS By Investing.com - Investing.com UK"
+              "title": "Why Helmerich \u0026 Payne Plunged Today"
             }
           ],
           "status": "OK"
@@ -2247,27 +2258,46 @@ internal static class Fixtures
         """;
 
     /// <summary>
-    /// The documented sample for GET /v1/related-companies/{ticker}. The envelope's
-    /// <c>stock_symbol</c> is not in the schema, which declares <c>ticker</c> there instead, and
-    /// is ignored.
+    /// Live capture from 2026-12-17 for GET /v1/related-companies/{ticker}. The service now sends
+    /// <c>ticker</c> in place of the published sample's <c>stock_symbol</c> in the envelope.
     /// </summary>
     public const string ReferenceRelatedCompanies = """
         {
-          "request_id": "31d59dda-80e5-4721-8496-d0d32a654afe",
+          "request_id": "fixture-capture",
           "results": [
-            { "ticker": "MSFT" },
-            { "ticker": "GOOGL" },
-            { "ticker": "AMZN" },
-            { "ticker": "FB" },
-            { "ticker": "TSLA" },
-            { "ticker": "NVDA" },
-            { "ticker": "INTC" },
-            { "ticker": "ADBE" },
-            { "ticker": "NFLX" },
-            { "ticker": "PYPL" }
+            {
+              "ticker": "MSFT"
+            },
+            {
+              "ticker": "GOOGL"
+            },
+            {
+              "ticker": "AMZN"
+            },
+            {
+              "ticker": "GOOG"
+            },
+            {
+              "ticker": "NVDA"
+            },
+            {
+              "ticker": "TSLA"
+            },
+            {
+              "ticker": "META"
+            },
+            {
+              "ticker": "NFLX"
+            },
+            {
+              "ticker": "BRK.B"
+            },
+            {
+              "ticker": "DIS"
+            }
           ],
           "status": "OK",
-          "stock_symbol": "AAPL"
+          "ticker": "AAPL"
         }
         """;
 
@@ -2506,37 +2536,34 @@ internal static class Fixtures
         """;
 
     /// <summary>
-    /// The documented sample for GET /vX/reference/ipos. Its <c>issue_start_date</c> and
-    /// <c>issue_end_date</c> are not in the schema and are ignored.
+    /// Live capture from 2026-12-17 for GET /vX/reference/ipos. It replaces the published sample
+    /// because the service omits <c>issue_start_date</c> and <c>issue_end_date</c>. FJET was chosen
+    /// because it supplies distinct <c>min_shares_offered</c> and <c>max_shares_offered</c> values.
     /// </summary>
     public const string ReferenceIpos = """
         {
-          "next_url": "https://api.massive.com/vX/reference/ipos?cursor=YWN0aXZlPXRydWUmZGF0ZT0yMDIxLTA0LTI1JmxpbWl0PTEmb3JkZXI9YXNjJnBhZ2VfbWFya2VyPUElN0M5YWRjMjY0ZTgyM2E1ZjBiOGUyNDc5YmZiOGE1YmYwNDVkYzU0YjgwMDcyMWE2YmI1ZjBjMjQwMjU4MjFmNGZiJnNvcnQ9dGlja2Vy",
-          "request_id": "6a7e466379af0a71039d60cc78e72282",
+          "request_id": "fixture-capture",
           "results": [
             {
-              "announced_date": "2024-06-01",
+              "announced_date": "2025-12-10",
               "currency_code": "USD",
-              "final_issue_price": 17,
-              "highest_offer_price": 17,
+              "final_issue_price": 3.59,
+              "highest_offer_price": 3.59,
               "ipo_status": "history",
-              "isin": "US75383L1026",
-              "issue_end_date": "2024-06-06",
-              "issue_start_date": "2024-06-01",
-              "issuer_name": "Rapport Therapeutics Inc.",
-              "last_updated": "2024-06-27",
-              "listing_date": "2024-06-07",
+              "isin": "US85529M1045",
+              "issuer_name": "Starfighters Space Inc",
+              "last_updated": "2026-01-27",
+              "listing_date": "2025-12-18",
               "lot_size": 100,
-              "lowest_offer_price": 17,
-              "max_shares_offered": 8000000,
-              "min_shares_offered": 1000000,
-              "primary_exchange": "XNAS",
+              "lowest_offer_price": 3.59,
+              "max_shares_offered": 11142061,
+              "min_shares_offered": 9063550,
+              "primary_exchange": "XASE",
               "security_description": "Ordinary Shares",
               "security_type": "CS",
-              "shares_outstanding": 35376457,
-              "ticker": "RAPP",
-              "total_offer_size": 136000000,
-              "us_code": "75383L102"
+              "ticker": "FJET",
+              "total_offer_size": 3.999999899e+07,
+              "us_code": "85529M104"
             }
           ],
           "status": "OK"
@@ -2584,14 +2611,12 @@ internal static class Fixtures
         """;
 
     /// <summary>
-    /// The documented sample for GET /stocks/v1/short-interest, with one departure from the
-    /// published text: <c>"request_id": 1</c> becomes a string, for the reason given on
-    /// <see cref="StocksDividends"/>.
+    /// Live capture from 2026-12-17 for GET /stocks/v1/short-interest. It replaces the published
+    /// sample because the service no longer sends <c>count</c>.
     /// </summary>
     public const string ReferenceShortInterest = """
         {
-          "count": 1,
-          "request_id": "1",
+          "request_id": "fixture-capture",
           "results": [
             {
               "avg_daily_volume": 2340158,
@@ -2606,31 +2631,29 @@ internal static class Fixtures
         """;
 
     /// <summary>
-    /// The documented sample for GET /stocks/v1/short-volume, with one departure from the
-    /// published text: <c>"request_id": 1</c> becomes a string, for the reason given on
-    /// <see cref="StocksDividends"/>.
+    /// Live capture from 2026-12-17 for GET /stocks/v1/short-volume. It replaces the published
+    /// sample because the service no longer sends <c>count</c>.
     /// </summary>
     public const string ReferenceShortVolume = """
         {
-          "count": 1,
-          "request_id": "1",
+          "request_id": "fixture-capture",
           "results": [
             {
               "adf_short_volume": 0,
               "adf_short_volume_exempt": 0,
               "date": "2025-03-25",
-              "exempt_volume": 1,
+              "exempt_volume": 1.000000,
               "nasdaq_carteret_short_volume": 179943,
               "nasdaq_carteret_short_volume_exempt": 1,
               "nasdaq_chicago_short_volume": 1,
               "nasdaq_chicago_short_volume_exempt": 0,
-              "non_exempt_volume": 181218,
+              "non_exempt_volume": 181218.000000,
               "nyse_short_volume": 1275,
               "nyse_short_volume_exempt": 0,
-              "short_volume": 181219,
+              "short_volume": 181219.000000,
               "short_volume_ratio": 31.57,
               "ticker": "A",
-              "total_volume": 574084
+              "total_volume": 574084.000000
             }
           ],
           "status": "OK"
@@ -2839,70 +2862,62 @@ internal static class Fixtures
         """;
 
     /// <summary>
-    /// The documented sample for GET /stocks/filings/10-K/vX/sections. The <c>vX_0</c> revision
-    /// publishes the identical sample, so one fixture serves both (D26). It carries a cursor of
-    /// its own.
+    /// Live capture from 2026-12-17 for GET /stocks/filings/10-K/vX/sections. It replaces the
+    /// published sample because the service no longer sends <c>count</c>. Both revisions use
+    /// this fixture to exercise the shared model (D26).
     /// </summary>
     public const string ReferenceTenKSections = """
         {
-          "count": 2,
-          "next_url": "https://api.massive.com/stocks/filings/10-K/vX/sections?cursor=eyJsaW1pd...",
-          "request_id": "a3f8b2c1d4e5f6g7",
+          "next_url": "https://api.massive.com/?cursor=fixture-capture",
+          "request_id": "fixture-capture",
           "results": [
             {
               "cik": "0000320193",
               "filing_date": "2023-11-03",
               "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/0000320193-23-000106.txt",
               "period_end": "2023-09-30",
-              "section": "risk_factors",
-              "text": "Item 1A. Risk Factors\n\nInvesting in our stock involves risk. In addition to the other information in this Annual Report on Form 10-K, the following risk factors should be carefully considered...",
+              "section": "business",
+              "text": "Item 1.    Business\nCompany Background\nThe Company designs, manufactures and markets smartphones, personal computers, tablets, wearables and accessories, and sells a variety of related services. The Company\u0027s fiscal year is the 52- or 53-week period that ends on the last Saturday of September.\nProducts\niPhone\niPhone\u00AE is the Company\u0027s line of smartphones based on its iOS operating system. The iPhone line includes iPhone 15 Pro, iPhone 15, iPhone 14, iPhone 13 and iPhone SE\u00AE.\nMac\nMac\u00AE is the Company\u0027s line of personal computers based on its macOS\u00AE operating system. The Mac line includes laptops MacBook Air\u00AE and MacBook Pro\u00AE, as well as desktops iMac\u00AE, Mac mini\u00AE, Mac Studio\u00AE and Mac Pro\u00AE.\niPad\niPad\u00AE is the Company\u0027s line of multipurpose tablets based on its iPadOS\u00AE operating system. The iPad line includes iPad Pro\u00AE, iPad Air\u00AE, iPad and iPad mini\u00AE.\nWearables, Home and Accessories\nWearables includes smartwatches and wireless headphones. The Company\u0027s line of smartwatches, based on its watchOS\u00AE operating system, includes Apple Watch Ultra\u2122 2, Apple Watch\u00AE Series 9 and Apple Watch SE\u00AE. The Company\u0027s line of wireless headphones includes AirPods\u00AE, AirPods Pro\u00AE, AirPods Max\u2122 and Beats\u00AE products.\nHome includes Apple TV\u00AE, the Company\u0027s media streaming and gaming device based on its tvOS\u00AE operating system, and HomePod\u00AE and HomePod mini\u00AE, high-fidelity wireless smart speakers.\nAccessories includes Apple-branded and third-party accessories.\nApple Inc. | 2023 Form 10-K | 1\nServices\nAdvertising\nThe Company\u0027s advertising services include third-party licensing arrangements and the Company\u0027s own advertising platforms.\nAppleCare\nThe Company offers a portfolio of fee-based service and support products under the AppleCare\u00AE brand. The offerings provide priority access to Apple technical support, access to the global Apple authorized service network for repair and replacement services, and in many cases additional coverage for instances of accidental damage or theft and loss, depending on the country and type of product.\nCloud Services\nThe Company\u0027s cloud services store and keep customers\u0027 content up-to-date and available across multiple Apple devices and Windows personal computers.\nDigital Content\nThe Company operates various platforms, including the App Store\u00AE, that allow customers to discover and download applications and digital content, such as books, music, video, games and podcasts.\nThe Company also offers digital content through subscription-based services, including Apple Arcade\u00AE, a game subscription service; Apple Fitness\u002BSM, a personalized fitness service; Apple Music\u00AE, which offers users a curated listening experience with on-demand radio stations; Apple News\u002B\u00AE, a subscription news and magazine service; and Apple TV\u002B\u00AE, which offers exclusive original content and live sports.\nPayment Services\nThe Company offers payment services, including Apple Card\u00AE, a co-branded credit card, and Apple Pay\u00AE, a cashless payment service.\nSegments\nThe Company manages its business primarily on a geographic basis. The Company\u0027s reportable segments consist of the Americas, Europe, Greater China, Japan and Rest of Asia Pacific. Americas includes both North and South America. Europe includes European countries, as well as India, the Middle East and Africa. Greater China includes China mainland, Hong Kong and Taiwan. Rest of Asia Pacific includes Australia and those Asian countries not included in the Company\u0027s other reportable segments. Although the reportable segments provide similar hardware and software products and similar services, each one is managed separately to better align with the location of the Company\u0027s customers and distribution partners and the unique market dynamics of each geographic region.\nMarkets and Distribution\nThe Company\u0027s customers are primarily in the consumer, small and mid-sized business, education, enterprise and government markets. The Company sells its products and resells third-party products in most of its major markets directly to customers through its retail and online stores and its direct sales force. The Company also employs a variety of indirect distribution channels, such as third-party cellular network carriers, wholesalers, retailers and resellers. During 2023, the Company\u0027s net sales through its direct and indirect distribution channels accounted for 37% and 63%, respectively, of total net sales.\nCompetition\nThe markets for the Company\u0027s products and services are highly competitive, and are characterized by aggressive price competition and resulting downward pressure on gross margins, frequent introduction of new products and services, short product life cycles, evolving industry standards, continual improvement in product price and performance characteristics, rapid adoption of technological advancements by competitors, and price sensitivity on the part of consumers and businesses. Many of the Company\u0027s competitors seek to compete primarily through aggressive pricing and very low cost structures, and by imitating the Company\u0027s products and infringing on its intellectual property.\nApple Inc. | 2023 Form 10-K | 2\nThe Company\u0027s ability to compete successfully depends heavily on ensuring the continuing and timely introduction of innovative new products, services and technologies to the marketplace. The Company designs and develops nearly the entire solution for its products, including the hardware, operating system, numerous software applications and related services. Principal competitive factors important to the Company include price, product and service features (including security features), relative price and performance, product and service quality and reliability, design innovation, a strong third-party software and accessories ecosystem, marketing and distribution capability, service and support, and corporate reputation.\nThe Company is focused on expanding its market opportunities related to smartphones, personal computers, tablets, wearables and accessories, and services. The Company faces substantial competition in these markets from companies that have significant technical, marketing, distribution and other resources, as well as established hardware, software, and service offerings with large customer bases. In addition, some of the Company\u0027s competitors have broader product lines, lower-priced products and a larger installed base of active devices. Competition has been particularly intense as competitors have aggressively cut prices and lowered product margins. Certain competitors have the resources, experience or cost structures to provide products at little or no profit or even at a loss. The Company\u0027s services compete with business models that provide content to users for free and use illegitimate means to obtain third-party digital content and applications. The Company faces significant competition as competitors imitate the Company\u0027s product features and applications within their products, or collaborate to offer integrated solutions that are more competitive than those they currently offer.\nSupply of Components\nAlthough most components essential to the Company\u0027s business are generally available from multiple sources, certain components are currently obtained from single or limited sources. The Company also competes for various components with other participants in the markets for smartphones, personal computers, tablets, wearables and accessories. Therefore, many components used by the Company, including those that are available from multiple sources, are at times subject to industry-wide shortage and significant commodity pricing fluctuations.\nThe Company uses some custom components that are not commonly used by its competitors, and new products introduced by the Company often utilize custom components available from only one source. When a component or product uses new technologies, initial capacity constraints may exist until the suppliers\u0027 yields have matured or their manufacturing capacities have increased. The continued availability of these components at acceptable prices, or at all, may be affected if suppliers decide to concentrate on the production of common components instead of components customized to meet the Company\u0027s requirements.\nThe Company has entered into agreements for the supply of many components; however, there can be no guarantee that the Company will be able to extend or renew these agreements on similar terms, or at all.\nResearch and Development\nBecause the industries in which the Company competes are characterized by rapid technological advances, the Company\u0027s ability to compete successfully depends heavily upon its ability to ensure a continual and timely flow of competitive products, services and technologies to the marketplace. The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development (\u0022R\u0026D\u0022), licensing of intellectual property and acquisition of third-party businesses and technology.\nIntellectual Property\nThe Company currently holds a broad collection of intellectual property rights relating to certain aspects of its hardware devices, accessories, software and services. This includes patents, designs, copyrights, trademarks and other forms of intellectual property rights in the U.S. and various foreign countries. Although the Company believes the ownership of such intellectual property rights is an important factor in differentiating its business and that its success does depend in part on such ownership, the Company relies primarily on the innovative skills, technical competence and marketing abilities of its personnel.\nThe Company regularly files patent, design, copyright and trademark applications to protect innovations arising from its research, development, design and marketing, and is currently pursuing thousands of applications around the world. Over time, the Company has accumulated a large portfolio of issued and registered intellectual property rights around the world. No single intellectual property right is solely responsible for protecting the Company\u0027s products and services. The Company believes the duration of its intellectual property rights is adequate relative to the expected lives of its products and services.\nIn addition to Company-owned intellectual property, many of the Company\u0027s products and services are designed to include intellectual property owned by third parties. It may be necessary in the future to seek or renew licenses relating to various aspects of the Company\u0027s products, processes and services. While the Company has generally been able to obtain such licenses on commercially reasonable terms in the past, there is no guarantee that such licenses could be obtained in the future on reasonable terms or at all.\nApple Inc. | 2023 Form 10-K | 3\nBusiness Seasonality and Product Introductions\nThe Company has historically experienced higher net sales in its first quarter compared to other quarters in its fiscal year due in part to seasonal holiday demand. Additionally, new product and service introductions can significantly impact net sales, cost of sales and operating expenses. The timing of product introductions can also impact the Company\u0027s net sales to its indirect distribution channels as these channels are filled with new inventory following a product launch, and channel inventory of an older product often declines as the launch of a newer product approaches. Net sales can also be affected when consumers and distributors anticipate a product introduction.\nHuman Capital\nThe Company believes it has a talented, motivated and dedicated team, and works to create an inclusive, safe and supportive environment for all of its team members. As of September 30, 2023, the Company had approximately 161,000 full-time equivalent employees.\nWorkplace Practices and Policies\nThe Company is an equal opportunity employer committed to inclusion and diversity and to providing a workplace free of harassment or discrimination.\nCompensation and Benefits\nThe Company believes that compensation should be competitive and equitable, and should enable employees to share in the Company\u0027s success. The Company recognizes its people are most likely to thrive when they have the resources to meet their needs and the time and support to succeed in their professional and personal lives. In support of this, the Company offers a wide variety of benefits for employees around the world and invests in tools and resources that are designed to support employees\u0027 individual growth and development.\nInclusion and Diversity\nThe Company is committed to its vision to build and sustain a more inclusive workforce that is representative of the communities it serves. The Company continues to work to increase diverse representation at every level, foster an inclusive culture, and support equitable pay and access to opportunity for all employees.\nEngagement\nThe Company believes that open and honest communication among team members, managers and leaders helps create an open, collaborative work environment where everyone can contribute, grow and succeed. Team members are encouraged to come to their managers with questions, feedback or concerns, and the Company conducts surveys that gauge employee sentiment in areas like career development, manager performance and inclusivity.\nHealth and Safety\nThe Company is committed to protecting its team members everywhere it operates. The Company identifies potential workplace risks in order to develop measures to mitigate possible hazards. The Company supports employees with general safety, security and crisis management training, and by putting specific programs in place for those working in potentially high-hazard environments. Additionally, the Company works to protect the safety and security of its team members, visitors and customers through its global security team.\nAvailable Information\nThe Company\u0027s Annual Reports on Form 10-K, Quarterly Reports on Form 10-Q, Current Reports on Form 8-K, and amendments to reports filed pursuant to Sections 13(a) and 15(d) of the Securities Exchange Act of 1934, as amended (the \u0022Exchange Act\u0022), are filed with the U.S. Securities and Exchange Commission (the \u0022SEC\u0022). Such reports and other information filed by the Company with the SEC are available free of charge at investor.apple.com/investor-relations/sec-filings/default.aspx when such reports are available on the SEC\u0027s website. The Company periodically provides certain information for investors on its corporate website, www.apple.com, and its investor relations website, investor.apple.com. This includes press releases and other information about financial performance, information on environmental, social and governance matters, and details related to the Company\u0027s annual meeting of shareholders. The information contained on the websites referenced in this Form 10-K is not incorporated by reference into this filing. Further, the Company\u0027s references to website URLs are intended to be inactive textual references only.\nApple Inc. | 2023 Form 10-K | 4",
               "ticker": "AAPL"
-            },
-            {
-              "cik": "0000789019",
-              "filing_date": "2023-07-27",
-              "filing_url": "https://www.sec.gov/Archives/edgar/data/789019/0000950170-23-035122.txt",
-              "period_end": "2023-06-30",
-              "section": "risk_factors",
-              "text": "Item 1A. RISK FACTORS\n\nOur operations and financial results are subject to various risks and uncertainties...",
-              "ticker": "MSFT"
             }
           ],
           "status": "OK"
         }
         """;
 
-    /// <summary>The documented sample for GET /stocks/filings/8-K/vX/disclosures. It carries a cursor of its own.</summary>
+    /// <summary>
+    /// Live capture from 2026-12-17 for GET /stocks/filings/8-K/vX/disclosures. It replaces the
+    /// published sample because the service no longer sends <c>count</c>.
+    /// </summary>
     public const string ReferenceEightKDisclosures = """
         {
-          "count": 2,
-          "next_url": "https://api.massive.com/stocks/filings/8-K/vX/disclosures?cursor=eyJsaW1pd...",
-          "request_id": "b4e7c2a1f3d8e9g0",
+          "next_url": "https://api.massive.com/?cursor=fixture-capture",
+          "request_id": "fixture-capture",
           "results": [
             {
-              "accession_number": "0000320193-25-000010",
+              "accession_number": "0001140361-26-042798",
               "cik": "0000320193",
-              "filing_date": "2025-01-14",
-              "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/0000320193-25-000010.txt",
-              "primary_category": "financial_results",
-              "secondary_category": "earnings_announcement",
-              "supporting_text": "On January 14, 2025, Apple Inc. announced financial results for the fiscal quarter ended December 28, 2024.",
-              "tertiary_category": "quarterly_results",
+              "filing_date": "2026-11-09",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/0001140361-26-042798.txt",
+              "primary_category": "capital_and_financing",
+              "secondary_category": "debt_activity",
+              "supporting_text": "On November 9, 2026, Apple Inc. (\u0022Apple\u0022) consummated the issuance and sale of $500,000,000 aggregate principal amount of its Floating Rate Notes due 2028, $750,000,000 aggregate principal amount of its Floating Rate Notes due 2029, $1,000,000,000 aggregate principal amount of its 4.650% Notes due 2028, $1,000,000,000 aggregate principal amount of its 4.750% Notes due 2029, $1,000,000,000 aggregate principal amount of its 4.900% Notes due 2031, $1,250,000,000 aggregate principal amount of its 5.100% Notes due 2033 and $2,000,000,000 aggregate principal amount of its 5.350% Notes due 2036.",
+              "tertiary_category": "debt_issuance",
               "tickers": [
                 "AAPL"
               ]
             },
             {
-              "accession_number": "0000004962-25-000002",
-              "cik": "0000004962",
-              "filing_date": "2025-01-15",
-              "filing_url": "https://www.sec.gov/Archives/edgar/data/4962/0000004962-25-000002.txt",
-              "primary_category": "regulatory_compliance",
-              "secondary_category": "regulation_fd",
-              "supporting_text": "American Express Company is hereby furnishing below delinquency and write-off statistics for its U.S. Consumer and Small Business portfolios.",
-              "tertiary_category": "financial_data_disclosure",
+              "accession_number": "0001140361-26-042798",
+              "cik": "0000320193",
+              "filing_date": "2026-11-09",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/0001140361-26-042798.txt",
+              "primary_category": "capital_and_financing",
+              "secondary_category": "equity_activity",
+              "supporting_text": "The issuance was consummated \u0022pursuant to an underwriting agreement (the \\\u0022Underwriting Agreement\\\u0022) dated November 5, 2026 among Apple and Goldman Sachs \u0026 Co. LLC, BofA Securities, Inc., Deutsche Bank Securities Inc. and J.P. Morgan Securities LLC, as representatives of the several underwriters named therein.\u0022",
+              "tertiary_category": "underwriting_agreement",
               "tickers": [
-                "AXP"
+                "AAPL"
               ]
             }
           ],
@@ -2910,29 +2925,31 @@ internal static class Fixtures
         }
         """;
 
-    /// <summary>The documented sample for GET /stocks/filings/8-K/vX/text. It carries a cursor of its own.</summary>
+    /// <summary>
+    /// Live capture from 2026-12-17 for GET /stocks/filings/8-K/vX/text. It replaces the published
+    /// sample because the service no longer sends <c>count</c>.
+    /// </summary>
     public const string ReferenceEightKText = """
         {
-          "count": 2,
-          "next_url": "https://api.massive.com/stocks/filings/8-K/vX/text?cursor=eyJsaW1pd...",
-          "request_id": "a3f8b2c1d4e5f6g7",
+          "next_url": "https://api.massive.com/?cursor=fixture-capture",
+          "request_id": "fixture-capture",
           "results": [
             {
-              "accession_number": "0000004962-25-000002",
-              "cik": "0000004962",
-              "filing_date": "2025-01-15",
-              "filing_url": "https://www.sec.gov/Archives/edgar/data/4962/0000004962-25-000002.txt",
+              "accession_number": "0001140361-26-042798",
+              "cik": "0000320193",
+              "filing_date": "2026-11-09",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/0001140361-26-042798.txt",
               "form_type": "8-K",
-              "items_text": "Item 7.01\tRegulation FD Disclosure\n\nAmerican Express Company is hereby furnishing below delinquency and write-off statistics...",
-              "ticker": "AXP"
+              "items_text": "Item 8.01\nOther Events.\nOn November 9, 2026, Apple Inc. (\u0022Apple\u0022) consummated the issuance and sale of $500,000,000 aggregate principal amount of its Floating Rate Notes due 2028 (the \u00222028 Floating Rate Notes\u0022), $750,000,000 aggregate principal amount of its Floating Rate Notes due 2029 (the \u00222029 Floating Rate Notes\u0022), $1,000,000,000 aggregate principal amount of its 4.650% Notes due 2028 (the \u00222028 Fixed Rate Notes\u0022), $1,000,000,000 aggregate principal amount of its 4.750% Notes due 2029 (the \u00222029 Fixed Rate Notes\u0022), $1,000,000,000 aggregate principal amount of its 4.900% Notes due 2031 (the \u00222031 Fixed Rate Notes\u0022), $1,250,000,000 aggregate principal amount of its 5.100% Notes due 2033 (the \u00222033 Fixed Rate Notes\u0022) and $2,000,000,000 aggregate principal amount of its 5.350% Notes due 2036 (the \u00222036 Fixed Rate Notes\u0022 and, together with the 2028 Floating Rate Notes, the 2029 Floating Rate Notes, the 2028 Fixed Rate Notes, the 2029 Fixed Rate Notes, the 2031 Fixed Rate Notes and the 2033 Fixed Rate Notes, the \u0022Notes\u0022), pursuant to an underwriting agreement (the \u0022Underwriting Agreement\u0022) dated November 5, 2026 among Apple and Goldman Sachs \u0026 Co. LLC, BofA Securities, Inc., Deutsche Bank Securities Inc. and J.P. Morgan Securities LLC, as representatives of the several underwriters named therein.\nThe Notes are being issued pursuant to an indenture, dated as of November 1, 2024 (the \u0022Indenture\u0022), between Apple and The Bank of New York Mellon Trust Company, N.A., as trustee, together with the officer\u0027s certificate, dated November 9, 2026 (the \u0022Officer\u0027s Certificate\u0022), issued pursuant to the Indenture establishing the terms of each series of Notes.\nThe Notes are being issued pursuant to Apple\u0027s Registration Statement on Form S-3 filed with the Securities and Exchange Commission and dated November 1, 2024 (Reg. No. 333-282937) (the \u0022Registration Statement\u0022).\nInterest on the 2028 Floating Rate Notes and the 2029 Floating Rate Notes will be paid quarterly in arrears on February 9, May 9, August 9 and November 9 of each year, beginning on February 9, 2027. Interest on the 2028 Fixed Rate Notes, the 2029 Fixed Rate Notes, the 2031 Fixed Rate Notes, the 2033 Fixed Rate Notes, and the 2036 Fixed Rate Notes will be paid semi-annually in arrears on May 9 and November 9 of each year, beginning on May 9, 2027.\nThe 2028 Floating Rate Notes will mature on November 9, 2028. The 2029 Floating Rate Notes will mature on November 9, 2029. The 2028 Fixed Rate Notes will mature on November 9, 2028. The 2029 Fixed Rate Notes will mature on November 9, 2029. The 2031 Fixed Rate Notes will mature on November 9, 2031. The 2033 Fixed Rate Notes will mature on November 9, 2033. The 2036 Fixed Rate Notes will mature on November 9, 2036.\nThe Notes will be Apple\u0027s senior unsecured obligations and will rank equally with Apple\u0027s other unsecured and unsubordinated debt from time to time outstanding.\nThe foregoing description of the Notes and related agreements is qualified in its entirety by the terms of the Underwriting Agreement, the Indenture and the Officer\u0027s Certificate (including the forms of the Notes). Apple is furnishing the Underwriting Agreement and the Officer\u0027s Certificate (including the forms of the Notes) attached hereto as Exhibits 1.1 and 4.1 through 4.8, respectively, and they are incorporated herein by reference. The Indenture is filed as Exhibit 4.1 to the Registration Statement. An opinion regarding the legality of the Notes is filed as Exhibit 5.1, and is incorporated by reference into the Registration Statement; and a consent relating to the incorporation of such opinion is incorporated by reference into the Registration Statement and is filed as Exhibit 23.1 by reference to its inclusion within Exhibit 5.1.\nItem 9.01\nFinancial Statements and Exhibits.\n(d)Exhibits.\n| Exhibit               Number | Exhibit Description |\n| 1.1 | Underwriting Agreement, dated November 5, 2026, among Apple Inc. and Goldman Sachs \u0026 Co. LLC, BofA Securities, Inc., Deutsche Bank Securities Inc. and J.P. Morgan Securities LLC, as representatives of the several underwriters named therein |\n| 4.1 | Officer\u0027s Certificate of Apple Inc., dated November 9, 2026 |\n| 4.2 | Form of Global Note representing the 2028 Floating Rate Notes (included in Exhibit 4.1) |\n| 4.3 | Form of Global Note representing the 2029 Floating Rate Notes (included in Exhibit 4.1) |\n| 4.4 | Form of Global Note representing the 2028 Fixed Rate Notes (included in Exhibit 4.1) |\n| 4.5 | Form of Global Note representing the 2029 Fixed Rate Notes (included in Exhibit 4.1) |\n| 4.6 | Form of Global Note representing the 2031 Fixed Rate Notes (included in Exhibit 4.1) |\n| 4.7 | Form of Global Note representing the 2033 Fixed Rate Notes (included in Exhibit 4.1) |\n| 4.8 | Form of Global Note representing the 2036 Fixed Rate Notes (included in Exhibit 4.1) |\n| 5.1 | Opinion of Latham \u0026 Watkins LLP |\n| 23.1 | Consent of Latham \u0026 Watkins LLP (included in the opinion filed as Exhibit 5.1) |\n| 104 | Inline XBRL for the cover page of this Current Report on Form 8-K |",
+              "ticker": "AAPL"
             },
             {
-              "accession_number": "0000320193-25-000010",
+              "accession_number": "0000320193-26-000024",
               "cik": "0000320193",
-              "filing_date": "2025-01-14",
-              "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/0000320193-25-000010.txt",
+              "filing_date": "2026-11-02",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/0000320193-26-000024.txt",
               "form_type": "8-K",
-              "items_text": "Item 2.02\tResults of Operations and Financial Condition\n\nOn January 14, 2025, Apple Inc. announced financial results...",
+              "items_text": "Item 2.02    Results of Operations and Financial Condition.\nOn November 2, 2026, Apple Inc. (\u0022Apple\u0022) issued a press release regarding Apple\u0027s financial results for its fourth fiscal quarter ended September 26, 2026. A copy of Apple\u0027s press release is attached hereto as Exhibit 99.1.\nThe information contained in this Current Report shall not be deemed \u0022filed\u0022 for purposes of Section 18 of the Securities Exchange Act of 1934, as amended (the \u0022Exchange Act\u0022), or incorporated by reference in any filing under the Securities Act of 1933, as amended, or the Exchange Act, except as shall be expressly set forth by specific reference in such a filing.\nItem 9.01    Financial Statements and Exhibits.\n(d)Exhibits.\n| Exhibit Number | Exhibit Description |\n| 99.1 | Press release issued by Apple Inc. on November 2, 2026. |\n| 104 | Inline XBRL for the cover page of this Current Report on Form 8-K. |",
               "ticker": "AAPL"
             }
           ],
@@ -3004,54 +3021,214 @@ internal static class Fixtures
         }
         """;
 
-    /// <summary>The documented sample for GET /stocks/filings/vX/form-3. It carries a cursor of its own and several explicit nulls.</summary>
+    /// <summary>
+    /// Live capture from 2026-12-17 for GET /stocks/filings/vX/form-3. It replaces the published
+    /// sample because the service omits <c>count</c>, <c>aff_10b5_one</c>, and
+    /// <c>not_subject_to_section_16</c>. The Evaxion A/S records populate optional filing and
+    /// ownership fields, with two footnotes on one row and both present and absent <c>shares_owned</c>.
+    /// </summary>
     public const string ReferenceForm3Filings = """
         {
-          "count": 1,
-          "next_url": "https://api.massive.com/stocks/filings/vX/form-3?cursor=eyJsaW1pd...",
-          "request_id": "047c7035a86042b1925118e5f68d81b0",
+          "next_url": "https://api.massive.com/?cursor=fixture-capture",
+          "request_id": "fixture-capture",
           "results": [
             {
-              "accession_number": "0001628280-26-022046",
-              "aff_10b5_one": null,
-              "date_of_original_submission": null,
-              "direct_or_indirect": "D",
-              "exercise_date": null,
-              "exercise_price": null,
-              "filing_date": "2026-03-30",
-              "filing_url": "https://www.sec.gov/Archives/edgar/data/1903508/0001628280-26-022046.txt",
+              "accession_number": "0001104659-26-036225",
+              "date_of_original_submission": "2026-03-18",
+              "direct_or_indirect": "I",
+              "exercise_date": "2018-01-01",
+              "exercise_price": 0.1,
+              "filing_date": "2026-03-27",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/1828253/0001104659-26-036225.txt",
               "footnotes": [
                 {
-                  "description": "The options granted on May 17, 2022 vested 100% on the third anniversary of the grant date.",
-                  "id": "F1"
+                  "description": "Vesting is 1/12 per month over 12 months from the initial exercise date indicated.",
+                  "id": "F4"
                 },
                 {
-                  "description": "The exercise price of the options granted on May 17, 2022 was GPB 8.85, or approximately $11.80 based on a GBP to USD exchange rate as of March 27, 2026 of 1.3336.",
-                  "id": "F2"
+                  "description": "Mr. Prego\u0027s father is a control person of this entity.",
+                  "id": "F1"
                 }
               ],
-              "form_type": "3",
+              "form_type": "3/A",
+              "is_director": true,
+              "is_officer": false,
+              "is_other": false,
+              "is_ten_percent_owner": false,
+              "issuer_cik": "0001828253",
+              "issuer_name": "Evaxion A/S",
+              "nature_of_ownership": "Prego Fidaco Investment",
+              "owner_cik": "0002124444",
+              "owner_name": "Prego Roberto",
+              "period_of_report": "2026-03-18",
+              "remarks": "Exhibit List - Exhibit 24.1 Power of Attorney. This Form 3/A amends the Form 3 filed on March 18, 2026, which reported Mr. Prego\u0027s initial holdings using the Issuer\u0027s CIK number as an interim measure, pending receipt of Mr. Prego\u0027s new filer CIK codes. This Form 3/A has been filed using Mr. Prego\u0027s CIK codes and reflects him as the Reporting Owner, with no alteration to his beneficial ownership.",
+              "security_title": "Warrants",
+              "security_type": "derivative",
+              "tickers": [
+                "EVAX"
+              ],
+              "underlying_security_shares": 4356.0,
+              "underlying_security_title": "Ordinary Shares"
+            },
+            {
+              "accession_number": "0001104659-26-036226",
+              "date_of_original_submission": "2026-03-18",
+              "direct_or_indirect": "D",
+              "exercise_date": "2025-01-31",
+              "exercise_price": 0.059,
+              "filing_date": "2026-03-27",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/1828253/0001104659-26-036226.txt",
+              "footnotes": [
+                {
+                  "description": "Warrants pursuant to public offering that closed 1/31/2025.",
+                  "id": "F1"
+                }
+              ],
+              "form_type": "3/A",
               "is_director": false,
               "is_officer": true,
               "is_other": false,
               "is_ten_percent_owner": false,
-              "issuer_cik": "0001903508",
-              "issuer_name": "Public Policy Holding Company, Inc.",
-              "nature_of_ownership": null,
-              "not_subject_to_section_16": null,
-              "officer_title": "Chief Administrative Officer",
-              "owner_cik": "0002125791",
-              "owner_name": "Mazzanti Matthew Ross",
-              "period_of_report": "2026-03-20",
-              "remarks": null,
-              "security_title": "Options",
+              "issuer_cik": "0001828253",
+              "issuer_name": "Evaxion A/S",
+              "officer_title": "Chief Financial Officer",
+              "owner_cik": "0002124802",
+              "owner_name": "Schmidt Thomas Frederik",
+              "period_of_report": "2026-03-18",
+              "remarks": "Exhibit List - Exhibit 24.1 Power of Attorney. This Form 3/A amends the Form 3 filed on March 18, 2026, which reported Mr. Schmidt\u0027s initial holdings using the Issuer\u0027s CIK number as an interim measure, pending receipt of Mr. Mr. Schmidt\u0027s new filer CIK codes. This Form 3/A has been filed using Mr. Schmidt\u0027s CIK codes and reflects him as the Reporting Owner, with no alteration to his beneficial ownership.",
+              "security_title": "Warrants",
               "security_type": "derivative",
-              "shares_owned": null,
               "tickers": [
-                "PPHC"
+                "EVAX"
               ],
-              "underlying_security_shares": 9000,
-              "underlying_security_title": "Common Stock, $0.001 par value"
+              "underlying_security_shares": 322850.0,
+              "underlying_security_title": "Ordinary Shares"
+            },
+            {
+              "accession_number": "0001104659-26-036228",
+              "date_of_original_submission": "2026-03-18",
+              "direct_or_indirect": "D",
+              "exercise_date": "2024-01-01",
+              "exercise_price": 0.4,
+              "filing_date": "2026-03-27",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/1828253/0001104659-26-036228.txt",
+              "footnotes": [
+                {
+                  "description": "Vesting is 1/36 per month over 36 months from the initial exercise date indicated.",
+                  "id": "F2"
+                }
+              ],
+              "form_type": "3/A",
+              "is_director": false,
+              "is_officer": true,
+              "is_other": false,
+              "is_ten_percent_owner": false,
+              "issuer_cik": "0001828253",
+              "issuer_name": "Evaxion A/S",
+              "officer_title": "Chief Scientific Officer",
+              "owner_cik": "0002124546",
+              "owner_name": "Rono Birgitte",
+              "period_of_report": "2026-03-18",
+              "remarks": "Exhibit List - Exhibit 24.1 Power of Attorney. This Form 3/A amends the Form 3 filed on March 18, 2026, which reported Ms. Rono\u0027s initial holdings using the Issuer\u0027s CIK number as an interim measure, pending receipt of Ms. Rono\u0027s new filer CIK codes. This Form 3/A has been filed using Ms. Rono\u0027s CIK codes and reflects her as the Reporting Owner, with no alteration to her beneficial ownership.",
+              "security_title": "Warrants",
+              "security_type": "derivative",
+              "tickers": [
+                "EVAX"
+              ],
+              "underlying_security_shares": 50000.0,
+              "underlying_security_title": "Ordinary Shares"
+            },
+            {
+              "accession_number": "0001104659-26-036228",
+              "date_of_original_submission": "2026-03-18",
+              "direct_or_indirect": "D",
+              "exercise_date": "2018-01-01",
+              "exercise_price": 0.1,
+              "filing_date": "2026-03-27",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/1828253/0001104659-26-036228.txt",
+              "footnotes": [
+                {
+                  "description": "Vesting is 1/36 per month over 36 months from the initial exercise date indicated.",
+                  "id": "F2"
+                }
+              ],
+              "form_type": "3/A",
+              "is_director": false,
+              "is_officer": true,
+              "is_other": false,
+              "is_ten_percent_owner": false,
+              "issuer_cik": "0001828253",
+              "issuer_name": "Evaxion A/S",
+              "officer_title": "Chief Scientific Officer",
+              "owner_cik": "0002124546",
+              "owner_name": "Rono Birgitte",
+              "period_of_report": "2026-03-18",
+              "remarks": "Exhibit List - Exhibit 24.1 Power of Attorney. This Form 3/A amends the Form 3 filed on March 18, 2026, which reported Ms. Rono\u0027s initial holdings using the Issuer\u0027s CIK number as an interim measure, pending receipt of Ms. Rono\u0027s new filer CIK codes. This Form 3/A has been filed using Ms. Rono\u0027s CIK codes and reflects her as the Reporting Owner, with no alteration to her beneficial ownership.",
+              "security_title": "Warrants",
+              "security_type": "derivative",
+              "tickers": [
+                "EVAX"
+              ],
+              "underlying_security_shares": 7092.0,
+              "underlying_security_title": "Ordinary Shares"
+            },
+            {
+              "accession_number": "0001104659-26-036228",
+              "date_of_original_submission": "2026-03-18",
+              "direct_or_indirect": "D",
+              "exercise_date": "2023-01-01",
+              "exercise_price": 0.75,
+              "filing_date": "2026-03-27",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/1828253/0001104659-26-036228.txt",
+              "footnotes": [
+                {
+                  "description": "Vesting is 1/36 per month over 36 months from the initial exercise date indicated.",
+                  "id": "F2"
+                }
+              ],
+              "form_type": "3/A",
+              "is_director": false,
+              "is_officer": true,
+              "is_other": false,
+              "is_ten_percent_owner": false,
+              "issuer_cik": "0001828253",
+              "issuer_name": "Evaxion A/S",
+              "officer_title": "Chief Scientific Officer",
+              "owner_cik": "0002124546",
+              "owner_name": "Rono Birgitte",
+              "period_of_report": "2026-03-18",
+              "remarks": "Exhibit List - Exhibit 24.1 Power of Attorney. This Form 3/A amends the Form 3 filed on March 18, 2026, which reported Ms. Rono\u0027s initial holdings using the Issuer\u0027s CIK number as an interim measure, pending receipt of Ms. Rono\u0027s new filer CIK codes. This Form 3/A has been filed using Ms. Rono\u0027s CIK codes and reflects her as the Reporting Owner, with no alteration to her beneficial ownership.",
+              "security_title": "Warrants",
+              "security_type": "derivative",
+              "tickers": [
+                "EVAX"
+              ],
+              "underlying_security_shares": 12500.0,
+              "underlying_security_title": "Ordinary Shares"
+            },
+            {
+              "accession_number": "0001104659-26-036225",
+              "date_of_original_submission": "2026-03-18",
+              "direct_or_indirect": "D",
+              "filing_date": "2026-03-27",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/1828253/0001104659-26-036225.txt",
+              "form_type": "3/A",
+              "is_director": true,
+              "is_officer": false,
+              "is_other": false,
+              "is_ten_percent_owner": false,
+              "issuer_cik": "0001828253",
+              "issuer_name": "Evaxion A/S",
+              "owner_cik": "0002124444",
+              "owner_name": "Prego Roberto",
+              "period_of_report": "2026-03-18",
+              "remarks": "Exhibit List - Exhibit 24.1 Power of Attorney. This Form 3/A amends the Form 3 filed on March 18, 2026, which reported Mr. Prego\u0027s initial holdings using the Issuer\u0027s CIK number as an interim measure, pending receipt of Mr. Prego\u0027s new filer CIK codes. This Form 3/A has been filed using Mr. Prego\u0027s CIK codes and reflects him as the Reporting Owner, with no alteration to his beneficial ownership.",
+              "security_title": "Ordinary Shares",
+              "security_type": "non_derivative",
+              "shares_owned": 494410.0,
+              "tickers": [
+                "EVAX"
+              ]
             }
           ],
           "status": "OK"
