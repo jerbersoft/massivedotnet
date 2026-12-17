@@ -56,8 +56,9 @@ public readonly partial record struct UniversalSnapshotSession
     public double? Volume { get; init; }
 
     /// <summary>
-    /// The trading volume including fractional shares for stocks. The wire sends it as a decimal string
-    /// (decision D38).
+    /// The trading volume for the day including fractional shares. The wire sends this as a decimal
+    /// string. The SDK carries it as a <c>decimal</c>, which holds the value exactly and keeps the
+    /// scale the service wrote (decision D38). Returned only for stocks snapshots.
     /// </summary>
     [JsonPropertyName("decimal_volume")]
     public decimal? DecimalVolume { get; init; }

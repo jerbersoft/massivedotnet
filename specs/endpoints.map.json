@@ -447,7 +447,7 @@
         "low":                            { "name": "Low" },
         "close":                          { "name": "Close" },
         "volume":                         { "name": "Volume" },
-        "decimal_volume":                 { "name": "DecimalVolume", "type": "decimal?", "summary": "The trading volume including fractional shares for stocks. The wire sends it as a decimal string (decision D38)." },
+        "decimal_volume":                 { "name": "DecimalVolume", "type": "decimal?", "summary": "The trading volume for the day including fractional shares. The wire sends this as a decimal string. The SDK carries it as a <c>decimal</c>, which holds the value exactly and keeps the scale the service wrote (decision D38). Returned only for stocks snapshots." },
         "vwap":                           { "name": "VolumeWeightedAveragePrice" },
         "change":                         { "name": "Change" },
         "change_percent":                 { "name": "ChangePercent" },
@@ -473,7 +473,7 @@
         "low":            { "name": "Low" },
         "close":          { "name": "Close" },
         "volume":         { "name": "Volume" },
-        "decimal_volume": { "name": "DecimalVolume", "type": "decimal?", "summary": "The trading volume including fractional shares for stocks. The wire sends it as a decimal string (decision D38)." },
+        "decimal_volume": { "name": "DecimalVolume", "type": "decimal?", "summary": "The trading volume for the minute aggregate including fractional shares. The wire sends this as a decimal string with its fractional part expressed in millionths. The SDK carries it as a <c>decimal</c>, which holds the value exactly and keeps the scale the service wrote (decision D38). Returned only for stocks snapshots." },
         "vwap":           { "name": "VolumeWeightedAveragePrice" },
         "transactions":   { "name": "TransactionCount" }
       }
@@ -504,7 +504,7 @@
         "id":                    { "name": "TradeId" },
         "price":                 { "name": "Price" },
         "size":                  { "name": "Size" },
-        "decimal_size":          { "name": "DecimalSize", "type": "decimal?", "summary": "The trade size including fractional shares for stocks. The wire sends it as a decimal string (decision D38)." },
+        "decimal_size":          { "name": "DecimalSize", "type": "decimal?", "summary": "The size of the trade including its fractional component. The wire sends this as a decimal string with its fractional part expressed in millionths. The SDK carries it as a <c>decimal</c>, which holds the value exactly and keeps the scale the service wrote (decision D38). Returned only for stocks snapshots." },
         "exchange":              { "name": "ExchangeId" },
         "conditions":            { "name": "Conditions" },
         "timeframe":             { "name": "Timeframe" },

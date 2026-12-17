@@ -40,8 +40,10 @@ public readonly partial record struct UniversalSnapshotTrade
     public int Size { get; init; }
 
     /// <summary>
-    /// The trade size including fractional shares for stocks. The wire sends it as a decimal string
-    /// (decision D38).
+    /// The size of the trade including its fractional component. The wire sends this as a decimal
+    /// string with its fractional part expressed in millionths. The SDK carries it as a <c>decimal</c>,
+    /// which holds the value exactly and keeps the scale the service wrote (decision D38). Returned
+    /// only for stocks snapshots.
     /// </summary>
     [JsonPropertyName("decimal_size")]
     public decimal? DecimalSize { get; init; }
