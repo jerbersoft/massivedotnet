@@ -140,9 +140,11 @@ benchmarks/MassiveDotNet.Benchmarks
 
 ### Adding endpoints
 
-**Sequencing.** The Options (#10), Crypto (#11), Forex (#12), Futures (#13), Indices (#14), and
-Vendor datasets (#16) groups are held until the end of milestone v0.2. Do not start them before
-then. The cross-market Snapshots group (#17) has landed.
+**Sequencing.** Work is **stocks only** until the owner says otherwise. That means stocks REST
+endpoints, stocks streaming, and the shared core, codegen, and tooling they rely on. The Options
+(#10), Crypto (#11), Forex (#12), Futures (#13), Indices (#14), and Vendor datasets (#16) REST
+groups, and the other markets' streaming topics (#53-#57), are on hold. Do not start them, and do
+not propose them as next work. The cross-market Snapshots group (#17) has landed.
 
 1. Add a row to `specs/endpoints.map.json`. Supply only what the spec lacks: `group`, `method`,
    .NET parameter names and types, and property names for anonymous result schemas.
