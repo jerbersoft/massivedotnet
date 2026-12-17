@@ -21,11 +21,11 @@ namespace MassiveDotNet.Rest.Serialization;
 /// than reflection keeps the SDK Native AOT compatible.
 /// </summary>
 /// <remarks>
-/// Calendar dates are read by <see cref="LocalDateJsonConverter"/> and RFC 3339 timestamps by <see
-/// cref="InstantJsonConverter"/>, registered here once so no model property needs its own
-/// attribute.
+/// Calendar dates, RFC 3339 timestamps and finite doubles use <see cref="LocalDateJsonConverter"/>,
+/// <see cref="InstantJsonConverter"/> and <see cref="FiniteDoubleJsonConverter"/>. A single
+/// registration covers all model properties of these types.
 /// </remarks>
-[JsonSourceGenerationOptions(Converters = new[] { typeof(LocalDateJsonConverter), typeof(InstantJsonConverter) })]
+[JsonSourceGenerationOptions(Converters = new[] { typeof(LocalDateJsonConverter), typeof(InstantJsonConverter), typeof(FiniteDoubleJsonConverter) })]
 [JsonSerializable(typeof(GetStocksAggregatesResponse))]
 [JsonSerializable(typeof(GetStocksV1DividendsResponse))]
 [JsonSerializable(typeof(ListNewsResponse))]

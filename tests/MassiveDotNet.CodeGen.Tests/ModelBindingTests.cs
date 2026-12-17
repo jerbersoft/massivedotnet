@@ -71,11 +71,14 @@ public sealed class ModelBindingTests
     }
 
     [Fact]
-    public void RegistersBothConvertersOnTheContext()
+    public void RegistersSharedConvertersOnTheContext()
     {
         string context = Harness.Generate(Document("""{ "type": "object" }"""), MapDocument())["MassiveRestJsonContext.g.cs"];
 
-        Assert.Contains("typeof(LocalDateJsonConverter), typeof(InstantJsonConverter)", context, StringComparison.Ordinal);
+        Assert.Contains(
+            "[JsonSourceGenerationOptions(Converters = new[] { typeof(LocalDateJsonConverter), typeof(InstantJsonConverter), typeof(FiniteDoubleJsonConverter) })]",
+            context,
+            StringComparison.Ordinal);
     }
 
     private const string Publisher = """

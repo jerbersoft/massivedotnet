@@ -2,3 +2,7 @@
 MassiveDotNet.Http.MassiveAuthenticationHandler.MassiveAuthenticationHandler(System.Func<string!>! apiKeyProvider, MassiveDotNet.MassiveAuthenticationScheme scheme) -> void
 MassiveDotNet.MassiveClientOptions.ApiKeyProvider.get -> System.Func<string!>?
 MassiveDotNet.MassiveClientOptions.ApiKeyProvider.set -> void
+MassiveDotNet.Serialization.FiniteDoubleJsonConverter
+MassiveDotNet.Serialization.FiniteDoubleJsonConverter.FiniteDoubleJsonConverter() -> void
+override MassiveDotNet.Serialization.FiniteDoubleJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> double
+override MassiveDotNet.Serialization.FiniteDoubleJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, double value, System.Text.Json.JsonSerializerOptions! options) -> void
