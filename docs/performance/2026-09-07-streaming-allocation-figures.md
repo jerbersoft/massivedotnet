@@ -27,9 +27,7 @@ this file is the place to reconcile the two.
 D31: "a guard nobody has seen fail is indistinguishable from a clean tree." Every ceiling below was
 set by deliberately breaking the code path it guards, confirming the assertion went red for the
 right reason, and only then restoring the code and writing the ceiling down. The table in the next
-section names the regression that proved each one; all four were applied directly to `src/` on this
-branch, watched fail, and reverted — `git diff --stat -- src/` is empty on the commit this file
-ships with.
+section names the temporary change to `src/` that proved each ceiling.
 
 ## The gate's own figures
 
@@ -43,6 +41,7 @@ ships with.
 | `ParsingAnAggregateWithoutDecimalVolumesAllocatesNothing` | Parse the same bar without `dv`/`dav` | 0 B | exactly 0 | same unpooled-ticker change: 32 B |
 | `ParsingALimitUpLimitDownBandAllocatesNothing` | Parse one `LULD` band, ticker pooled, indicators inline | 0 B | exactly 0 | `ConditionSetSerialization.Read` forced to always spill: 144 B |
 | `ParsingAnImbalanceAllocatesNothingBeyondItsAuctionType` | Parse one `NOI` imbalance, ticker pooled | 24 B | 32 B | `walk.Ticker(…)` → `walk.String(…)`: 56 B |
+| `ParsingAFairMarketValueAllocatesNothing` | Parse one FMV event, ticker pooled | 0 B | exactly 0 | `walk.Ticker(ref reader, tickers, "sym")` → `walk.String(ref reader, "sym")`: 32 B for a fresh `MSFT` string |
 
 The first three are `GC.GetAllocatedBytesForCurrentThread` deltas, byte-exact on every run — the
 same instrument `MassiveDotNet.Rest.Tests.Allocation` uses, linked rather than copied (see the
@@ -52,11 +51,9 @@ the point. `ParsingATradeAllocatesNothingBeyondItsTradeId`'s 40 B ceiling is 25%
 32 B measured figure: 20% of 32 B (6.4 B) is under one allocator size-class step, so a flat
 percentage would have rounded down to nothing.
 
-The last four rows were measured on 2026-09-08 alongside issue #21, gating the three new parse
-paths (`StockAggregate`, `StockImbalance`, `StockLimitUpLimitDown`) the same way. Both exactly-zero
-claims — the aggregate without `dv`/`dav`, and the limit up-limit down band — are asserted with
-strict equality for the same reason the two pre-existing zero claims above are: headroom on a zero
-would defeat the point (D31).
+The four rows for issue #21 were measured on 2026-09-08, using the same gate for `StockAggregate`,
+`StockImbalance`, and `StockLimitUpLimitDown`. The aggregate without `dv`/`dav` and the limit
+up-limit down band had exactly-zero ceilings from the start (D31).
 
 The aggregate row carrying `dv`/`dav` measured 64 B and held an 80 B ceiling until 2026-09-09, when
 those two fields stopped being strings (D38); the 64 B was exactly the two of them, 32 B each. It is

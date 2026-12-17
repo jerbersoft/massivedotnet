@@ -59,6 +59,16 @@ public class EventParsingTests
             .Read(ref reader, typeof(StockLimitUpLimitDown), JsonSerializerOptions.Default);
     }
 
+    private static StockFairMarketValue ReadFairMarketValue(string json)
+    {
+        Utf8JsonReader reader = new(Encoding.UTF8.GetBytes(json));
+        reader.Read();  // [
+        reader.Read();  // {
+
+        return new StockFairMarketValueConverter(new TickerPool(16))
+            .Read(ref reader, typeof(StockFairMarketValue), JsonSerializerOptions.Default);
+    }
+
     [Fact]
     public void ThePublishedTradeSampleDeserializes()
     {
@@ -775,5 +785,108 @@ public class EventParsingTests
             .Read(ref reader, typeof(StockLimitUpLimitDown), JsonSerializerOptions.Default);
 
         Assert.Equal(original, roundTripped);
+    }
+
+    [Fact]
+    public void ThePublishedFairMarketValueSampleDeserializes()
+    {
+        StockFairMarketValue value = ReadFairMarketValue(Fixtures.StockFairMarketValue);
+
+        Assert.Equal("AAPL", value.Ticker);
+        Assert.Equal(189.22, value.Value);
+        Assert.Equal(1678220098130, value.TimestampNanoseconds);
+        // The property's definition only. No year is asserted: this sample's t is the thing in doubt.
+        Assert.Equal(Epoch.FromNanoseconds(1678220098130), value.Timestamp);
+    }
+
+    // Read as milliseconds, the live timestamp lands millions of years out, so the UTC year
+    // distinguishes the two readings.
+    [Fact]
+    public void TheFairMarketValueTimestampIsNanosecondsNotThePublishedSamplesThirteenDigits()
+    {
+        StockFairMarketValue live = ReadFairMarketValue(Fixtures.StockFairMarketValueLive);
+
+        Assert.Equal("AAPL", live.Ticker);
+        Assert.Equal(326.976, live.Value);
+        Assert.Equal(1797459481572318743L, live.TimestampNanoseconds);
+        Assert.Equal(2026, live.Timestamp.InUtc().Year);
+    }
+
+    [Fact]
+    public void AFairMarketValueGivenAsAWholeNumberReadsAsADouble() =>
+        Assert.Equal(189.0, ReadFairMarketValue("""[{"ev":"FMV","sym":"AAPL","fmv":189,"t":1}]""").Value);
+
+    [Fact]
+    public void AFairMarketValueWithAnUnknownPropertySkipsIt() =>
+        Assert.Equal(189.22, ReadFairMarketValue(
+            """[{"ev":"FMV","sym":"AAPL","x":{"a":[1,2]},"fmv":189.22,"t":1}]""").Value);
+
+    [Fact]
+    public void AFairMarketValueWithNoTimestampReadsAsZero() =>
+        Assert.Equal(0, ReadFairMarketValue("""[{"ev":"FMV","sym":"AAPL","fmv":1.5}]""").TimestampNanoseconds);
+
+    [Fact]
+    public void AFairMarketValueCarryingNoTickerThrowsJsonException()
+    {
+        JsonException error = Assert.Throws<JsonException>(() =>
+            ReadFairMarketValue("""[{"ev":"FMV","fmv":1.5,"t":1}]"""));
+
+        Assert.Contains("StockFairMarketValue carried no 'sym'.", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AFairMarketValueCarryingNoValueThrowsJsonException()
+    {
+        JsonException error = Assert.Throws<JsonException>(() =>
+            ReadFairMarketValue("""[{"ev":"FMV","sym":"AAPL","t":1}]"""));
+
+        Assert.Contains("StockFairMarketValue carried no 'fmv'.", error.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("""[{"ev":"FMV","sym":"AAPL","fmv":null,"t":1}]""")]
+    [InlineData("""[{"ev":"FMV","sym":"AAPL","fmv":"189.22","t":1}]""")]
+    public void AFairMarketValueThatIsNotANumberThrowsJsonException(string json)
+    {
+        JsonException error = Assert.Throws<JsonException>(() => ReadFairMarketValue(json));
+
+        Assert.Contains("StockFairMarketValue", error.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("""[{"ev":"FMV","sym":"AAPL","fmv":1e309,"t":1}]""")]
+    [InlineData("""[{"ev":"FMV","sym":"AAPL","fmv":-1e309,"t":1}]""")]
+    public void ANonFiniteFairMarketValueThrowsJsonException(string json)
+    {
+        JsonException error = Assert.Throws<JsonException>(() => ReadFairMarketValue(json));
+
+        Assert.Contains("StockFairMarketValue", error.Message, StringComparison.Ordinal);
+        Assert.Contains("fmv", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AFairMarketValueRoundTripsThroughWriteAndRead()
+    {
+        StockFairMarketValue original = ReadFairMarketValue(Fixtures.StockFairMarketValueLive);
+
+        ArrayBufferWriter<byte> buffer = new();
+
+        using (Utf8JsonWriter writer = new(buffer))
+        {
+            new StockFairMarketValueConverter(new TickerPool(16))
+                .Write(writer, original, JsonSerializerOptions.Default);
+        }
+
+        Utf8JsonReader reader = new(buffer.WrittenSpan);
+        reader.Read();
+        StockFairMarketValue roundTripped = new StockFairMarketValueConverter(new TickerPool(16))
+            .Read(ref reader, typeof(StockFairMarketValue), JsonSerializerOptions.Default);
+
+        Assert.Equal(original.Ticker, roundTripped.Ticker);
+        Assert.Equal(original.Value, roundTripped.Value);
+        Assert.Equal(original.TimestampNanoseconds, roundTripped.TimestampNanoseconds);
+
+        using JsonDocument written = JsonDocument.Parse(buffer.WrittenMemory);
+        Assert.Equal("FMV", written.RootElement.GetProperty("ev").GetString());
     }
 }

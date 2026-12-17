@@ -1,1 +1,18 @@
 #nullable enable
+MassiveDotNet.WebSocket.Events.StockFairMarketValue
+MassiveDotNet.WebSocket.Events.StockFairMarketValue.Equals(MassiveDotNet.WebSocket.Events.StockFairMarketValue other) -> bool
+MassiveDotNet.WebSocket.Events.StockFairMarketValue.StockFairMarketValue() -> void
+MassiveDotNet.WebSocket.Events.StockFairMarketValue.Ticker.get -> string!
+MassiveDotNet.WebSocket.Events.StockFairMarketValue.Ticker.init -> void
+MassiveDotNet.WebSocket.Events.StockFairMarketValue.Timestamp.get -> NodaTime.Instant
+MassiveDotNet.WebSocket.Events.StockFairMarketValue.TimestampNanoseconds.get -> long
+MassiveDotNet.WebSocket.Events.StockFairMarketValue.TimestampNanoseconds.init -> void
+MassiveDotNet.WebSocket.Events.StockFairMarketValue.Value.get -> double
+MassiveDotNet.WebSocket.Events.StockFairMarketValue.Value.init -> void
+MassiveDotNet.WebSocket.MassiveStockStream.SubscribeFairMarketValuesAsync(System.Collections.Generic.IReadOnlyCollection<string!>! tickers, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MassiveDotNet.WebSocket.MassiveTopicSubscription<MassiveDotNet.WebSocket.Events.StockFairMarketValue>!>!
+MassiveDotNet.WebSocket.StockTopic.FairMarketValue = 6 -> MassiveDotNet.WebSocket.StockTopic
+override MassiveDotNet.WebSocket.Events.StockFairMarketValue.GetHashCode() -> int
+static MassiveDotNet.WebSocket.Events.StockFairMarketValue.operator !=(MassiveDotNet.WebSocket.Events.StockFairMarketValue left, MassiveDotNet.WebSocket.Events.StockFairMarketValue right) -> bool
+static MassiveDotNet.WebSocket.Events.StockFairMarketValue.operator ==(MassiveDotNet.WebSocket.Events.StockFairMarketValue left, MassiveDotNet.WebSocket.Events.StockFairMarketValue right) -> bool
+~override MassiveDotNet.WebSocket.Events.StockFairMarketValue.Equals(object obj) -> bool
+~override MassiveDotNet.WebSocket.Events.StockFairMarketValue.ToString() -> string

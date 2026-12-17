@@ -467,7 +467,7 @@ TickerPool streamTickers = new(16);
 
 // Matches TopicSink<T>'s own EmptyOptions: JsonSerializerOptions.Default is annotated
 // RequiresUnreferencedCode/RequiresDynamicCode, which would fail this very publish (rule 3) --
-// and neither converter's Read ever consults its options parameter regardless.
+// and no converter's Read ever consults its options parameter regardless.
 JsonSerializerOptions streamJsonOptions = new();
 
 Utf8JsonReader tradeReader = new(Encoding.UTF8.GetBytes(StreamTradeFrame));
@@ -513,6 +513,7 @@ const string StreamImbalanceFrame =
     """[{"ev":"NOI","T":"MSFT","t":1,"at":930,"a":"M","i":1,"x":10,"o":480,"p":440,"b":25.03}]""";
 const string StreamLimitUpLimitDownFrame =
     """[{"ev":"LULD","T":"MSFT","h":1.0,"l":0.5,"i":[16],"z":3,"t":1,"q":1}]""";
+const string StreamFairMarketValueFrame = """[{"ev":"FMV","sym":"MSFT","fmv":412.5,"t":1}]""";
 
 Utf8JsonReader aggregateReader = new(Encoding.UTF8.GetBytes(StreamAggregateFrame));
 aggregateReader.Read();  // [
@@ -532,6 +533,12 @@ limitUpLimitDownReader.Read();  // {
 StockLimitUpLimitDown streamLimitUpLimitDown = new StockLimitUpLimitDownConverter(streamTickers)
     .Read(ref limitUpLimitDownReader, typeof(StockLimitUpLimitDown), streamJsonOptions);
 
+Utf8JsonReader fairMarketValueReader = new(Encoding.UTF8.GetBytes(StreamFairMarketValueFrame));
+fairMarketValueReader.Read();  // [
+fairMarketValueReader.Read();  // {
+StockFairMarketValue streamFairMarketValue = new StockFairMarketValueConverter(streamTickers)
+    .Read(ref fairMarketValueReader, typeof(StockFairMarketValue), streamJsonOptions);
+
 Console.WriteLine(
     $"  aggregate: {streamAggregate.Ticker} O {streamAggregate.Open:F3} C {streamAggregate.Close:F3}  otc {streamAggregate.Otc}");
 Console.WriteLine(
@@ -539,6 +546,7 @@ Console.WriteLine(
 Console.WriteLine(
     $"  luld     : {streamLimitUpLimitDown.Ticker} high {streamLimitUpLimitDown.HighPrice:F3} low "
     + $"{streamLimitUpLimitDown.LowPrice:F3}  indicators [{string.Join(",", streamLimitUpLimitDown.Indicators.AsSpan().ToArray())}]");
+Console.WriteLine($"  fmv      : {streamFairMarketValue.Ticker} {streamFairMarketValue.Value}");
 
 if (streamAggregate.Ticker != "MSFT" || !streamAggregate.Otc)
 {
@@ -558,9 +566,15 @@ if (streamLimitUpLimitDown.Ticker != "MSFT" || streamLimitUpLimitDown.Indicators
     return 1;
 }
 
-// Rooted deliberately, never entered. Executing the five converters above proves THEY survive
+if (streamFairMarketValue.Ticker != "MSFT" || streamFairMarketValue.Value != 412.5)
+{
+    Console.Error.WriteLine("FAIL: expected the streamed MSFT fair market value of 412.5.");
+    return 1;
+}
+
+// Rooted deliberately, never entered. Executing the converters above proves they survive
 // Native AOT, but it leaves the machinery a real consumer actually goes through -- MassiveStockStream,
-// every TopicSink<T>/MassiveTopicSubscription<T> instantiation across all six topics, the
+// every TopicSink<T>/MassiveTopicSubscription<T> instantiation across the stock topics, the
 // compiler-generated async enumerator, EventRaiser's GetInvocationList casts, and the reconnect
 // loop -- unreachable, so ILC never analyses it and rules 3 and 4 say nothing about it. Reaching it
 // from a branch guarded on args, which ILC cannot fold away, roots the whole graph for analysis
@@ -590,6 +604,8 @@ static async Task RootPublicStreamingSurfaceAsync(MassiveStreamOptions options)
     MassiveTopicSubscription<StockImbalance> imbalances = await stream.SubscribeImbalancesAsync(["MSFT"]);
     MassiveTopicSubscription<StockLimitUpLimitDown> limitUpLimitDown =
         await stream.SubscribeLimitUpLimitDownAsync(["MSFT"]);
+    MassiveTopicSubscription<StockFairMarketValue> fairMarketValues =
+        await stream.SubscribeFairMarketValuesAsync(["MSFT"]);
 
     await foreach (StockTrade trade in trades)
     {
@@ -624,6 +640,12 @@ static async Task RootPublicStreamingSurfaceAsync(MassiveStreamOptions options)
     await foreach (StockLimitUpLimitDown band in limitUpLimitDown)
     {
         Console.WriteLine(band.Ticker);
+        break;
+    }
+
+    await foreach (StockFairMarketValue fairMarketValue in fairMarketValues)
+    {
+        Console.WriteLine(fairMarketValue.Ticker);
         break;
     }
 

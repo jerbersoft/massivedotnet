@@ -24,9 +24,12 @@ await foreach (StockTrade trade in trades)
 }
 ```
 
-Six stock topics, each returning a `MassiveTopicSubscription<T>` over its own event type:
+Each of the seven stock topic methods returns a `MassiveTopicSubscription<T>` over its event type.
 `SubscribeTradesAsync`, `SubscribeQuotesAsync`, `SubscribeSecondAggregatesAsync`,
-`SubscribeMinuteAggregatesAsync`, `SubscribeImbalancesAsync`, `SubscribeLimitUpLimitDownAsync`.
+`SubscribeMinuteAggregatesAsync`, `SubscribeImbalancesAsync`, `SubscribeLimitUpLimitDownAsync`, and
+`SubscribeFairMarketValuesAsync` are available on `MassiveStockStream`.
+Fair market value (`FMV`) requires a Business plan and `Feed = MassiveFeeds.Business` in
+`MassiveStreamOptions`.
 
 ## Three things worth knowing
 

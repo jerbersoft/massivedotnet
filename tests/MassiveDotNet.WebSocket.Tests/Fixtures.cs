@@ -81,4 +81,24 @@ internal static class Fixtures
     public const string StockLimitUpLimitDownLive = """
         [{"ev":"LULD","h":3.63,"l":2.97,"i":[15],"z":3,"T":"ATHR","t":1788877046310003385,"q":3209681}]
         """;
+
+    /// <summary>
+    /// The published sample for a fair market value event, the <c>FMV</c> topic, wrapped in the
+    /// array the wire actually delivers. Its <c>t</c> carries thirteen digits, while the
+    /// documentation's prose says nanoseconds.
+    /// </summary>
+    public const string StockFairMarketValue = """
+        [{"ev":"FMV","fmv":189.22,"sym":"AAPL","t":1678220098130}]
+        """;
+
+    /// <summary>
+    /// A fair market value event captured live from <c>wss://business.massive.com/stocks</c> on
+    /// 2026-12-16 at about 17:18 ET, after the close while the topic was still publishing. All 60
+    /// FMV events in that listen carried a nineteen-digit <c>t</c> and only the fields <c>ev</c>,
+    /// <c>sym</c>, <c>fmv</c> and <c>t</c>. The review before committing confirmed that the fixture
+    /// carries no account identifier and no URL.
+    /// </summary>
+    public const string StockFairMarketValueLive = """
+        [{"ev":"FMV","fmv":326.976,"sym":"AAPL","t":1797459481572318743}]
+        """;
 }

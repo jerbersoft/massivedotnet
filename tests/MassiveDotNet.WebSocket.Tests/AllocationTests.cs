@@ -436,6 +436,39 @@ public sealed class AllocationTests
     }
 
     /// <summary>
+    /// A fair market value event costs nothing on the heap once its ticker is pooled.
+    /// </summary>
+    /// <remarks>
+    /// Regressed on 2026-12-17 by replacing <c>walk.Ticker(ref reader, tickers, "sym")</c> with
+    /// <c>walk.String(ref reader, "sym")</c>. The fresh "MSFT" string raised allocation from 0 B
+    /// to 32 B and failed the assertion.
+    /// </remarks>
+    [Fact]
+    public void ParsingAFairMarketValueAllocatesNothing()
+    {
+        TickerPool pool = new(16);
+        StockFairMarketValueConverter converter = new(pool);
+        byte[] frame = Encoding.UTF8.GetBytes("""[{"ev":"FMV","sym":"MSFT","fmv":412.5,"t":1}]""");
+
+        Utf8JsonReader warm = new(frame);
+        warm.Read();
+        warm.Read();
+        _ = converter.Read(ref warm, typeof(StockFairMarketValue), JsonSerializerOptions.Default);
+
+        long allocated = Allocation.Measure(() =>
+        {
+            Utf8JsonReader reader = new(frame);
+            reader.Read();
+            reader.Read();
+            _ = converter.Read(ref reader, typeof(StockFairMarketValue), JsonSerializerOptions.Default);
+        });
+
+        Assert.True(
+            allocated == 0,
+            $"Parsing one fair market value event allocated {Allocation.Describe(allocated)}. Expected 0 B after warm-up.");
+    }
+
+    /// <summary>
     /// An imbalance. Its one-character auction type is the only field that can allocate — the
     /// ticker is pooled and everything else is a number.
     /// </summary>

@@ -5,9 +5,8 @@ using Xunit;
 namespace MassiveDotNet.IntegrationTests;
 
 /// <summary>
-/// What a fixture structurally cannot verify about the four topics issue #21 added: that the wire
-/// codes are the ones the service actually serves, and that the entitlements and units observed on
-/// 2026-09-08 still hold.
+/// Pins the stock stream topic codes, entitlements and timestamp units observed on the live
+/// service for issues #21 and #58.
 /// </summary>
 /// <remarks>
 /// An acknowledgement is the strongest evidence available that a topic code is right, because the
@@ -23,6 +22,13 @@ public sealed class StreamTopicsLiveTests : LiveApiTest
         LiveCredentials.Require(plan);
 
         return new MassiveStreamOptions { ApiKey = LiveCredentials.ApiKey! };
+    }
+
+    private static MassiveStreamOptions BusinessOptions()
+    {
+        MassiveStreamOptions options = Options(LivePlan.Business);
+        options.Feed = MassiveFeeds.Business;
+        return options;
     }
 
     /// <summary>
@@ -136,5 +142,82 @@ public sealed class StreamTopicsLiveTests : LiveApiTest
         int year = observed!.Value.Timestamp.InUtc().Year;
 
         Assert.InRange(year, 2020, 2100);
+    }
+
+    /// <summary>
+    /// On 2026-11-19, <c>wss://business.massive.com/stocks</c> acknowledged <c>FMV</c> and sent
+    /// 22,794 events in a 10-second wildcard listen at about 11:15 ET. On 2026-12-16, it
+    /// acknowledged <c>FMV</c> again and sent 60 AAPL events after the close at about 17:18 ET,
+    /// each with a 19-digit <c>t</c>.
+    /// </summary>
+    /// <remarks>
+    /// On 2026-11-19, the same key received <c>not authorized</c> for <c>FMV</c> on
+    /// <c>socket.massive.com</c>, <c>delayed.massive.com</c> and <c>delayed-business.massive.com</c>.
+    /// On 2026-12-16, <c>delayed-business.massive.com</c> again returned <c>not authorized</c> for
+    /// <c>FMV</c>.
+    /// </remarks>
+    [Fact]
+    public async Task TheFairMarketValueTopicCodeIsAcknowledgedOnTheBusinessFeed()
+    {
+        await using MassiveStreamClient client = new(BusinessOptions());
+        await using MassiveStockStream stream = await client.ConnectStocksAsync(Ct);
+
+        await stream.SubscribeFairMarketValuesAsync(["AAPL"], Ct);
+
+        Assert.Equal(0, stream.ReconnectCount);
+    }
+
+    /// <summary>
+    /// On 2026-11-19, <c>wss://business.massive.com/stocks</c> acknowledged <c>FMV</c> and sent
+    /// 22,794 events in a 10-second wildcard listen at about 11:15 ET. On 2026-12-16, it
+    /// acknowledged <c>FMV</c> again and sent 60 AAPL events after the close at about 17:18 ET.
+    /// Every <c>t</c> in that listen had 19 digits, consistent with Unix nanoseconds.
+    /// </summary>
+    /// <remarks>
+    /// On 2026-11-19, the same key received <c>not authorized</c> for <c>FMV</c> on
+    /// <c>socket.massive.com</c>, <c>delayed.massive.com</c> and <c>delayed-business.massive.com</c>.
+    /// On 2026-12-16, <c>delayed-business.massive.com</c> again returned <c>not authorized</c> for
+    /// <c>FMV</c>.
+    /// </remarks>
+    [Fact]
+    public async Task ALiveFairMarketValueCarriesANanosecondTimestamp()
+    {
+        await using MassiveStreamClient client = new(BusinessOptions());
+        await using MassiveStockStream stream = await client.ConnectStocksAsync(Ct);
+
+        MassiveTopicSubscription<StockFairMarketValue> values =
+            await stream.SubscribeFairMarketValuesAsync(["*"], Ct);
+
+        using CancellationTokenSource window = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        window.CancelAfter(NodaTime.Duration.FromSeconds(30).ToTimeSpan());
+
+        StockFairMarketValue? observed = null;
+
+        try
+        {
+            await foreach (StockFairMarketValue value in values.WithCancellation(window.Token))
+            {
+                observed = value;
+                break;
+            }
+        }
+        catch (OperationCanceledException) when (window.IsCancellationRequested && !Ct.IsCancellationRequested)
+        {
+            long malformedCount = values.MalformedCount;
+
+            if (malformedCount != 0)
+            {
+                Assert.Fail(
+                    $"Fair market value frames arrived and were refused as malformed. Count was {malformedCount}.");
+            }
+
+            Assert.Skip("No fair market value event arrived within 30 seconds.");
+        }
+
+        StockFairMarketValue update = Assert.NotNull(observed);
+        Assert.True(
+            update.TimestampNanoseconds > 1_000_000_000_000_000_000,
+            $"Expected Unix nanoseconds, received {update.TimestampNanoseconds}.");
+        Assert.InRange(update.Timestamp.InUtc().Year, 2020, 2100);
     }
 }
