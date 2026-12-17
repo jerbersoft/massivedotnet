@@ -86,6 +86,14 @@ public sealed class CaptureGuardTests
     [InlineData("""{"x":"https://example.invalid/a%23b/%252Faccounts%252F123?cursor=public"}""")]
     public void DecodingAndUriNormalizationCannotHideAccountIdentifiers(string json) => AssertUnsafe(json);
 
+    /// <summary>Rejects an account path that moves from URL user info into the path after decoding.</summary>
+    [Theory]
+    [InlineData("""{"https://example.invalid%2Faccounts%2F123%2F@example.invalid/public":1}""")]
+    [InlineData("""{"x":"https://example.invalid%2Faccounts%2F123%2F@example.invalid/public"}""")]
+    [InlineData("""{"https%3A%2F%2Fexample.invalid%252Faccounts%252F123%252F%40example.invalid%2Fpublic":1}""")]
+    [InlineData("""{"x":"https%3A%2F%2Fexample.invalid%252Faccounts%252F123%252F%40example.invalid%2Fpublic"}""")]
+    public void RejectsAccountPathsRevealedByReparsingDecodedUrls(string json) => AssertUnsafe(json);
+
     private static string PercentEscape(int layers, string hex) =>
         "%" + string.Concat(Enumerable.Repeat("25", layers - 1)) + hex;
 

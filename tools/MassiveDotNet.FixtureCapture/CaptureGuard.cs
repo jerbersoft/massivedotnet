@@ -52,14 +52,15 @@ internal static class CaptureGuard
 
     private static void InspectText(string text, string key, bool isMemberName)
     {
-        string? path = null;
+        string? originalPath = null;
         foreach (string layer in PercentDecodedForms(text))
         {
             RejectSecrets(layer, key);
-            // Decode the original path alongside the whole text so an escaped '?' or '#' cannot truncate it.
-            path = path is null ? GetHttpPath(layer) : Uri.UnescapeDataString(path);
+            // Decoding can introduce a path delimiter or change the parsed authority.
+            string? layerPath = GetHttpPath(layer);
+            originalPath = originalPath is null ? layerPath : Uri.UnescapeDataString(originalPath);
             if ((isMemberName && IsAccountName(layer)) || HasAccountQueryKey(layer) ||
-                (path is not null && HasAccountPath(path)))
+                HasAccountPath(originalPath.AsSpan()) || HasAccountPath(layerPath.AsSpan()))
             {
                 throw new SensitiveCaptureException();
             }

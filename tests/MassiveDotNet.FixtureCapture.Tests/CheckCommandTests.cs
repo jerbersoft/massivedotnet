@@ -405,6 +405,7 @@ public sealed class CheckCommandTests
     [InlineData("""{"https://example.invalid/accounts/123":1}""")]
     [InlineData("""{"https://example.invalid/a%3Fb/%2Faccounts%2F123":1}""")]
     [InlineData("""{"x":"https://example.invalid/a%3Fb/%2Faccounts%2F123"}""")]
+    [InlineData("""{"https://example.invalid%2Faccounts%2F123%2F@example.invalid/public":1}""")]
     public async Task CheckRefusesAccountUrlsBeforeWritingPaths(string body)
     {
         using CommandWorkspace workspace = new()

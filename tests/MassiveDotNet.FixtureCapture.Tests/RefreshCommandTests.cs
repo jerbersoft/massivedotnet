@@ -134,6 +134,7 @@ public sealed class RefreshCommandTests
     [InlineData("""{"x":"https://example.invalid/accounts/123"}""")]
     [InlineData("""{"https://example.invalid/accounts/123":1}""")]
     [InlineData("""{"x":"https://example.invalid/a%3Fb/%2Faccounts%2F123"}""")]
+    [InlineData("""{"x":"https%3A%2F%2Fexample.invalid%252Faccounts%252F123%252F%40example.invalid%2Fpublic"}""")]
     [InlineData("""{"x":"/a?user_id=1"}""")]
     [InlineData("""{"x":"?user_id=1"}""")]
     [InlineData("""{"x":"a?%2575ser%255fid=1"}""")]
