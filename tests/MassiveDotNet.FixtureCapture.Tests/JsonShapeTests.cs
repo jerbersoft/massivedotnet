@@ -15,8 +15,13 @@ public sealed class JsonShapeTests
 
     /// <summary>Unifies item observations through every nested array.</summary>
     [Fact]
-    public void ArrayItemsUnifyAcrossEveryRowAndNestedArray() =>
-        Assert.Empty(Compare("""[[{"a":1},{"b":true}]]""", """[[{"a":2}],[{"b":false}]]"""));
+    public void ArrayItemsUnifyAcrossEveryRowAndNestedArray()
+    {
+        const string fixture = """[[{"a":1},{"b":true}]]""";
+
+        Assert.Empty(Compare(fixture, """[[{"a":2}],[{"b":false}]]"""));
+        Assert.Empty(Compare(fixture, """[[{"b":false}],[{"a":2}]]"""));
+    }
 
     /// <summary>Reports live additions as advisories and missing fixture fields as drift.</summary>
     [Fact]
@@ -146,6 +151,35 @@ public sealed class JsonShapeTests
     public void RefusesInvalidJsonSyntaxAndEscapedDuplicates(string json) =>
         AssertInvalidJson(Encoding.UTF8.GetBytes(json));
 
+    /// <summary>Reports parse failures without echoing any input in the exception.</summary>
+    [Theory]
+    [InlineData("""{"test-marker":1,"test-marker":2}""")]
+    [InlineData("""{"x":test-marker}""")]
+    public void ParseFailuresDoNotEchoInput(string json) =>
+        AssertInvalidJson(Encoding.UTF8.GetBytes(json), "test-marker");
+
+    /// <summary>Rejects invalid surrogate escapes in names and string values before returning the document.</summary>
+    [Theory]
+    [InlineData("""{"r":[{"\uD800":0}]}""")]
+    [InlineData("""{"r":[{"\uDC00":0}]}""")]
+    [InlineData("""{"r":[{"\uDC00\uD800":0}]}""")]
+    [InlineData("""{"r":[{"x":"\uD800"}]}""")]
+    [InlineData("""{"r":[{"x":"\uDC00"}]}""")]
+    [InlineData("""{"r":[{"x":"\uDC00\uD800"}]}""")]
+    public void RefusesInvalidSurrogateEscapesInNamesAndValues(string json) =>
+        AssertInvalidJson(Encoding.UTF8.GetBytes(json));
+
+    /// <summary>Accepts supplementary characters encoded as a valid surrogate pair.</summary>
+    [Fact]
+    public void ReadsPairedSurrogateEscapesInNamesAndValues()
+    {
+        using JsonDocument document = Read("""{"\uD83D\uDE00":"\uD83D\uDE00"}""");
+
+        JsonProperty property = Assert.Single(document.RootElement.EnumerateObject());
+        Assert.Equal("\U0001F600", property.Name);
+        Assert.Equal("\U0001F600", property.Value.GetString());
+    }
+
     /// <summary>Refuses invalid UTF-8 even inside a string value.</summary>
     [Fact]
     public void RefusesInvalidUtf8InStringValues()
@@ -165,8 +199,17 @@ public sealed class JsonShapeTests
         AssertInvalidJson(Encoding.UTF8.GetBytes("[" + json + "]"));
     }
 
-    private static void AssertInvalidJson(ReadOnlyMemory<byte> utf8) =>
-        Assert.ThrowsAny<JsonException>(() => { using JsonDocument document = JsonShape.Read(utf8); });
+    private static void AssertInvalidJson(ReadOnlyMemory<byte> utf8, string? marker = null)
+    {
+        JsonException exception = Assert.ThrowsAny<JsonException>(() => JsonShape.Read(utf8).Dispose());
+        if (marker is not null)
+        {
+            Assert.DoesNotContain(marker, exception.Message, StringComparison.Ordinal);
+        }
+
+        Assert.Equal("Invalid JSON.", exception.Message);
+        Assert.Null(exception.InnerException);
+    }
 
     private static IReadOnlyList<ShapeFinding> Compare(
         string fixture, string live, IReadOnlyDictionary<string, string>? sampleKeys = null)

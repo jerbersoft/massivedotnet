@@ -9,20 +9,36 @@ internal sealed record ShapeFinding(string Path, string Code, string Detail, boo
 /// <summary>Compares the kinds and member presence observed in two JSON samples.</summary>
 internal static class JsonShape
 {
-    /// <summary>Reads one UTF-8 JSON value with unique object members. The caller disposes the document.</summary>
+    private const string InvalidJsonMessage = "Invalid JSON.";
+
+    /// <summary>Reads one UTF-8 JSON value with valid string contents and unique object members.</summary>
+    /// <returns>The document, which the caller disposes.</returns>
     internal static JsonDocument Read(ReadOnlyMemory<byte> utf8)
     {
-        // The DOM can defer decoding string values until they are accessed.
         if (!Utf8.IsValid(utf8.Span))
         {
-            throw new JsonException("Invalid UTF-8 JSON.");
+            throw new JsonException(InvalidJsonMessage);
         }
 
-        return JsonDocument.Parse(utf8, new JsonDocumentOptions
+        JsonDocument? document = null;
+        try
         {
-            AllowDuplicateProperties = false,
-            MaxDepth = 64,
-        });
+            document = JsonDocument.Parse(utf8, new JsonDocumentOptions
+            {
+                AllowDuplicateProperties = false,
+                MaxDepth = 64,
+            });
+
+            // The DOM can defer decoding string escapes until they are accessed.
+            ValidateDecodedText(document.RootElement);
+            return document;
+        }
+        catch (Exception exception) when (exception is JsonException or InvalidOperationException)
+        {
+            document?.Dispose();
+            // Parser and decoder exceptions can include input before the capture guard sees it.
+            throw new JsonException(InvalidJsonMessage);
+        }
     }
 
     /// <summary>Returns findings ordered by original path, code and detail using ordinal comparison.</summary>
@@ -44,6 +60,31 @@ internal static class JsonShape
 
     /// <summary>JSON-escapes a comparison path for display without adding quotes.</summary>
     internal static string EscapePathForDisplay(string path) => JsonEncodedText.Encode(path).ToString();
+
+    private static void ValidateDecodedText(JsonElement value)
+    {
+        switch (value.ValueKind)
+        {
+            case JsonValueKind.Object:
+                foreach (JsonProperty property in value.EnumerateObject())
+                {
+                    _ = property.Name;
+                    ValidateDecodedText(property.Value);
+                }
+
+                break;
+            case JsonValueKind.Array:
+                foreach (JsonElement item in value.EnumerateArray())
+                {
+                    ValidateDecodedText(item);
+                }
+
+                break;
+            case JsonValueKind.String:
+                _ = value.GetString();
+                break;
+        }
+    }
 
     private static void CompareNodes(
         ShapeNode fixture, ShapeNode live, string path, HashSet<string> sampleKeys, List<ShapeFinding> findings)
