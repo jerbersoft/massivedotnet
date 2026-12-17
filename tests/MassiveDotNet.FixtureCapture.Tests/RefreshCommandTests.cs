@@ -132,6 +132,8 @@ public sealed class RefreshCommandTests
     [InlineData("""{"account-number":null}""")]
     [InlineData("""{"x":"https://example.invalid/a?user_id=1"}""")]
     [InlineData("""{"x":"https://example.invalid/accounts/123"}""")]
+    [InlineData("""{"https://example.invalid/accounts/123":1}""")]
+    [InlineData("""{"x":"https://example.invalid/a%3Fb/%2Faccounts%2F123"}""")]
     [InlineData("""{"x":"/a?user_id=1"}""")]
     [InlineData("""{"x":"?user_id=1"}""")]
     [InlineData("""{"x":"a?%2575ser%255fid=1"}""")]
@@ -344,12 +346,13 @@ public sealed class RefreshCommandTests
         string[] entries = SourceDirectoryEntries(workspace);
         RecordingRefreshFiles files = new();
 
-        Assert.Equal(2, await workspace.RefreshAsync(files.Operations));
+        int exitCode = await workspace.RefreshAsync(files.Operations);
 
+        Assert.Empty(files.Calls);
+        Assert.Equal(2, exitCode);
         Assert.Equal(line + '\n', workspace.Output.ToString());
         Assert.Empty(workspace.Error.ToString());
         Assert.Equal(requests, workspace.Requests.Length);
-        Assert.Empty(files.Calls);
         Assert.Equal(original, File.ReadAllBytes(workspace.SourcePath));
         Assert.Equal(entries, SourceDirectoryEntries(workspace));
     }

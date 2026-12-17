@@ -300,7 +300,7 @@
     },
     {
       "name": "SnapshotsUniversal",
-      "reason": "Published sample spanning five asset classes that no single plan's key returns together."
+      "reason": "The published sample contains an option, a stock and a NOT_FOUND row. A Business key answers the option row with NOT_ENTITLED, so no single plan's key reproduces the sample."
     },
     {
       "name": "SnapshotsUniversalLive",

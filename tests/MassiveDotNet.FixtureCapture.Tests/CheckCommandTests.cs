@@ -107,15 +107,62 @@ public sealed class CheckCommandTests
     }
 
     /// <summary>Redacts the active key even when a skip sorts before the first fetch.</summary>
-    [Fact]
-    public async Task CheckRedactsEarlySkipsBeforeWriting()
+    [Theory]
+    [InlineData("Uses fixture-test-token.", "Uses ***.")]
+    [InlineData("Uses fixture-test-%2574oken.", "***")]
+    [InlineData("Uses fixture-test-token and fixture-test-%2574oken.", "***")]
+    public async Task CheckRedactsEarlySkipsBeforeWriting(string reason, string redacted)
     {
-        using CommandWorkspace workspace = new(new("Sample"), new("Alpha", Reason: "Uses fixture-test-token."));
+        using CommandWorkspace workspace = new(new("Sample"), new("Alpha", Reason: reason));
 
         Assert.Equal(0, await workspace.RunAsync("check"));
 
-        AssertOutput(workspace, "SKIP Alpha - Uses ***.", "OK Sample", "Checked 1, drift 0, skipped 1, errors 0.");
+        AssertOutput(workspace, $"SKIP Alpha - {redacted}", "OK Sample", "Checked 1, drift 0, skipped 1, errors 0.");
         Assert.Single(workspace.Requests);
+        AssertKeyHidden(workspace);
+    }
+
+    /// <summary>Resolves an optional key for redaction even when no row will be fetched.</summary>
+    [Theory]
+    [InlineData("Uses fixture-test-token.", "Uses ***.", false)]
+    [InlineData("Uses fixture-test-%74oken.", "***", true)]
+    public async Task CheckRedactsReasonsWhenEveryRowIsSkipped(string reason, string redacted, bool fromSettings)
+    {
+        using CommandWorkspace workspace = new(new CommandWorkspace.Fixture("Sample", Reason: reason))
+        {
+            Environment = name => name == "MASSIVE_API_KEY" && !fromSettings ? CommandWorkspace.Key : null,
+            Settings = () => [$"MASSIVE_API_KEY={CommandWorkspace.Key}"],
+        };
+
+        Assert.Equal(2, await workspace.RunAsync("check"));
+
+        AssertOutput(workspace, $"SKIP Sample - {redacted}", "Checked 0, drift 0, skipped 1, errors 0.");
+        Assert.Empty(workspace.Error.ToString());
+        Assert.Empty(workspace.Requests);
+        Assert.Equal(0, workspace.HandlerCalls);
+        Assert.Equal(["MASSIVE_API_KEY"], workspace.EnvironmentCalls);
+        Assert.Equal(fromSettings ? 1 : 0, workspace.SettingsCalls);
+        AssertKeyHidden(workspace);
+    }
+
+    /// <summary>Refuses a credential-bearing target before sending it to the transport.</summary>
+    [Theory]
+    [InlineData("/sample/fixture-test-token")]
+    [InlineData("/sample/fixture-test-%74oken")]
+    [InlineData("/sample?search=fixture-test-token")]
+    [InlineData("/sample?search=fixture-test-%2574oken")]
+    public async Task CheckRefusesTheActiveKeyInTheRequestTarget(string target)
+    {
+        using CommandWorkspace workspace = new();
+        string manifest = await File.ReadAllTextAsync(workspace.ManifestPath, Ct);
+        await File.WriteAllTextAsync(workspace.ManifestPath, manifest.Replace("/sample", target, StringComparison.Ordinal), Ct);
+
+        int exitCode = await workspace.RunAsync("check");
+
+        Assert.Empty(workspace.Requests);
+        Assert.Equal(2, exitCode);
+        AssertOutput(workspace, "ERROR Sample - Response contains sensitive data.", "Checked 0, drift 0, skipped 0, errors 1.");
+        Assert.Empty(workspace.Error.ToString());
         AssertKeyHidden(workspace);
     }
 
@@ -207,20 +254,24 @@ public sealed class CheckCommandTests
         AssertKeyHidden(workspace);
     }
 
-    /// <summary>Returns exit 2 with no key, settings or transport access when all rows are ineligible.</summary>
+    /// <summary>Prints unmodified reasons and requires no key or transport when all rows are ineligible.</summary>
     [Theory]
     [InlineData("Derived page.", "SKIP Sample - Derived page.")]
+    [InlineData("Uses fixture-test-%74oken.", "SKIP Sample - Uses fixture-test-%74oken.")]
     [InlineData(null, "SKIP Sample - Requires MASSIVE_PLAN=business.")]
     public async Task AllSkippedCannotReportACleanCheck(string? reason, string skip)
     {
-        using CommandWorkspace workspace = new(new CommandWorkspace.Fixture("Sample", Plan: "business", Reason: reason));
+        using CommandWorkspace workspace = new(new CommandWorkspace.Fixture("Sample", Plan: "business", Reason: reason))
+        {
+            Environment = name => name == "MASSIVE_PLAN" ? "personal" : null,
+        };
 
         Assert.Equal(2, await workspace.RunAsync("check"));
 
         AssertOutput(workspace, skip, "Checked 0, drift 0, skipped 1, errors 0.");
         Assert.Empty(workspace.Error.ToString());
-        Assert.Equal(reason is null ? ["MASSIVE_PLAN"] : [], workspace.EnvironmentCalls);
-        Assert.Equal(0, workspace.SettingsCalls);
+        Assert.Equal(reason is null ? ["MASSIVE_PLAN", "MASSIVE_API_KEY"] : ["MASSIVE_API_KEY"], workspace.EnvironmentCalls);
+        Assert.Equal(1, workspace.SettingsCalls);
         Assert.Equal(0, workspace.HandlerCalls);
     }
 
@@ -347,6 +398,26 @@ public sealed class CheckCommandTests
 
         AssertOutput(workspace, "ERROR Sample - Response contains sensitive data.", "Checked 0, drift 0, skipped 0, errors 1.");
         AssertKeyHidden(workspace);
+    }
+
+    /// <summary>Refuses account URLs before a member name can appear in a comparison diagnostic.</summary>
+    [Theory]
+    [InlineData("""{"https://example.invalid/accounts/123":1}""")]
+    [InlineData("""{"https://example.invalid/a%3Fb/%2Faccounts%2F123":1}""")]
+    [InlineData("""{"x":"https://example.invalid/a%3Fb/%2Faccounts%2F123"}""")]
+    public async Task CheckRefusesAccountUrlsBeforeWritingPaths(string body)
+    {
+        using CommandWorkspace workspace = new()
+        {
+            Respond = (_, _) => Task.FromResult(CommandWorkspace.JsonResponse(body)),
+        };
+
+        int exitCode = await workspace.RunAsync("check");
+
+        AssertOutput(workspace, "ERROR Sample - Response contains sensitive data.", "Checked 0, drift 0, skipped 0, errors 1.");
+        Assert.Equal(2, exitCode);
+        Assert.Empty(workspace.Error.ToString());
+        Assert.Single(workspace.Requests);
     }
 
     /// <summary>Keeps transport exception text out of row diagnostics and unexpected exception text out of stderr.</summary>

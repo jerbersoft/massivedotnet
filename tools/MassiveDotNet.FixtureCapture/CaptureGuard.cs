@@ -30,15 +30,7 @@ internal static class CaptureGuard
             case JsonValueKind.Object:
                 foreach (JsonProperty property in element.EnumerateObject())
                 {
-                    foreach (string layer in PercentDecodedForms(property.Name))
-                    {
-                        RejectSecrets(layer, key);
-                        if (IsAccountName(layer))
-                        {
-                            throw new SensitiveCaptureException();
-                        }
-                    }
-
+                    InspectText(property.Name, key, isMemberName: true);
                     Inspect(property.Value, key);
                 }
 
@@ -53,16 +45,24 @@ internal static class CaptureGuard
                 break;
 
             case JsonValueKind.String:
-                foreach (string layer in PercentDecodedForms(element.GetString()!))
-                {
-                    RejectSecrets(layer, key);
-                    if (HasAccountQueryKey(layer) || HasAccountPath(layer))
-                    {
-                        throw new SensitiveCaptureException();
-                    }
-                }
-
+                InspectText(element.GetString()!, key, isMemberName: false);
                 break;
+        }
+    }
+
+    private static void InspectText(string text, string key, bool isMemberName)
+    {
+        string? path = null;
+        foreach (string layer in PercentDecodedForms(text))
+        {
+            RejectSecrets(layer, key);
+            // Decode the original path alongside the whole text so an escaped '?' or '#' cannot truncate it.
+            path = path is null ? GetHttpPath(layer) : Uri.UnescapeDataString(path);
+            if ((isMemberName && IsAccountName(layer)) || HasAccountQueryKey(layer) ||
+                (path is not null && HasAccountPath(path)))
+            {
+                throw new SensitiveCaptureException();
+            }
         }
     }
 
@@ -126,23 +126,24 @@ internal static class CaptureGuard
         return false;
     }
 
-    private static bool HasAccountPath(string text)
+    private static string? GetHttpPath(string text)
     {
         if (!text.StartsWith("https://", StringComparison.OrdinalIgnoreCase) &&
             !text.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
         {
-            return false;
+            return null;
         }
 
         int end = text.AsSpan().IndexOfAny('?', '#');
         string url = end < 0 ? text : text[..end];
         // URI normalization can remove the identifier when a later segment is '..'.
-        if (!Uri.TryCreate(url, new UriCreationOptions { DangerousDisablePathAndQueryCanonicalization = true }, out Uri? uri))
-        {
-            return false;
-        }
+        return Uri.TryCreate(url, new UriCreationOptions { DangerousDisablePathAndQueryCanonicalization = true }, out Uri? uri)
+            ? uri.AbsolutePath
+            : null;
+    }
 
-        ReadOnlySpan<char> path = uri.AbsolutePath;
+    private static bool HasAccountPath(ReadOnlySpan<char> path)
+    {
         bool followsAccount = false;
         foreach (Range range in path.Split('/'))
         {

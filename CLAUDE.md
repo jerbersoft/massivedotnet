@@ -438,10 +438,7 @@ snapshot check and the overwrite can be lost.
 `MASSIVE_API_KEY` and `MASSIVE_PLAN` each take a nonblank environment value first, then the
 corresponding assignment in the checkout root's gitignored `.env`. The plan defaults to `personal`
 and accepts `personal` and `business` case-insensitively. An all-row check reports exclusions and
-rows for the other plan as `SKIP`. With the available local Business key, set
-`MASSIVE_PLAN=business` to select the five `business` targets and 48 `any` targets. Live verification
-of the four `personal` financial targets is pending an entitled key for `ReferenceBalanceSheets`,
-`ReferenceCashFlowStatements`, `ReferenceIncomeStatements`, and `ReferenceRatios`.
+rows for the other plan as `SKIP`. Rows marked `any` are eligible under either plan.
 
 `check` exits 0 after at least one comparison with zero drift and zero errors, 1 when there is
 drift and zero errors, and 2 for errors or zero comparisons, including an ineligible named fixture.
@@ -451,9 +448,10 @@ name order. `FixtureManifestTests.ManifestCoversEveryRestFixture` checks the man
 reader against the public string constants on the compiled `Fixtures` type. A target supplies a
 root-relative request, a `plan` (`any`, `personal`, or `business`), and `refresh`. An exclusion
 supplies `name` and `reason`. A target with `refresh: false` requires `refreshReason`. Both reason
-fields reject control characters and `apiKey=` at any percent-decoding layer. Use `sampleKeys`
-only for evidenced presence variability at an exact path. When `sampleArray` identifies the
-row-bearing array, an empty live sample there is an error.
+fields reject control characters in the parsed text. They also reject `apiKey=` through up to 8
+layers of percent decoding and refuse text that needs another layer. Use `sampleKeys` only for
+evidenced presence variability at an exact path. When `sampleArray` identifies the row-bearing
+array, an empty live sample there is an error.
 
 `CaptureClient` owns its `HttpClient` and sends a Bearer-authenticated GET to
 `https://api.massive.com`. It reads headers first and streams the successful body with an 8 MiB
@@ -494,11 +492,11 @@ Do not port assertions here that a fixture already covers. Every live test costs
 and a dependency on Massive being up.
 
 Run the live tier after finishing an endpoint group, and before tagging a release. If it reveals
-that a response shape has moved, recapture that endpoint's fixture (see #27) so the offline tier
-learns what the live tier found. If it reveals a route the service no longer serves, or has not
-yet stood up, pin the status it answers with and the date you saw it, and leave the operation
-mapped as the description declares it (D21); the pin flips the day the service changes, where a
-skip would read as green.
+that a response shape has moved, follow [Checking REST fixture drift](#checking-rest-fixture-drift)
+(D49) to check and recapture the endpoint's fixture. If it reveals a route the service no longer
+serves, or has not yet stood up, pin the status it answers with and the date you saw it, and leave
+the operation mapped as the description declares it (D21). The pin flips the day the service
+changes, where a skip would read as green.
 
 ---
 

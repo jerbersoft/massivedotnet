@@ -70,10 +70,20 @@ public sealed class CaptureGuardTests
         CaptureGuard.EnsureSafe(document.RootElement, json, Key);
     }
 
+    /// <summary>Applies URL account checks to member names after JSON and percent decoding.</summary>
+    [Theory]
+    [InlineData("""{"https://example.invalid/accounts/123":1}""")]
+    [InlineData("""{"https://example.invalid/a?%2575ser%255fid=1":null}""")]
+    [InlineData("""{"/a?%2575ser%255fid=1":null}""")]
+    [InlineData("""{"https:\u002f\u002fexample.invalid/a%3Fb/%2Faccounts%2F123":1}""")]
+    public void RejectsAccountUrlsInMemberNames(string json) => AssertUnsafe(json);
+
     /// <summary>Keeps original URL boundaries visible when inspecting encoded names and path segments.</summary>
     [Theory]
     [InlineData("""{"x":"a?cik=%23&%2575ser%255fid=1"}""")]
     [InlineData("""{"x":"https://example.invalid/account/123/.."}""")]
+    [InlineData("""{"x":"https://example.invalid/a%3Fb/%2Faccounts%2F123"}""")]
+    [InlineData("""{"x":"https://example.invalid/a%23b/%252Faccounts%252F123?cursor=public"}""")]
     public void DecodingAndUriNormalizationCannotHideAccountIdentifiers(string json) => AssertUnsafe(json);
 
     private static string PercentEscape(int layers, string hex) =>

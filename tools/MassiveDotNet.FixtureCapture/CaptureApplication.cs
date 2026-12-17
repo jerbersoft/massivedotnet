@@ -55,12 +55,25 @@ internal static class CaptureApplication
             }
 
             CaptureCredentials credentials = new(environment, () => ReadSettings(root, settings));
-            if (refresh)
+            CaptureClient? client = null;
+            try
             {
-                return await RefreshAsync(selected[0], source, sourcePath, credentials, handler, refreshFiles, messages, cancellationToken);
+                return refresh
+                    ? await RefreshAsync(selected[0], source, sourcePath, credentials, FetchAsync, refreshFiles, messages, cancellationToken)
+                    : await CheckAsync(selected, source, credentials, FetchAsync, messages, cancellationToken);
+            }
+            finally
+            {
+                client?.Dispose();
             }
 
-            return await CheckAsync(selected, source, credentials, handler, messages, cancellationToken);
+            Task<byte[]> FetchAsync(string target, string key, CancellationToken token)
+            {
+                token.ThrowIfCancellationRequested();
+                CaptureGuard.EnsureRawTextSafe(target, key);
+                client ??= new CaptureClient(handler());
+                return client.FetchAsync(target, key, token);
+            }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -79,8 +92,8 @@ internal static class CaptureApplication
     }
 
     private static async Task<int> CheckAsync(
-        FixtureEntry[] selected, FixtureSource source, CaptureCredentials credentials, Func<HttpMessageHandler> handler,
-        CommandOutput messages, CancellationToken cancellationToken)
+        FixtureEntry[] selected, FixtureSource source, CaptureCredentials credentials,
+        Func<string, string, CancellationToken, Task<byte[]>> fetch, CommandOutput messages, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         string? plan = selected.Any(row => row.Target is not null) ? credentials.ResolvePlan() : null;
@@ -98,10 +111,8 @@ internal static class CaptureApplication
 
         // Even skips must wait until startup succeeds and the output boundary knows the active key.
         cancellationToken.ThrowIfCancellationRequested();
-        string? key = fixtures.Count == 0 ? null : credentials.RequireKey();
+        string? key = fixtures.Count == 0 ? credentials.ResolveKey() : credentials.RequireKey();
         messages.Key = key;
-        cancellationToken.ThrowIfCancellationRequested();
-        using CaptureClient? client = key is null ? null : new CaptureClient(handler());
 
         int checkedCount = 0;
         int drift = 0;
@@ -113,13 +124,13 @@ internal static class CaptureApplication
             if (!fixtures.TryGetValue(row.Name, out JsonElement fixture))
             {
                 string reason = row.Reason ?? $"Requires MASSIVE_PLAN={row.Plan}.";
-                messages.WriteOutput($"SKIP {row.Name} - {reason}");
+                messages.WriteSkip(row.Name, reason);
                 skipped++;
                 continue;
             }
 
             (string? failure, IReadOnlyList<ShapeFinding> findings) = await CompareRowAsync(
-                row, fixture, source.Bodies[row.Name], client!, key!, cancellationToken);
+                row, fixture, source.Bodies[row.Name], fetch, key!, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             if (failure is not null)
             {
@@ -148,7 +159,8 @@ internal static class CaptureApplication
     }
 
     private static async Task<int> RefreshAsync(
-        FixtureEntry row, FixtureSource source, string sourcePath, CaptureCredentials credentials, Func<HttpMessageHandler> handler,
+        FixtureEntry row, FixtureSource source, string sourcePath, CaptureCredentials credentials,
+        Func<string, string, CancellationToken, Task<byte[]>> fetch,
         RefreshFileOperations? refreshFiles, CommandOutput messages, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -163,7 +175,7 @@ internal static class CaptureApplication
         {
             messages.Key = credentials.ResolveKey();
             cancellationToken.ThrowIfCancellationRequested();
-            messages.WriteRefreshSkip(row.Name, reason);
+            messages.WriteSkip(row.Name, reason);
             return 2;
         }
 
@@ -178,10 +190,7 @@ internal static class CaptureApplication
                 RequireFixtureSample(row, fixture.RootElement);
             }
 
-            CaptureGuard.EnsureRawTextSafe(row.Target!, key);
-            cancellationToken.ThrowIfCancellationRequested();
-            using CaptureClient client = new(handler());
-            byte[] response = await client.FetchAsync(row.Target!, key, cancellationToken);
+            byte[] response = await fetch(row.Target!, key, cancellationToken);
             using JsonDocument live = JsonShape.Read(response);
             CaptureGuard.EnsureSafe(live.RootElement, Encoding.UTF8.GetString(response), key);
             if (row.SampleArray is { } pointer)
@@ -255,12 +264,12 @@ internal static class CaptureApplication
     }
 
     private static async Task<(string? Error, IReadOnlyList<ShapeFinding> Findings)> CompareRowAsync(
-        FixtureEntry row, JsonElement fixture, string fixtureBody, CaptureClient client, string key,
-        CancellationToken cancellationToken)
+        FixtureEntry row, JsonElement fixture, string fixtureBody, Func<string, string, CancellationToken, Task<byte[]>> fetch,
+        string key, CancellationToken cancellationToken)
     {
         try
         {
-            byte[] body = await client.FetchAsync(row.Target!, key, cancellationToken);
+            byte[] body = await fetch(row.Target!, key, cancellationToken);
             using JsonDocument live = JsonShape.Read(body);
             CaptureGuard.EnsureSafe(fixture, fixtureBody, key);
             CaptureGuard.EnsureSafe(live.RootElement, Encoding.UTF8.GetString(body), key);
@@ -381,14 +390,14 @@ internal static class CaptureApplication
 
         internal void WriteError(string line) => WriteLine(error, line);
 
-        internal void WriteRefreshSkip(string name, string reason)
+        internal void WriteSkip(string name, string reason)
         {
             if (Key is { } key)
             {
                 try
                 {
-                    // The output boundary redacts literal keys. Guard the remaining text for encoded forms.
-                    CaptureGuard.EnsureRawTextSafe(reason.Replace(key, "", StringComparison.Ordinal), key);
+                    // Guard the rendered reason for keys that literal redaction would miss.
+                    CaptureGuard.EnsureRawTextSafe(reason.Replace(key, Redacted, StringComparison.Ordinal), key);
                 }
                 catch (SensitiveCaptureException)
                 {
