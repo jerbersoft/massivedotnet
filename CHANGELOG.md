@@ -90,6 +90,9 @@ Two conventions worth knowing before reading a breaking-change entry:
   and the span then covered memory beyond the buffer, returning values that were never condition
   codes. It now throws `ArgumentOutOfRangeException` instead, and so does the indexer. No value
   the SDK builds itself is affected: the constructor always spills a set longer than eight.
+- **`MassiveDotNet`** — the shared JSON reader now refuses numbers that overflow to infinity
+  (#134). Generated REST struct converters reject the response, and WebSocket subscriptions drop
+  and count the malformed event. Numbers that underflow to zero still read as zero (D47).
 
 ## [0.4.1] — 2026-09-24
 
