@@ -42,6 +42,16 @@ MassiveDotNet.WebSocket.Events.StockAggregate.Volume.get -> long
 MassiveDotNet.WebSocket.Events.StockAggregate.Volume.init -> void
 MassiveDotNet.WebSocket.Events.StockAggregate.VolumeWeightedAveragePrice.get -> double
 MassiveDotNet.WebSocket.Events.StockAggregate.VolumeWeightedAveragePrice.init -> void
+MassiveDotNet.WebSocket.Events.StockFairMarketValue
+MassiveDotNet.WebSocket.Events.StockFairMarketValue.Equals(MassiveDotNet.WebSocket.Events.StockFairMarketValue other) -> bool
+MassiveDotNet.WebSocket.Events.StockFairMarketValue.StockFairMarketValue() -> void
+MassiveDotNet.WebSocket.Events.StockFairMarketValue.Ticker.get -> string!
+MassiveDotNet.WebSocket.Events.StockFairMarketValue.Ticker.init -> void
+MassiveDotNet.WebSocket.Events.StockFairMarketValue.Timestamp.get -> NodaTime.Instant
+MassiveDotNet.WebSocket.Events.StockFairMarketValue.TimestampNanoseconds.get -> long
+MassiveDotNet.WebSocket.Events.StockFairMarketValue.TimestampNanoseconds.init -> void
+MassiveDotNet.WebSocket.Events.StockFairMarketValue.Value.get -> double
+MassiveDotNet.WebSocket.Events.StockFairMarketValue.Value.init -> void
 MassiveDotNet.WebSocket.Events.StockImbalance
 MassiveDotNet.WebSocket.Events.StockImbalance.AuctionTime.get -> NodaTime.LocalTime?
 MassiveDotNet.WebSocket.Events.StockImbalance.AuctionTimeCode.get -> int
@@ -162,6 +172,7 @@ MassiveDotNet.WebSocket.MassiveStockStream.LastReconnected.get -> NodaTime.Insta
 MassiveDotNet.WebSocket.MassiveStockStream.MalformedObserved -> System.Action<string!, long, System.Text.Json.JsonException!>?
 MassiveDotNet.WebSocket.MassiveStockStream.ReconnectCount.get -> int
 MassiveDotNet.WebSocket.MassiveStockStream.Reconnected -> System.Action<int>?
+MassiveDotNet.WebSocket.MassiveStockStream.SubscribeFairMarketValuesAsync(System.Collections.Generic.IReadOnlyCollection<string!>! tickers, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MassiveDotNet.WebSocket.MassiveTopicSubscription<MassiveDotNet.WebSocket.Events.StockFairMarketValue>!>!
 MassiveDotNet.WebSocket.MassiveStockStream.SubscribeImbalancesAsync(System.Collections.Generic.IReadOnlyCollection<string!>! tickers, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MassiveDotNet.WebSocket.MassiveTopicSubscription<MassiveDotNet.WebSocket.Events.StockImbalance>!>!
 MassiveDotNet.WebSocket.MassiveStockStream.SubscribeLimitUpLimitDownAsync(System.Collections.Generic.IReadOnlyCollection<string!>! tickers, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MassiveDotNet.WebSocket.MassiveTopicSubscription<MassiveDotNet.WebSocket.Events.StockLimitUpLimitDown>!>!
 MassiveDotNet.WebSocket.MassiveStockStream.SubscribeMinuteAggregatesAsync(System.Collections.Generic.IReadOnlyCollection<string!>! tickers, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<MassiveDotNet.WebSocket.MassiveTopicSubscription<MassiveDotNet.WebSocket.Events.StockAggregate>!>!
@@ -225,6 +236,7 @@ MassiveDotNet.WebSocket.MassiveTopicSubscription<T>.DroppedCount.get -> long
 MassiveDotNet.WebSocket.MassiveTopicSubscription<T>.GetAsyncEnumerator(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerator<T>!
 MassiveDotNet.WebSocket.MassiveTopicSubscription<T>.MalformedCount.get -> long
 MassiveDotNet.WebSocket.StockTopic
+MassiveDotNet.WebSocket.StockTopic.FairMarketValue = 6 -> MassiveDotNet.WebSocket.StockTopic
 MassiveDotNet.WebSocket.StockTopic.Imbalances = 4 -> MassiveDotNet.WebSocket.StockTopic
 MassiveDotNet.WebSocket.StockTopic.LimitUpLimitDown = 5 -> MassiveDotNet.WebSocket.StockTopic
 MassiveDotNet.WebSocket.StockTopic.MinuteAggregates = 3 -> MassiveDotNet.WebSocket.StockTopic
@@ -235,6 +247,7 @@ const MassiveDotNet.WebSocket.Events.ConditionSet.InlineCapacity = 8 -> int
 override MassiveDotNet.WebSocket.Events.ConditionSet.Equals(object? obj) -> bool
 override MassiveDotNet.WebSocket.Events.ConditionSet.GetHashCode() -> int
 override MassiveDotNet.WebSocket.Events.StockAggregate.GetHashCode() -> int
+override MassiveDotNet.WebSocket.Events.StockFairMarketValue.GetHashCode() -> int
 override MassiveDotNet.WebSocket.Events.StockImbalance.GetHashCode() -> int
 override MassiveDotNet.WebSocket.Events.StockLimitUpLimitDown.GetHashCode() -> int
 override MassiveDotNet.WebSocket.Events.StockQuote.GetHashCode() -> int
@@ -243,6 +256,8 @@ static MassiveDotNet.WebSocket.Events.ConditionSet.operator !=(MassiveDotNet.Web
 static MassiveDotNet.WebSocket.Events.ConditionSet.operator ==(MassiveDotNet.WebSocket.Events.ConditionSet left, MassiveDotNet.WebSocket.Events.ConditionSet right) -> bool
 static MassiveDotNet.WebSocket.Events.StockAggregate.operator !=(MassiveDotNet.WebSocket.Events.StockAggregate left, MassiveDotNet.WebSocket.Events.StockAggregate right) -> bool
 static MassiveDotNet.WebSocket.Events.StockAggregate.operator ==(MassiveDotNet.WebSocket.Events.StockAggregate left, MassiveDotNet.WebSocket.Events.StockAggregate right) -> bool
+static MassiveDotNet.WebSocket.Events.StockFairMarketValue.operator !=(MassiveDotNet.WebSocket.Events.StockFairMarketValue left, MassiveDotNet.WebSocket.Events.StockFairMarketValue right) -> bool
+static MassiveDotNet.WebSocket.Events.StockFairMarketValue.operator ==(MassiveDotNet.WebSocket.Events.StockFairMarketValue left, MassiveDotNet.WebSocket.Events.StockFairMarketValue right) -> bool
 static MassiveDotNet.WebSocket.Events.StockImbalance.operator !=(MassiveDotNet.WebSocket.Events.StockImbalance left, MassiveDotNet.WebSocket.Events.StockImbalance right) -> bool
 static MassiveDotNet.WebSocket.Events.StockImbalance.operator ==(MassiveDotNet.WebSocket.Events.StockImbalance left, MassiveDotNet.WebSocket.Events.StockImbalance right) -> bool
 static MassiveDotNet.WebSocket.Events.StockLimitUpLimitDown.operator !=(MassiveDotNet.WebSocket.Events.StockLimitUpLimitDown left, MassiveDotNet.WebSocket.Events.StockLimitUpLimitDown right) -> bool
@@ -269,6 +284,8 @@ static MassiveDotNet.WebSocket.MassiveFeeds.RealTime.get -> System.Uri!
 static MassiveDotNet.WebSocket.MassiveFeeds.StarterFeed.get -> System.Uri!
 ~override MassiveDotNet.WebSocket.Events.StockAggregate.Equals(object obj) -> bool
 ~override MassiveDotNet.WebSocket.Events.StockAggregate.ToString() -> string
+~override MassiveDotNet.WebSocket.Events.StockFairMarketValue.Equals(object obj) -> bool
+~override MassiveDotNet.WebSocket.Events.StockFairMarketValue.ToString() -> string
 ~override MassiveDotNet.WebSocket.Events.StockImbalance.Equals(object obj) -> bool
 ~override MassiveDotNet.WebSocket.Events.StockImbalance.ToString() -> string
 ~override MassiveDotNet.WebSocket.Events.StockLimitUpLimitDown.Equals(object obj) -> bool
