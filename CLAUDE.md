@@ -88,6 +88,7 @@ reversing one of these, the "why" column is the argument you need to defeat.
 | D46 | Fair market value is a topic on its market's facade. For stocks, use `MassiveStockStream.SubscribeFairMarketValuesAsync` with `Feed = MassiveFeeds.Business`. The converter reads `t` as Unix nanoseconds. An event with a missing or non-finite `fmv` is dropped and counted as malformed (D39). The client sends the topic to the configured host and leaves entitlement to the server. | Massive documents `FMV` per market, and the Business host acknowledged it on `/stocks` on 2026-11-19. The published sample carries a thirteen-digit `t`. The frame captured on 2026-12-16 establishes the nanosecond unit on the wire. Defaulting a missing `fmv` to zero would deliver a false price, and accepting numeric overflow would deliver infinity. A raw-frame API would make callers parse their own JSON without pooled tickers or malformed counts, and a second socket can evict the one carrying minute bars (D42). A client host table would go stale as entitlements change (D9). The accepted costs are one counted drop for a malformed event and a subscribe attempt before the caller gets the server's own words on refusal (D37). |
 | D47 | `JsonValueReader` refuses non-finite doubles through the shared range failure for `ReadDouble` and `ReadNullableDouble` (D39). Underflow is accepted. The stock FMV converter drops its local finite check. | A price that overflows reads cleanly as infinity and then fails on the way back out because `Utf8JsonWriter` refuses non-finite numbers. A wrong price that reads cleanly is worse than a refusal, which the reader already promised. `1e-400` rounds to zero under IEEE 754, so accepting that finite result preserves legitimate tiny inputs. The cost is a deliberate departure from System.Text.Json's built-in deserialization, pinned by `StructModelJsonContractTests.RejectsAPriceThatOverflowsToInfinityReadBySystemTextJson`. Class models still accept overflow because D32 leaves them on System.Text.Json's own machinery, outside the shared reader. |
 | D48 | Cross-market snapshots live in the top-level `client.Snapshots` group. `ListUniversalSnapshotsAsync` and `EnumerateUniversalSnapshotsAsync` share the description's `/v3/snapshot` operation. | One request can mix stocks, options, crypto, forex, and indices. A single group reflects that scope, with the same allocation-free navigation as the other REST groups (D6). Callers looking under an asset group have to switch groups to reach the route. The remarks on `StocksGroup.ListSnapshotsAsync` point to `SnapshotsGroup.ListUniversalSnapshotsAsync`, and the REST package README shows `client.Snapshots` alongside the other groups. |
+| D49 | `MassiveDotNet.FixtureCapture` checks first-page JSON shape locally. Its manifest gives every compiled REST fixture a target or exclusion. Live additions are advisory. A guarded refresh replaces one named constant. CI runs the offline tests. | The wire can change between OpenAPI updates (D10). Raw JSON exposes members the SDK readers discard, and a single-literal diff makes recapture reviewable. The accepted costs are local quota, coverage limited by plan and first-page sampling, and manual recapture for fixtures without refresh enabled. |
 
 ---
 
@@ -111,6 +112,10 @@ specs/openapi.json          Vendored OpenAPI description. Refreshed by CI; never
 specs/endpoints.map.json    Curated map: what the spec does NOT say (asset class, method names,
                             .NET parameter names and types, property names for anonymous schemas).
 tools/MassiveDotNet.CodeGen Build-time generator. Never shipped, never a consumer dependency.
+tools/MassiveDotNet.FixtureCapture
+                            Local REST fixture shape check and guarded single-fixture refresh (D49).
+tools/MassiveDotNet.FixtureCapture/fixtures.json
+                            Request targets, plan requirements, refresh policy, and exclusions.
 src/MassiveDotNet           Core: options, transport, auth, exceptions, enums, pooled URI building.
 src/MassiveDotNet.Rest      REST client. Generated/ is machine-owned; everything else is hand-written.
                             Generated/Serialization holds the JSON context and one converter per
@@ -358,6 +363,7 @@ for convenience.
 | Offline | `MassiveDotNet.CodeGen.Tests` | yes | no |
 | Offline | `MassiveDotNet.Extensions.DependencyInjection.Tests` | yes | no |
 | Offline | `MassiveDotNet.WebSocket.Tests` | yes | no |
+| Offline | `MassiveDotNet.FixtureCapture.Tests` | yes | no |
 | Live | `MassiveDotNet.IntegrationTests` | **no** — compiled only | yes |
 
 `benchmarks/MassiveDotNet.Benchmarks` is not a tier: it asserts nothing and `dotnet test` never
@@ -406,15 +412,67 @@ A captured fixture is reviewed before committing: confirm it carries no account 
 that no URL in it embeds a key. Bearer authentication keeps keys out of request URLs (D2), which is
 one reason it is the default.
 
-### What this does and does not buy
+### Checking REST fixture drift
 
 Committed fixtures give reproducible failures, reviewable diffs, a fast suite, and tests that work
 on a fork's pull request where secrets are deliberately unavailable.
 
-What they do not do is notice when Massive changes a response shape. That is the job of the nightly
-spec sync (D10), which diffs the OpenAPI description and opens a pull request. If a shape changes
-without the description changing, the endpoint's own fixture needs recapturing — treat a surprising
-production report as a signal to do that.
+The nightly spec sync (D10) diffs the OpenAPI description and opens a pull request. The local
+fixture check (D49) compares the raw JSON shape of the first live page with the committed fixture
+for each eligible request. It compares field presence, observed JSON kinds, and explicit nulls.
+Live-only fields are advisory. A consistently present fixture field missing live is drift, subject
+to the root `next_url` and documented `sampleKeys` presence allowances. Different non-null kind
+sets are drift when both sides observe a non-null kind. A newly observed null is also drift.
+
+Run these from the checkout root. `NAME` is the case-sensitive fixture constant name.
+
+```bash
+dotnet run --project tools/MassiveDotNet.FixtureCapture -- check
+dotnet run --project tools/MassiveDotNet.FixtureCapture -- check --fixture NAME
+dotnet run --project tools/MassiveDotNet.FixtureCapture -- refresh --fixture NAME
+```
+
+Keep editors and other writers idle during `refresh`. A save to `Fixtures.cs` between the final
+snapshot check and the overwrite can be lost.
+
+`MASSIVE_API_KEY` and `MASSIVE_PLAN` each take a nonblank environment value first, then the
+corresponding assignment in the checkout root's gitignored `.env`. The plan defaults to `personal`
+and accepts `personal` and `business` case-insensitively. An all-row check reports exclusions and
+rows for the other plan as `SKIP`. Rows marked `any` are eligible under either plan.
+
+`check` exits 0 after at least one comparison with zero drift and zero errors, 1 when there is
+drift and zero errors, and 2 for errors or zero comparisons, including an ineligible named fixture.
+
+The manifest has 76 rows, with 57 targets and 19 exclusions. Keep one row per fixture in ordinal
+name order. `FixtureManifestTests.ManifestCoversEveryRestFixture` checks the manifest and source
+reader against the public string constants on the compiled `Fixtures` type. A target supplies a
+root-relative request, a `plan` (`any`, `personal`, or `business`), and `refresh`. An exclusion
+supplies `name` and `reason`. A target with `refresh: false` requires `refreshReason`. Both reason
+fields reject control characters in the parsed text. They also reject `apiKey=` through up to 8
+layers of percent decoding and refuse text that needs another layer. Use `sampleKeys` only for
+evidenced presence variability at an exact path. When `sampleArray` identifies the row-bearing
+array, an empty live sample there is an error.
+
+`CaptureClient` owns its `HttpClient` and sends a Bearer-authenticated GET to
+`https://api.massive.com`. It reads headers first and streams the successful body with an 8 MiB
+cap. Its fetch timeout covers headers and body and defaults to 90,000 ms, also its maximum. That
+deadline is below `HttpClient`'s 100 s default, so only the capture timeout can fire. `CaptureGuard`
+checks for credentials and account identifiers, limits percent decoding to 8 layers, and fails
+closed if another layer would be needed. Output redacts the active key as `***` once resolved.
+
+Only `ReferenceSecFiling` and `ReferenceSecFilingFiles` allow refresh. A refresh normalizes the
+response and atomically replaces the selected literal after checking the source snapshot. It exits
+0 with `REFRESHED NAME` or `UNCHANGED NAME` and 2 on refusal or failure. If the write committed
+and lock removal failed, stdout still prints `REFRESHED NAME`, stderr names
+`.Fixtures.cs.fixture-capture.lock`, and the command exits 2.
+
+Review the diff for the single-literal change and check the capture for embedded credentials and
+account identifiers. Rebuild and run the matching offline SEC tests after either refresh.
+
+```bash
+git diff -- tests/MassiveDotNet.Rest.Tests/Fixtures.cs
+dotnet test tests/MassiveDotNet.Rest.Tests --filter "FullyQualifiedName~ReferenceSecFilingsTests"
+```
 
 ### What the live tier is for
 
@@ -434,11 +492,11 @@ Do not port assertions here that a fixture already covers. Every live test costs
 and a dependency on Massive being up.
 
 Run the live tier after finishing an endpoint group, and before tagging a release. If it reveals
-that a response shape has moved, recapture that endpoint's fixture (see #27) so the offline tier
-learns what the live tier found. If it reveals a route the service no longer serves, or has not
-yet stood up, pin the status it answers with and the date you saw it, and leave the operation
-mapped as the description declares it (D21); the pin flips the day the service changes, where a
-skip would read as green.
+that a response shape has moved, follow [Checking REST fixture drift](#checking-rest-fixture-drift)
+(D49) to check and recapture the endpoint's fixture. If it reveals a route the service no longer
+serves, or has not yet stood up, pin the status it answers with and the date you saw it, and leave
+the operation mapped as the description declares it (D21). The pin flips the day the service
+changes, where a skip would read as green.
 
 ---
 

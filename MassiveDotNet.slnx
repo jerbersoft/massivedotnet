@@ -17,11 +17,13 @@
   <Folder Name="/tests/">
     <Project Path="tests/MassiveDotNet.CodeGen.Tests/MassiveDotNet.CodeGen.Tests.csproj" />
     <Project Path="tests/MassiveDotNet.Extensions.DependencyInjection.Tests/MassiveDotNet.Extensions.DependencyInjection.Tests.csproj" />
+    <Project Path="tests/MassiveDotNet.FixtureCapture.Tests/MassiveDotNet.FixtureCapture.Tests.csproj" />
     <Project Path="tests/MassiveDotNet.IntegrationTests/MassiveDotNet.IntegrationTests.csproj" />
     <Project Path="tests/MassiveDotNet.Rest.Tests/MassiveDotNet.Rest.Tests.csproj" />
     <Project Path="tests/MassiveDotNet.WebSocket.Tests/MassiveDotNet.WebSocket.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/MassiveDotNet.CodeGen/MassiveDotNet.CodeGen.csproj" />
+    <Project Path="tools/MassiveDotNet.FixtureCapture/MassiveDotNet.FixtureCapture.csproj" />
   </Folder>
 </Solution>

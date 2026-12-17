@@ -47,6 +47,8 @@ Two conventions worth knowing before reading a breaking-change entry:
   carries `Ticker`, `Value`, and `TimestampNanoseconds`, with a computed `Timestamp`. The topic
   requires a Business plan on `wss://business.massive.com/stocks` (`MassiveFeeds.Business`).
   The wire sends `t` in Unix nanoseconds. Massive's published sample shows a thirteen-digit `t`.
+- **Repository tooling** — local REST fixture shape checks and guarded, single-fixture
+  refresh through `MassiveDotNet.FixtureCapture` (#27).
 
 ### Changed
 

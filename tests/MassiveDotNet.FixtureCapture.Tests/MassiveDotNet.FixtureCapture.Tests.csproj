@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>MassiveDotNet.FixtureCapture.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../tools/MassiveDotNet.FixtureCapture/MassiveDotNet.FixtureCapture.csproj" />
+    <ProjectReference Include="../MassiveDotNet.Rest.Tests/MassiveDotNet.Rest.Tests.csproj"
+                      ReferenceOutputAssembly="false"
+                      OutputItemType="RestFixtureAssembly" />
+  </ItemGroup>
+
+  <!-- Read the matching build's fixture metadata without loading the REST test assembly. -->
+  <Target Name="CopyRestFixtureAssembly" AfterTargets="CopyFilesToOutputDirectory">
+    <Copy SourceFiles="@(RestFixtureAssembly)" DestinationFolder="$(TargetDir)fixture-metadata" SkipUnchangedFiles="true">
+      <Output TaskParameter="CopiedFiles" ItemName="FileWrites" />
+    </Copy>
+  </Target>
+
+</Project>
