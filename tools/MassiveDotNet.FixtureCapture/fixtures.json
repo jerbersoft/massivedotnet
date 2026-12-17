@@ -105,7 +105,7 @@
       "refreshReason": "The tests assert values from the published sample.",
       "sampleArray": "/results",
       "sampleKeys": {
-        "$/results/*/date_of_original_submission": "Present only on amended filings: 9 of 100 Form 4 rows filed 2026-03-30, observed 2026-12-17."
+        "$/results/*/date_of_original_submission": "Present on amendments: on all 9 Form 4/A rows and none of the 91 Form 4 rows filed 2026-03-30, observed 2026-12-17."
       }
     },
     {
@@ -262,7 +262,7 @@
       "refreshReason": "The tests assert values from the published sample.",
       "sampleArray": "/results",
       "sampleKeys": {
-        "$/results/*/put_call": "Present only on option holdings: 503 of 1,000 rows in a 2024-11-14 13F that holds options, none of 100 in this filer's, observed 2026-12-17."
+        "$/results/*/put_call": "Present on some holdings: 503 of 1,000 rows of another filer's 2024-11-14 13F, and none of 100 rows of this filer's, observed 2026-12-17."
       }
     },
     {
@@ -457,7 +457,7 @@
       "refreshReason": "The tests replay the committed cursor and assert recorded values.",
       "sampleArray": "/results",
       "sampleKeys": {
-        "$/results/*/conditions": "Present per quote feed: on all of the first 50,000 BRK.A quotes of 2024-01-16 and none of 100,000 AAPL quotes that day, observed 2026-12-17."
+        "$/results/*/conditions": "Present on some quotes: all of the first 50,000 BRK.A quotes of 2024-01-16, and none in two 50,000-quote AAPL samples that day, observed 2026-12-17."
       }
     },
     {
