@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace MassiveDotNet.FixtureCapture;
 
-/// <summary>Reads the raw string constants backing the REST fixture tests.</summary>
+/// <summary>Reads and splices the raw string constants backing the REST fixture tests.</summary>
 internal sealed partial class FixtureSource
 {
     internal const string NamePattern = "[A-Za-z_][A-Za-z0-9_]*";
@@ -22,30 +22,42 @@ internal sealed partial class FixtureSource
 
     private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
+    private readonly string _source;
+    private readonly int _bomLength;
+    private readonly Dictionary<string, LiteralSpan> _literals;
+
     /// <summary>Gets the logical raw string bodies keyed by their fixture names.</summary>
     internal IReadOnlyDictionary<string, string> Bodies { get; }
 
-    private FixtureSource(IReadOnlyDictionary<string, string> bodies) => Bodies = bodies;
+    /// <summary>Gets the bytes used to check for concurrent source changes before replacement.</summary>
+    internal byte[] OriginalBytes { get; }
+
+    private FixtureSource(byte[] bytes, string source, int bomLength, Dictionary<string, string> bodies,
+        Dictionary<string, LiteralSpan> literals)
+    {
+        OriginalBytes = bytes;
+        _source = source;
+        _bomLength = bomLength;
+        Bodies = bodies;
+        _literals = literals;
+    }
 
     /// <summary>Inventories UTF-8 fixture source and refuses unsupported constant declarations.</summary>
     internal static FixtureSource Parse(byte[] bytes)
     {
+        int bomLength = bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble) ? Encoding.UTF8.Preamble.Length : 0;
         string source;
         try
         {
-            source = StrictUtf8.GetString(bytes);
+            source = StrictUtf8.GetString(bytes.AsSpan(bomLength));
         }
         catch (DecoderFallbackException)
         {
             throw InvalidSource();
         }
 
-        if (source.StartsWith('\uFEFF'))
-        {
-            source = source[1..];
-        }
-
         Dictionary<string, string> bodies = new(StringComparer.Ordinal);
+        Dictionary<string, LiteralSpan> literals = new(StringComparer.Ordinal);
         int offset = 0;
         while (DeclarationsAndTrivia().Match(source, offset) is { Success: true } candidate)
         {
@@ -57,7 +69,7 @@ internal sealed partial class FixtureSource
 
             int lineStart = source.LastIndexOf('\n', candidate.Index) + 1;
             ReadOnlySpan<char> remaining = source.AsSpan(lineStart);
-            Match opening = OpeningLine().Match(ReadLine(ref remaining, out _).ToString());
+            Match opening = OpeningLine().Match(ReadLine(ref remaining, out string openingEnding).ToString());
             if (!opening.Success)
             {
                 Group name = candidate.Groups["name"];
@@ -66,29 +78,69 @@ internal sealed partial class FixtureSource
                     : InvalidSource();
             }
 
-            string body = ReadBody(ref remaining, opening.Groups["quotes"].Value);
-            if (!bodies.TryAdd(opening.Groups["name"].Value, body))
+            Group quotes = opening.Groups["quotes"];
+            string fixtureName = opening.Groups["name"].Value;
+            int bodyStart = source.Length - remaining.Length;
+            string body = ReadBody(ref remaining, quotes.Value, out int closingQuoteOffset);
+            if (!bodies.TryAdd(fixtureName, body))
             {
                 throw InvalidSource();
             }
+
+            literals.Add(fixtureName, new(lineStart + quotes.Index, bodyStart + closingQuoteOffset + quotes.Length, openingEnding));
 
             // A fixture body can contain declaration-shaped text of its own.
             offset = source.Length - remaining.Length;
         }
 
-        return new(bodies);
+        return new(bytes, source, bomLength, bodies, literals);
     }
 
-    private static string ReadBody(ref ReadOnlySpan<char> remaining, string quotes)
+    /// <summary>Replaces a single raw literal and copies the surrounding source bytes unchanged.</summary>
+    internal byte[] Replace(string name, string body)
     {
+        LiteralSpan literal = _literals[name];
+        string quotes = ReplacementQuotes(body);
+        string bodyLines = body.Replace("\r\n", "\n", StringComparison.Ordinal)
+            .Replace("\n", literal.LineEnding + BodyIndent, StringComparison.Ordinal);
+        byte[] replacement = StrictUtf8.GetBytes($"{quotes}{literal.LineEnding}{BodyIndent}{bodyLines}{literal.LineEnding}{BodyIndent}{quotes}");
+
+        int start = _bomLength + StrictUtf8.GetByteCount(_source.AsSpan(0, literal.Start));
+        int end = start + StrictUtf8.GetByteCount(_source.AsSpan(literal.Start, literal.End - literal.Start));
+        ReadOnlySpan<byte> suffix = OriginalBytes.AsSpan(end);
+        byte[] candidate = new byte[start + replacement.Length + suffix.Length];
+        OriginalBytes.AsSpan(0, start).CopyTo(candidate);
+        replacement.CopyTo(candidate.AsSpan(start));
+        suffix.CopyTo(candidate.AsSpan(start + replacement.Length));
+        return candidate;
+    }
+
+    private static string ReplacementQuotes(string body)
+    {
+        int longest = 0;
+        int run = 0;
+        foreach (char character in body)
+        {
+            run = character == '"' ? run + 1 : 0;
+            longest = Math.Max(longest, run);
+        }
+
+        return new string('"', Math.Max(3, longest + 1));
+    }
+
+    private static string ReadBody(ref ReadOnlySpan<char> remaining, string quotes, out int closingQuoteOffset)
+    {
+        int bodyLength = remaining.Length;
         string closing = BodyIndent + quotes + ";";
         StringBuilder body = new();
         string previousEnding = "";
         while (!remaining.IsEmpty)
         {
+            int lineOffset = bodyLength - remaining.Length;
             ReadOnlySpan<char> line = ReadLine(ref remaining, out string lineEnding);
             if (line.SequenceEqual(closing))
             {
+                closingQuoteOffset = lineOffset + BodyIndent.Length;
                 return body.ToString();
             }
 
@@ -124,6 +176,8 @@ internal sealed partial class FixtureSource
     }
 
     private static FormatException InvalidSource() => new("Invalid fixture source.");
+
+    private readonly record struct LiteralSpan(int Start, int End, string LineEnding);
 
     // Recognize declarations with other spacing or placement so unsupported syntax fails closed.
     [GeneratedRegex(LineComment + "|" + BlockComment +

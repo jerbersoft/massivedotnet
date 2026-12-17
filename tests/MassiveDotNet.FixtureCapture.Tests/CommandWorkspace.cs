@@ -46,7 +46,12 @@ internal sealed class CommandWorkspace : IDisposable
             {
                 row["target"] = "/" + fixture.Name.ToLowerInvariant();
                 row["plan"] = fixture.Plan;
-                row["refresh"] = true;
+                row["refresh"] = fixture.RefreshReason is null;
+                if (fixture.RefreshReason is { } refreshReason)
+                {
+                    row["refreshReason"] = refreshReason;
+                }
+
                 if (fixture.SampleArray is { } pointer)
                 {
                     row["sampleArray"] = pointer;
@@ -104,6 +109,10 @@ internal sealed class CommandWorkspace : IDisposable
     internal Task<int> RunAsync(params string[] args) => CaptureApplication.RunAsync(
         args, Root, Output, Error, ReadEnvironment, ReadSettings, CreateHandler, TestContext.Current.CancellationToken);
 
+    internal Task<int> RefreshAsync(RefreshFileOperations fileOperations) => CaptureApplication.RunAsync(
+        ["refresh", "--fixture", "Sample"], Root, Output, Error, ReadEnvironment, ReadSettings, CreateHandler,
+        fileOperations, TestContext.Current.CancellationToken);
+
     internal static HttpResponseMessage JsonResponse(string body) => new(HttpStatusCode.OK)
     {
         Content = new StringContent(body, Encoding.UTF8, "application/json"),
@@ -118,5 +127,5 @@ internal sealed class CommandWorkspace : IDisposable
     }
 
     internal sealed record Fixture(string Name, string Body = """{"x":1}""", string Plan = "any", string? SampleArray = null,
-        string? Reason = null);
+        string? Reason = null, string? RefreshReason = null);
 }

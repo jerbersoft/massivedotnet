@@ -246,22 +246,6 @@ public sealed class CheckCommandTests
         Assert.Equal(0, workspace.SettingsCalls);
     }
 
-    /// <summary>Recognizes refresh syntax before locating a checkout or looking up credentials.</summary>
-    [Fact]
-    public async Task RefreshIsNotYetAvailable()
-    {
-        using CommandWorkspace workspace = new();
-        string missingRoot = Path.Combine(workspace.Root, "missing");
-
-        int exitCode = await CaptureApplication.RunAsync(["refresh", "--fixture", "Sample"], missingRoot,
-            workspace.Output, workspace.Error, workspace.ReadEnvironment, workspace.ReadSettings, workspace.CreateHandler, Ct);
-
-        Assert.Equal(2, exitCode);
-        AssertStartupFailure(workspace, "Refresh is not yet available.");
-        Assert.Empty(workspace.EnvironmentCalls);
-        Assert.Equal(0, workspace.SettingsCalls);
-    }
-
     /// <summary>Discards pending skips on credential failure, before any handler can be created.</summary>
     [Theory]
     [InlineData(null, "MASSIVE_API_KEY is required.")]

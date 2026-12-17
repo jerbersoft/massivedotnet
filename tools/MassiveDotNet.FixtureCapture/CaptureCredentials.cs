@@ -25,7 +25,7 @@ internal sealed class CaptureCredentials(Func<string, string?> environment, Func
     /// <summary>Resolves a key that can be placed in a Bearer header.</summary>
     internal string RequireKey()
     {
-        string key = Resolve("MASSIVE_API_KEY") ?? throw new CaptureCredentialsException("MASSIVE_API_KEY is required.");
+        string key = ResolveKey() ?? throw new CaptureCredentialsException("MASSIVE_API_KEY is required.");
         if (!IsBearerToken(key))
         {
             throw new CaptureCredentialsException("MASSIVE_API_KEY has an invalid Bearer token format.");
@@ -33,6 +33,9 @@ internal sealed class CaptureCredentials(Func<string, string?> environment, Func
 
         return key;
     }
+
+    /// <summary>Resolves the configured key for diagnostic redaction, even if a request will be skipped.</summary>
+    internal string? ResolveKey() => Resolve("MASSIVE_API_KEY");
 
     private string? Resolve(string name)
     {

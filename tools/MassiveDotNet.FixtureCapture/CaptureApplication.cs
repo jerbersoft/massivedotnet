@@ -7,12 +7,20 @@ namespace MassiveDotNet.FixtureCapture;
 internal static class CaptureApplication
 {
     /// <summary>Runs a local command and returns its process exit code.</summary>
+    internal static Task<int> RunAsync(
+        string[] args, string? repositoryRoot, TextWriter output, TextWriter error, Func<string, string?> environment,
+        Func<IEnumerable<string>>? settings, Func<HttpMessageHandler> handler, CancellationToken cancellationToken = default) =>
+        RunAsync(args, repositoryRoot, output, error, environment, settings, handler, null, cancellationToken);
+
+    /// <summary>Runs a local command with optional replacement operations.</summary>
     internal static async Task<int> RunAsync(
         string[] args, string? repositoryRoot, TextWriter output, TextWriter error, Func<string, string?> environment,
-        Func<IEnumerable<string>>? settings, Func<HttpMessageHandler> handler, CancellationToken cancellationToken = default)
+        Func<IEnumerable<string>>? settings, Func<HttpMessageHandler> handler, RefreshFileOperations? refreshFiles,
+        CancellationToken cancellationToken)
     {
         CommandOutput messages = new(output, error);
         string? name;
+        bool refresh = false;
         switch (args)
         {
             case ["check"]:
@@ -21,9 +29,10 @@ internal static class CaptureApplication
             case ["check", "--fixture", string fixture]:
                 name = fixture;
                 break;
-            case ["refresh", "--fixture", string]:
-                messages.WriteError("Refresh is not yet available.");
-                return 2;
+            case ["refresh", "--fixture", string fixture]:
+                name = fixture;
+                refresh = true;
+                break;
             default:
                 messages.WriteError("Usage:");
                 messages.WriteError("  FixtureCapture check [--fixture NAME]");
@@ -35,7 +44,8 @@ internal static class CaptureApplication
         {
             cancellationToken.ThrowIfCancellationRequested();
             string root = repositoryRoot ?? FindRepositoryRoot();
-            (FixtureSource source, IReadOnlyList<FixtureEntry> rows) = ReadInputs(root);
+            string sourcePath = Path.Combine(root, "tests", "MassiveDotNet.Rest.Tests", "Fixtures.cs");
+            (FixtureSource source, IReadOnlyList<FixtureEntry> rows) = ReadInputs(root, sourcePath);
             FixtureEntry[] selected = rows.Where(row => name is null || row.Name == name)
                 .OrderBy(row => row.Name, StringComparer.Ordinal)
                 .ToArray();
@@ -45,6 +55,11 @@ internal static class CaptureApplication
             }
 
             CaptureCredentials credentials = new(environment, () => ReadSettings(root, settings));
+            if (refresh)
+            {
+                return await RefreshAsync(selected[0], source, sourcePath, credentials, handler, refreshFiles, messages, cancellationToken);
+            }
+
             return await CheckAsync(selected, source, credentials, handler, messages, cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -75,7 +90,9 @@ internal static class CaptureApplication
             cancellationToken.ThrowIfCancellationRequested();
             if (row.Target is not null && (row.Plan == "any" || row.Plan == plan))
             {
-                fixtures.Add(row.Name, PreflightFixture(row, source.Bodies[row.Name]));
+                using JsonDocument fixture = ReadFixtureBody(source.Bodies[row.Name]);
+                RequireFixtureSample(row, fixture.RootElement);
+                fixtures.Add(row.Name, fixture.RootElement.Clone());
             }
         }
 
@@ -130,22 +147,104 @@ internal static class CaptureApplication
         return errors > 0 || checkedCount == 0 ? 2 : drift > 0 ? 1 : 0;
     }
 
-    private static JsonElement PreflightFixture(FixtureEntry row, string body)
+    private static async Task<int> RefreshAsync(
+        FixtureEntry row, FixtureSource source, string sourcePath, CaptureCredentials credentials, Func<HttpMessageHandler> handler,
+        RefreshFileOperations? refreshFiles, CommandOutput messages, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        string? reason = row.Reason;
+        if (row.Target is not null)
+        {
+            string plan = credentials.ResolvePlan();
+            reason = row.Plan == "any" || row.Plan == plan ? row.RefreshReason : $"Requires MASSIVE_PLAN={row.Plan}.";
+        }
+
+        if (reason is not null)
+        {
+            messages.Key = credentials.ResolveKey();
+            cancellationToken.ThrowIfCancellationRequested();
+            messages.WriteRefreshSkip(row.Name, reason);
+            return 2;
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        string key = credentials.RequireKey();
+        messages.Key = key;
+        string failure;
+        try
+        {
+            using (JsonDocument fixture = ReadFixtureBody(source.Bodies[row.Name]))
+            {
+                RequireFixtureSample(row, fixture.RootElement);
+            }
+
+            CaptureGuard.EnsureRawTextSafe(row.Target!, key);
+            cancellationToken.ThrowIfCancellationRequested();
+            using CaptureClient client = new(handler());
+            byte[] response = await client.FetchAsync(row.Target!, key, cancellationToken);
+            using JsonDocument live = JsonShape.Read(response);
+            CaptureGuard.EnsureSafe(live.RootElement, Encoding.UTF8.GetString(response), key);
+            if (row.SampleArray is { } pointer)
+            {
+                if (!TryResolveSampleArray(live.RootElement, pointer, out JsonElement sample))
+                {
+                    throw new CommandInputException("Invalid JSON response.");
+                }
+
+                if (sample.GetArrayLength() == 0)
+                {
+                    throw new CommandInputException("Empty response sample.");
+                }
+            }
+
+            byte[] candidate = source.Replace(row.Name, FixtureRefresh.Normalize(live.RootElement));
+            CaptureGuard.EnsureRawTextSafe(Encoding.UTF8.GetString(candidate), key);
+            foreach (string body in ReadSource(candidate).Bodies.Values)
+            {
+                using JsonDocument fixture = ReadFixtureBody(body);
+                CaptureGuard.EnsureSafe(fixture.RootElement, body, key);
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
+            bool replaced = FixtureRefresh.ReplaceFile(sourcePath, source.OriginalBytes, candidate, refreshFiles);
+            messages.WriteOutput($"{(replaced ? "REFRESHED" : "UNCHANGED")} {row.Name}");
+            return 0;
+        }
+        catch (Exception exception) when (exception is CommandInputException or SensitiveCaptureException or FixtureReplacementException)
+        {
+            failure = exception.Message;
+        }
+        catch (CaptureRequestException exception)
+        {
+            failure = RequestFailure(exception);
+        }
+        catch (JsonException)
+        {
+            failure = "Invalid JSON response.";
+        }
+
+        messages.WriteOutput($"ERROR {row.Name} - {failure}");
+        return 2;
+    }
+
+    private static JsonDocument ReadFixtureBody(string body)
     {
         try
         {
-            using JsonDocument document = JsonShape.Read(Encoding.UTF8.GetBytes(body));
-            if (row.SampleArray is { } pointer &&
-                (!TryResolveSampleArray(document.RootElement, pointer, out JsonElement sample) || sample.GetArrayLength() == 0))
-            {
-                throw new CommandInputException("Invalid fixture manifest.");
-            }
-
-            return document.RootElement.Clone();
+            return JsonShape.Read(Encoding.UTF8.GetBytes(body));
         }
         catch (JsonException)
         {
             throw new CommandInputException("Invalid fixture source.");
+        }
+    }
+
+    private static void RequireFixtureSample(FixtureEntry row, JsonElement fixture)
+    {
+        if (row.SampleArray is { } pointer &&
+            (!TryResolveSampleArray(fixture, pointer, out JsonElement sample) || sample.GetArrayLength() == 0))
+        {
+            throw new CommandInputException("Invalid fixture manifest.");
         }
     }
 
@@ -169,7 +268,7 @@ internal static class CaptureApplication
         }
         catch (CaptureRequestException exception)
         {
-            return (exception.StatusCode is int code ? FormattableString.Invariant($"HTTP {code}.") : "Request failed.", []);
+            return (RequestFailure(exception), []);
         }
         catch (SensitiveCaptureException)
         {
@@ -180,6 +279,9 @@ internal static class CaptureApplication
             return ("Invalid JSON response.", []);
         }
     }
+
+    private static string RequestFailure(CaptureRequestException exception) =>
+        exception.StatusCode is int code ? FormattableString.Invariant($"HTTP {code}.") : "Request failed.";
 
     private static bool TryResolveSampleArray(JsonElement root, string pointer, out JsonElement sample) =>
         SamplePointer.TryResolve(root, pointer, out sample) && sample.ValueKind == JsonValueKind.Array;
@@ -196,13 +298,13 @@ internal static class CaptureApplication
             ?? throw new CommandInputException("Could not locate the repository root (MassiveDotNet.slnx).");
     }
 
-    private static (FixtureSource Source, IReadOnlyList<FixtureEntry> Rows) ReadInputs(string root)
+    private static (FixtureSource Source, IReadOnlyList<FixtureEntry> Rows) ReadInputs(string root, string sourcePath)
     {
         byte[] sourceBytes;
         string manifestText;
         try
         {
-            sourceBytes = File.ReadAllBytes(Path.Combine(root, "tests", "MassiveDotNet.Rest.Tests", "Fixtures.cs"));
+            sourceBytes = File.ReadAllBytes(sourcePath);
             manifestText = File.ReadAllText(Path.Combine(root, "tools", "MassiveDotNet.FixtureCapture", "fixtures.json"));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -210,16 +312,7 @@ internal static class CaptureApplication
             throw new CommandInputException("Could not read fixture inputs.");
         }
 
-        FixtureSource source;
-        try
-        {
-            source = FixtureSource.Parse(sourceBytes);
-        }
-        catch (FormatException)
-        {
-            throw new CommandInputException("Invalid fixture source.");
-        }
-
+        FixtureSource source = ReadSource(sourceBytes);
         IReadOnlyList<FixtureEntry> rows;
         try
         {
@@ -242,6 +335,18 @@ internal static class CaptureApplication
         return (source, rows);
     }
 
+    private static FixtureSource ReadSource(byte[] bytes)
+    {
+        try
+        {
+            return FixtureSource.Parse(bytes);
+        }
+        catch (FormatException)
+        {
+            throw new CommandInputException("Invalid fixture source.");
+        }
+    }
+
     private static string[] ReadSettings(string root, Func<IEnumerable<string>>? settings)
     {
         try
@@ -262,13 +367,33 @@ internal static class CaptureApplication
 
     private sealed class CommandOutput(TextWriter output, TextWriter error)
     {
+        private const string Redacted = "[redacted]";
+
         internal string? Key { get; set; }
 
         internal void WriteOutput(string line) => WriteLine(output, line);
 
         internal void WriteError(string line) => WriteLine(error, line);
 
+        internal void WriteRefreshSkip(string name, string reason)
+        {
+            if (Key is { } key)
+            {
+                try
+                {
+                    // The output boundary redacts literal keys. Guard the remaining text for encoded forms.
+                    CaptureGuard.EnsureRawTextSafe(reason.Replace(key, "", StringComparison.Ordinal), key);
+                }
+                catch (SensitiveCaptureException)
+                {
+                    reason = Redacted;
+                }
+            }
+
+            WriteOutput($"SKIP {name} - {reason}");
+        }
+
         private void WriteLine(TextWriter writer, string line) =>
-            writer.WriteLine(Key is { } key ? line.Replace(key, "[redacted]", StringComparison.Ordinal) : line);
+            writer.WriteLine(Key is { } key ? line.Replace(key, Redacted, StringComparison.Ordinal) : line);
     }
 }

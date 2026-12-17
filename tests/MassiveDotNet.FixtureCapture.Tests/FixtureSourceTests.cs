@@ -72,4 +72,39 @@ public sealed class FixtureSourceTests
         FormatException exception = Assert.Throws<FormatException>(() => FixtureSource.Parse([0xC3, 0x28]));
         Assert.Equal("Invalid fixture source.", exception.Message);
     }
+
+    /// <summary>Keeps the BOM, comments, semicolon and neighboring bytes across a replacement.</summary>
+    [Fact]
+    public void ReplacePreservesBomCrlfCommentsAndNeighborBytes()
+    {
+        const string prefix = "\uFEFF    /// <summary>Café.</summary>\n    public const string First = ";
+        const string literal = "\"\"\"\r\n        {\"x\":1}\n        \"\"\"";
+        const string suffix = ";\n    /// <summary>Résumé.</summary>\r\n" +
+            "    public const string Second = \"\"\"\n        {\"y\":2}\r\n        \"\"\";\n";
+        byte[] bytes = Encoding.UTF8.GetBytes(prefix + literal + suffix);
+        FixtureSource original = FixtureSource.Parse(bytes);
+
+        byte[] candidate = original.Replace("First", "{\n  \"x\": 3\n}");
+
+        const string replacement = "\"\"\"\r\n        {\r\n          \"x\": 3\r\n        }\r\n        \"\"\"";
+        Assert.Equal(Encoding.UTF8.GetBytes(prefix + replacement + suffix), candidate);
+        FixtureSource parsed = FixtureSource.Parse(candidate);
+        Assert.Equal("{\r\n  \"x\": 3\r\n}", parsed.Bodies["First"]);
+        Assert.Equal("{\"y\":2}", parsed.Bodies["Second"]);
+    }
+
+    /// <summary>Extends both delimiters when the replacement text contains consecutive quotes.</summary>
+    [Fact]
+    public void ReplaceUsesOneMoreQuoteThanTheLongestRun()
+    {
+        const string prefix = "    public const string Sample = ";
+        const string suffix = ";\n    // Keep this suffix.\n";
+        const string body = "before \"\"\" after";
+        FixtureSource source = FixtureSource.Parse(Encoding.UTF8.GetBytes(prefix + "\"\"\"\n        {}\n        \"\"\"" + suffix));
+
+        byte[] candidate = source.Replace("Sample", body);
+
+        Assert.Equal(prefix + "\"\"\"\"\n        " + body + "\n        \"\"\"\"" + suffix, Encoding.UTF8.GetString(candidate));
+        Assert.Equal(body, FixtureSource.Parse(candidate).Bodies["Sample"]);
+    }
 }
