@@ -68,13 +68,13 @@ public sealed class MassiveStockStream : IAsyncDisposable
     private TopicSink<StockAggregate>? _minuteAggregates;
     private TopicSink<StockImbalance>? _imbalances;
     private TopicSink<StockLimitUpLimitDown>? _limitUpLimitDown;
+    private TopicSink<StockFairMarketValue>? _fairMarketValues;
     private bool _disposed;
 
     // Every sink this stream has created, in creation order, so disposal ends every sequence
     // without naming each topic. Naming them one by one is how a topic gets left out of DisposeAsync
-    // and its consumer's `await foreach` parks forever -- and with six topics here and five more
-    // markets to come, that list would be copied twenty-four more times. Guarded by _sinkLock, the
-    // same lock that guards the fields above and _disposed.
+    // and its consumer's `await foreach` parks forever. Guarded by _sinkLock, the same lock that
+    // guards the fields above and _disposed.
     private readonly List<ITopicSink> _createdSinks = [];
 
     private readonly object _dropThrottleLock = new();
@@ -401,6 +401,31 @@ public sealed class MassiveStockStream : IAsyncDisposable
             ref _limitUpLimitDown, StockTopic.LimitUpLimitDown, new StockLimitUpLimitDownConverter(_tickers));
 
         await _connection.SubscribeAsync(StockTopic.LimitUpLimitDown.ToCode(), tickers, cancellationToken);
+
+        return sink.Subscription;
+    }
+
+    /// <summary>Subscribes to fair market value updates.</summary>
+    /// <remarks>
+    /// This topic is included only in Business plans. Connect using <see cref="MassiveFeeds.Business"/>.
+    /// </remarks>
+    /// <param name="tickers">Symbols, or <c>*</c> for every symbol.</param>
+    /// <param name="cancellationToken">Cancels the subscribe.</param>
+    /// <returns>This stream's fair market value sequence, on the same terms as the other topics.</returns>
+    /// <exception cref="ObjectDisposedException">The stream has been disposed.</exception>
+    /// <exception cref="MassiveStreamSubscriptionException">
+    /// The server acknowledged fewer subscriptions than were requested. If the key or host lacks
+    /// access to this topic, the server refuses the request and its own words appear in
+    /// <see cref="MassiveStreamSubscriptionException.ServerMessage"/>.
+    /// </exception>
+    public async Task<MassiveTopicSubscription<StockFairMarketValue>> SubscribeFairMarketValuesAsync(
+        IReadOnlyCollection<string> tickers,
+        CancellationToken cancellationToken = default)
+    {
+        TopicSink<StockFairMarketValue> sink = GetOrCreateSink(
+            ref _fairMarketValues, StockTopic.FairMarketValue, new StockFairMarketValueConverter(_tickers));
+
+        await _connection.SubscribeAsync(StockTopic.FairMarketValue.ToCode(), tickers, cancellationToken);
 
         return sink.Subscription;
     }

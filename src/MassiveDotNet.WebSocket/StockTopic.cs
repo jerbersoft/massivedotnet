@@ -26,6 +26,9 @@ public enum StockTopic
 
     /// <summary>Limit up-limit down price band events, wire code <c>LULD</c>.</summary>
     LimitUpLimitDown,
+
+    /// <summary>Fair market value updates, wire code <c>FMV</c>, included only in Business plans.</summary>
+    FairMarketValue,
 }
 
 /// <summary>Extensions for <see cref="StockTopic"/>.</summary>
@@ -43,6 +46,7 @@ internal static class StockTopicExtensions
         StockTopic.MinuteAggregates => "AM",
         StockTopic.Imbalances => "NOI",
         StockTopic.LimitUpLimitDown => "LULD",
+        StockTopic.FairMarketValue => "FMV",
         _ => throw new ArgumentOutOfRangeException(nameof(topic), topic, null),
     };
 }

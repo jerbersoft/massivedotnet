@@ -401,6 +401,45 @@ public class StockStreamTests
         Assert.Contains("12.0", error!.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task AFairMarketValueWithNoValueIsCountedAndDoesNotCostMinuteBarsTheirData()
+    {
+        (MassiveStockStream stream, FakeWebSocket socket) = await ConnectAsync();
+        await using MassiveStockStream _ = stream;
+
+        socket.AutoAcknowledgeSubscribes = true;
+
+        MassiveTopicSubscription<StockAggregate> minute =
+            await stream.SubscribeMinuteAggregatesAsync(["MSFT"], TestContext.Current.CancellationToken);
+        MassiveTopicSubscription<StockFairMarketValue> fairMarketValues =
+            await stream.SubscribeFairMarketValuesAsync(["MSFT"], TestContext.Current.CancellationToken);
+
+        string? topicCode = null;
+        long count = 0;
+        JsonException? error = null;
+
+        stream.MalformedObserved += (topic, malformedCount, exception) =>
+        {
+            topicCode = topic;
+            count = malformedCount;
+            error = exception;
+        };
+
+        socket.EnqueueText("""[{"ev":"FMV","sym":"MSFT","t":1}]""");
+        socket.EnqueueText("""[{"ev":"AM","sym":"MSFT","v":7,"s":1,"e":2}]""");
+
+        await using IAsyncEnumerator<StockAggregate> minuteBars =
+            minute.GetAsyncEnumerator(TestContext.Current.CancellationToken);
+
+        Assert.True(await minuteBars.MoveNextAsync());
+        Assert.Equal(7, minuteBars.Current.Volume);
+        Assert.Equal("FMV", topicCode);
+        Assert.Equal(1, count);
+        Assert.NotNull(error);
+        Assert.Contains("carried no 'fmv'", error!.Message, StringComparison.Ordinal);
+        Assert.Equal(1, fairMarketValues.MalformedCount);
+    }
+
     // Its own window, deliberately not shared with DropObserved's (D-W20). A sustained off-schema
     // field would otherwise produce one raise -- and, through the DI bridge, one log line -- per
     // event; and a burst of buffer overflows must not be able to throttle this into silence, or
@@ -658,11 +697,36 @@ public class StockStreamTests
         await stream.SubscribeMinuteAggregatesAsync(["AAPL"], TestContext.Current.CancellationToken);
         await stream.SubscribeImbalancesAsync(["AAPL"], TestContext.Current.CancellationToken);
         await stream.SubscribeLimitUpLimitDownAsync(["AAPL"], TestContext.Current.CancellationToken);
+        await stream.SubscribeFairMarketValuesAsync(["AAPL"], TestContext.Current.CancellationToken);
 
         Assert.Contains(socket.Sent, frame => frame.Contains("\"params\":\"A.AAPL\"", StringComparison.Ordinal));
         Assert.Contains(socket.Sent, frame => frame.Contains("\"params\":\"AM.AAPL\"", StringComparison.Ordinal));
         Assert.Contains(socket.Sent, frame => frame.Contains("\"params\":\"NOI.AAPL\"", StringComparison.Ordinal));
         Assert.Contains(socket.Sent, frame => frame.Contains("\"params\":\"LULD.AAPL\"", StringComparison.Ordinal));
+        Assert.Contains(socket.Sent, frame => frame.Contains("\"params\":\"FMV.AAPL\"", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task ARefusedFairMarketValueSubscribeCarriesTheServersWords()
+    {
+        FakeClock clock = new(Instant.FromUnixTimeSeconds(0));
+        MassiveStreamOptions options = new() { ApiKey = "k", HandshakeTimeout = Duration.FromSeconds(1) };
+
+        (MassiveStockStream stream, FakeWebSocket socket) = await ConnectAsync(options, clock);
+        await using MassiveStockStream _ = stream;
+
+        TaskCompletionSource sent = socket.SentSignal;
+        Task subscribeTask = stream.SubscribeFairMarketValuesAsync(["AAPL"], TestContext.Current.CancellationToken);
+
+        await sent.Task.WaitAsync(TestContext.Current.CancellationToken);
+        socket.EnqueueText("""[{"ev":"status","status":"error","message":"not authorized"}]""");
+
+        MassiveStreamSubscriptionException error =
+            await Assert.ThrowsAsync<MassiveStreamSubscriptionException>(() => subscribeTask);
+
+        Assert.Equal("FMV.AAPL", error.Parameters);
+        Assert.Equal(1, error.Unacknowledged);
+        Assert.Equal("not authorized", error.ServerMessage);
     }
 
     // Two topics over ONE model type. Sinks are keyed by wire code, not by CLR type, so this needs
@@ -697,6 +761,32 @@ public class StockStreamTests
         Assert.True(await minuteBars.MoveNextAsync());
         Assert.Equal(1, secondBars.Current.Volume);
         Assert.Equal(9, minuteBars.Current.Volume);
+    }
+
+    [Fact]
+    public async Task AFrameCarryingAMinuteBarAndAFairMarketValueReachesBothSubscriptions()
+    {
+        (MassiveStockStream stream, FakeWebSocket socket) = await ConnectAsync();
+        await using MassiveStockStream _ = stream;
+
+        socket.AutoAcknowledgeSubscribes = true;
+
+        MassiveTopicSubscription<StockAggregate> minute =
+            await stream.SubscribeMinuteAggregatesAsync(["MSFT"], TestContext.Current.CancellationToken);
+        MassiveTopicSubscription<StockFairMarketValue> fairMarketValues =
+            await stream.SubscribeFairMarketValuesAsync(["MSFT"], TestContext.Current.CancellationToken);
+
+        socket.EnqueueText("""[{"ev":"AM","sym":"MSFT","v":1,"s":1,"e":2},{"ev":"FMV","sym":"MSFT","fmv":412.5,"t":1}]""");
+
+        await using IAsyncEnumerator<StockAggregate> minuteBars =
+            minute.GetAsyncEnumerator(TestContext.Current.CancellationToken);
+        await using IAsyncEnumerator<StockFairMarketValue> values =
+            fairMarketValues.GetAsyncEnumerator(TestContext.Current.CancellationToken);
+
+        Assert.True(await minuteBars.MoveNextAsync());
+        Assert.True(await values.MoveNextAsync());
+        Assert.Equal("MSFT", minuteBars.Current.Ticker);
+        Assert.Equal(412.5, values.Current.Value);
     }
 
     [Fact]
