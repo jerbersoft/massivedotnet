@@ -21,6 +21,9 @@ Two conventions worth knowing before reading a breaking-change entry:
 
 ### Added
 
+- **`MassiveDotNet.Rest`** — `client.Snapshots` lists or enumerates universal snapshots across
+  stocks, options, crypto, forex, and indices (#17). Each row can carry a ticker-specific error,
+  and Business plans can return fair market value and its nanosecond update timestamp.
 - **`MassiveDotNet`** — `MassiveClientOptions.ApiKeyProvider`, an optional `Func<string>` the
   authentication handler calls on every request instead of sending `ApiKey`. A long-lived client —
   including the singleton `AddMassive` registers — can now follow a key that changes while it runs,
