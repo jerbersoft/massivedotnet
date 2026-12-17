@@ -2858,37 +2858,39 @@ internal static class Fixtures
         }
         """;
 
-    /// <summary>The documented sample for GET /stocks/filings/8-K/vX/disclosures. It carries a cursor of its own.</summary>
+    /// <summary>
+    /// Live capture from 2026-12-17 for GET /stocks/filings/8-K/vX/disclosures. It replaces the
+    /// published sample because the service no longer sends <c>count</c>.
+    /// </summary>
     public const string ReferenceEightKDisclosures = """
         {
-          "count": 2,
-          "next_url": "https://api.massive.com/stocks/filings/8-K/vX/disclosures?cursor=eyJsaW1pd...",
-          "request_id": "b4e7c2a1f3d8e9g0",
+          "next_url": "https://api.massive.com/?cursor=fixture-capture",
+          "request_id": "fixture-capture",
           "results": [
             {
-              "accession_number": "0000320193-25-000010",
+              "accession_number": "0001140361-26-042798",
               "cik": "0000320193",
-              "filing_date": "2025-01-14",
-              "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/0000320193-25-000010.txt",
-              "primary_category": "financial_results",
-              "secondary_category": "earnings_announcement",
-              "supporting_text": "On January 14, 2025, Apple Inc. announced financial results for the fiscal quarter ended December 28, 2024.",
-              "tertiary_category": "quarterly_results",
+              "filing_date": "2026-11-09",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/0001140361-26-042798.txt",
+              "primary_category": "capital_and_financing",
+              "secondary_category": "debt_activity",
+              "supporting_text": "On November 9, 2026, Apple Inc. (\u0022Apple\u0022) consummated the issuance and sale of $500,000,000 aggregate principal amount of its Floating Rate Notes due 2028, $750,000,000 aggregate principal amount of its Floating Rate Notes due 2029, $1,000,000,000 aggregate principal amount of its 4.650% Notes due 2028, $1,000,000,000 aggregate principal amount of its 4.750% Notes due 2029, $1,000,000,000 aggregate principal amount of its 4.900% Notes due 2031, $1,250,000,000 aggregate principal amount of its 5.100% Notes due 2033 and $2,000,000,000 aggregate principal amount of its 5.350% Notes due 2036.",
+              "tertiary_category": "debt_issuance",
               "tickers": [
                 "AAPL"
               ]
             },
             {
-              "accession_number": "0000004962-25-000002",
-              "cik": "0000004962",
-              "filing_date": "2025-01-15",
-              "filing_url": "https://www.sec.gov/Archives/edgar/data/4962/0000004962-25-000002.txt",
-              "primary_category": "regulatory_compliance",
-              "secondary_category": "regulation_fd",
-              "supporting_text": "American Express Company is hereby furnishing below delinquency and write-off statistics for its U.S. Consumer and Small Business portfolios.",
-              "tertiary_category": "financial_data_disclosure",
+              "accession_number": "0001140361-26-042798",
+              "cik": "0000320193",
+              "filing_date": "2026-11-09",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/0001140361-26-042798.txt",
+              "primary_category": "capital_and_financing",
+              "secondary_category": "equity_activity",
+              "supporting_text": "The issuance was consummated \u0022pursuant to an underwriting agreement (the \\\u0022Underwriting Agreement\\\u0022) dated November 5, 2026 among Apple and Goldman Sachs \u0026 Co. LLC, BofA Securities, Inc., Deutsche Bank Securities Inc. and J.P. Morgan Securities LLC, as representatives of the several underwriters named therein.\u0022",
+              "tertiary_category": "underwriting_agreement",
               "tickers": [
-                "AXP"
+                "AAPL"
               ]
             }
           ],
@@ -2896,29 +2898,31 @@ internal static class Fixtures
         }
         """;
 
-    /// <summary>The documented sample for GET /stocks/filings/8-K/vX/text. It carries a cursor of its own.</summary>
+    /// <summary>
+    /// Live capture from 2026-12-17 for GET /stocks/filings/8-K/vX/text. It replaces the published
+    /// sample because the service no longer sends <c>count</c>.
+    /// </summary>
     public const string ReferenceEightKText = """
         {
-          "count": 2,
-          "next_url": "https://api.massive.com/stocks/filings/8-K/vX/text?cursor=eyJsaW1pd...",
-          "request_id": "a3f8b2c1d4e5f6g7",
+          "next_url": "https://api.massive.com/?cursor=fixture-capture",
+          "request_id": "fixture-capture",
           "results": [
             {
-              "accession_number": "0000004962-25-000002",
-              "cik": "0000004962",
-              "filing_date": "2025-01-15",
-              "filing_url": "https://www.sec.gov/Archives/edgar/data/4962/0000004962-25-000002.txt",
+              "accession_number": "0001140361-26-042798",
+              "cik": "0000320193",
+              "filing_date": "2026-11-09",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/0001140361-26-042798.txt",
               "form_type": "8-K",
-              "items_text": "Item 7.01\tRegulation FD Disclosure\n\nAmerican Express Company is hereby furnishing below delinquency and write-off statistics...",
-              "ticker": "AXP"
+              "items_text": "Item 8.01\nOther Events.\nOn November 9, 2026, Apple Inc. (\u0022Apple\u0022) consummated the issuance and sale of $500,000,000 aggregate principal amount of its Floating Rate Notes due 2028 (the \u00222028 Floating Rate Notes\u0022), $750,000,000 aggregate principal amount of its Floating Rate Notes due 2029 (the \u00222029 Floating Rate Notes\u0022), $1,000,000,000 aggregate principal amount of its 4.650% Notes due 2028 (the \u00222028 Fixed Rate Notes\u0022), $1,000,000,000 aggregate principal amount of its 4.750% Notes due 2029 (the \u00222029 Fixed Rate Notes\u0022), $1,000,000,000 aggregate principal amount of its 4.900% Notes due 2031 (the \u00222031 Fixed Rate Notes\u0022), $1,250,000,000 aggregate principal amount of its 5.100% Notes due 2033 (the \u00222033 Fixed Rate Notes\u0022) and $2,000,000,000 aggregate principal amount of its 5.350% Notes due 2036 (the \u00222036 Fixed Rate Notes\u0022 and, together with the 2028 Floating Rate Notes, the 2029 Floating Rate Notes, the 2028 Fixed Rate Notes, the 2029 Fixed Rate Notes, the 2031 Fixed Rate Notes and the 2033 Fixed Rate Notes, the \u0022Notes\u0022), pursuant to an underwriting agreement (the \u0022Underwriting Agreement\u0022) dated November 5, 2026 among Apple and Goldman Sachs \u0026 Co. LLC, BofA Securities, Inc., Deutsche Bank Securities Inc. and J.P. Morgan Securities LLC, as representatives of the several underwriters named therein.\nThe Notes are being issued pursuant to an indenture, dated as of November 1, 2024 (the \u0022Indenture\u0022), between Apple and The Bank of New York Mellon Trust Company, N.A., as trustee, together with the officer\u0027s certificate, dated November 9, 2026 (the \u0022Officer\u0027s Certificate\u0022), issued pursuant to the Indenture establishing the terms of each series of Notes.\nThe Notes are being issued pursuant to Apple\u0027s Registration Statement on Form S-3 filed with the Securities and Exchange Commission and dated November 1, 2024 (Reg. No. 333-282937) (the \u0022Registration Statement\u0022).\nInterest on the 2028 Floating Rate Notes and the 2029 Floating Rate Notes will be paid quarterly in arrears on February 9, May 9, August 9 and November 9 of each year, beginning on February 9, 2027. Interest on the 2028 Fixed Rate Notes, the 2029 Fixed Rate Notes, the 2031 Fixed Rate Notes, the 2033 Fixed Rate Notes, and the 2036 Fixed Rate Notes will be paid semi-annually in arrears on May 9 and November 9 of each year, beginning on May 9, 2027.\nThe 2028 Floating Rate Notes will mature on November 9, 2028. The 2029 Floating Rate Notes will mature on November 9, 2029. The 2028 Fixed Rate Notes will mature on November 9, 2028. The 2029 Fixed Rate Notes will mature on November 9, 2029. The 2031 Fixed Rate Notes will mature on November 9, 2031. The 2033 Fixed Rate Notes will mature on November 9, 2033. The 2036 Fixed Rate Notes will mature on November 9, 2036.\nThe Notes will be Apple\u0027s senior unsecured obligations and will rank equally with Apple\u0027s other unsecured and unsubordinated debt from time to time outstanding.\nThe foregoing description of the Notes and related agreements is qualified in its entirety by the terms of the Underwriting Agreement, the Indenture and the Officer\u0027s Certificate (including the forms of the Notes). Apple is furnishing the Underwriting Agreement and the Officer\u0027s Certificate (including the forms of the Notes) attached hereto as Exhibits 1.1 and 4.1 through 4.8, respectively, and they are incorporated herein by reference. The Indenture is filed as Exhibit 4.1 to the Registration Statement. An opinion regarding the legality of the Notes is filed as Exhibit 5.1, and is incorporated by reference into the Registration Statement; and a consent relating to the incorporation of such opinion is incorporated by reference into the Registration Statement and is filed as Exhibit 23.1 by reference to its inclusion within Exhibit 5.1.\nItem 9.01\nFinancial Statements and Exhibits.\n(d)Exhibits.\n| Exhibit               Number | Exhibit Description |\n| 1.1 | Underwriting Agreement, dated November 5, 2026, among Apple Inc. and Goldman Sachs \u0026 Co. LLC, BofA Securities, Inc., Deutsche Bank Securities Inc. and J.P. Morgan Securities LLC, as representatives of the several underwriters named therein |\n| 4.1 | Officer\u0027s Certificate of Apple Inc., dated November 9, 2026 |\n| 4.2 | Form of Global Note representing the 2028 Floating Rate Notes (included in Exhibit 4.1) |\n| 4.3 | Form of Global Note representing the 2029 Floating Rate Notes (included in Exhibit 4.1) |\n| 4.4 | Form of Global Note representing the 2028 Fixed Rate Notes (included in Exhibit 4.1) |\n| 4.5 | Form of Global Note representing the 2029 Fixed Rate Notes (included in Exhibit 4.1) |\n| 4.6 | Form of Global Note representing the 2031 Fixed Rate Notes (included in Exhibit 4.1) |\n| 4.7 | Form of Global Note representing the 2033 Fixed Rate Notes (included in Exhibit 4.1) |\n| 4.8 | Form of Global Note representing the 2036 Fixed Rate Notes (included in Exhibit 4.1) |\n| 5.1 | Opinion of Latham \u0026 Watkins LLP |\n| 23.1 | Consent of Latham \u0026 Watkins LLP (included in the opinion filed as Exhibit 5.1) |\n| 104 | Inline XBRL for the cover page of this Current Report on Form 8-K |",
+              "ticker": "AAPL"
             },
             {
-              "accession_number": "0000320193-25-000010",
+              "accession_number": "0000320193-26-000024",
               "cik": "0000320193",
-              "filing_date": "2025-01-14",
-              "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/0000320193-25-000010.txt",
+              "filing_date": "2026-11-02",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/0000320193-26-000024.txt",
               "form_type": "8-K",
-              "items_text": "Item 2.02\tResults of Operations and Financial Condition\n\nOn January 14, 2025, Apple Inc. announced financial results...",
+              "items_text": "Item 2.02    Results of Operations and Financial Condition.\nOn November 2, 2026, Apple Inc. (\u0022Apple\u0022) issued a press release regarding Apple\u0027s financial results for its fourth fiscal quarter ended September 26, 2026. A copy of Apple\u0027s press release is attached hereto as Exhibit 99.1.\nThe information contained in this Current Report shall not be deemed \u0022filed\u0022 for purposes of Section 18 of the Securities Exchange Act of 1934, as amended (the \u0022Exchange Act\u0022), or incorporated by reference in any filing under the Securities Act of 1933, as amended, or the Exchange Act, except as shall be expressly set forth by specific reference in such a filing.\nItem 9.01    Financial Statements and Exhibits.\n(d)Exhibits.\n| Exhibit Number | Exhibit Description |\n| 99.1 | Press release issued by Apple Inc. on November 2, 2026. |\n| 104 | Inline XBRL for the cover page of this Current Report on Form 8-K. |",
               "ticker": "AAPL"
             }
           ],
