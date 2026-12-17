@@ -25,7 +25,7 @@ public sealed partial record UniversalSnapshot
     [JsonPropertyName("ticker")]
     public required string Ticker { get; init; }
 
-    /// <summary>The name of the asset.</summary>
+    /// <summary>The name of this contract.</summary>
     [JsonPropertyName("name")]
     public string? Name { get; init; }
 
@@ -150,7 +150,7 @@ public sealed partial record UniversalSnapshot
     [JsonPropertyName("error")]
     public string? Error { get; init; }
 
-    /// <summary>The server's message for the per-ticker error.</summary>
+    /// <summary>The error message while looking for this ticker.</summary>
     [JsonPropertyName("message")]
     public string? Message { get; init; }
 }

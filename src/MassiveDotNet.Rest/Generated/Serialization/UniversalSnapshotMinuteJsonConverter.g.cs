@@ -44,7 +44,6 @@ internal sealed class UniversalSnapshotMinuteJsonConverter : JsonConverter<Unive
         decimal? decimalVolume = null;
         double volumeWeightedAveragePrice = default;
         int transactionCount = default;
-        long? updatedNanoseconds = null;
 
         while (reader.Read() && reader.TokenType != JsonTokenType.EndObject)
         {
@@ -88,11 +87,6 @@ internal sealed class UniversalSnapshotMinuteJsonConverter : JsonConverter<Unive
                 reader.Read();
                 transactionCount = JsonValueReader.ReadInt32(ref reader, "UniversalSnapshotMinute", "transactions");
             }
-            else if (reader.ValueTextEquals("last_updated"u8))
-            {
-                reader.Read();
-                updatedNanoseconds = JsonValueReader.ReadNullableInt64(ref reader, "UniversalSnapshotMinute", "last_updated");
-            }
             else
             {
                 // The service adds fields without warning, so an unknown one is skipped
@@ -113,7 +107,6 @@ internal sealed class UniversalSnapshotMinuteJsonConverter : JsonConverter<Unive
             DecimalVolume = decimalVolume,
             VolumeWeightedAveragePrice = volumeWeightedAveragePrice,
             TransactionCount = transactionCount,
-            UpdatedNanoseconds = updatedNanoseconds,
         };
     }
 
@@ -138,15 +131,6 @@ internal sealed class UniversalSnapshotMinuteJsonConverter : JsonConverter<Unive
 
         writer.WriteNumber("vwap", value.VolumeWeightedAveragePrice);
         writer.WriteNumber("transactions", value.TransactionCount);
-
-        if (value.UpdatedNanoseconds is { } updatedNanoseconds)
-        {
-            writer.WriteNumber("last_updated", updatedNanoseconds);
-        }
-        else
-        {
-            writer.WriteNull("last_updated");
-        }
 
         writer.WriteEndObject();
     }

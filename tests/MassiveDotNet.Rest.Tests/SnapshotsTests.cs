@@ -60,7 +60,6 @@ public sealed class SnapshotsTests
                 Assert.Equal(0.05, stock.FairMarketValue);
                 Assert.Equal(412.05, stock.LastMinute?.Close);
                 Assert.Equal(610.0m, stock.LastMinute?.DecimalVolume);
-                Assert.Null(stock.LastMinute?.Updated);
                 Assert.Equal("4064", stock.LastTrade?.TradeId);
                 Assert.Equal(2.0m, stock.LastTrade?.DecimalSize);
                 Assert.Equal(1675280958783136800L, stock.LastTrade?.UpdatedNanoseconds);
@@ -97,7 +96,7 @@ public sealed class SnapshotsTests
     }
 
     [Fact]
-    public async Task ReadsOvernightSessionAndMinuteUpdatesFromTheWire()
+    public async Task ReadsOvernightSessionUpdatesFromTheWire()
     {
         MassivePage<UniversalSnapshot> page = await ReadPageAsync(Fixtures.SnapshotsUniversalLive);
         UniversalSnapshot snapshot = page.Results[0];
@@ -108,8 +107,6 @@ public sealed class SnapshotsTests
         Assert.Equal(121648.344139m, snapshot.Session?.DecimalVolume);
         Assert.Equal(1797495541077527740L, snapshot.Session?.UpdatedNanoseconds);
         Assert.Equal(NodaConstants.UnixEpoch + Duration.FromNanoseconds(1797495541077527740), snapshot.Session?.Updated);
-        Assert.Equal(1797495601079423465L, snapshot.LastMinute?.UpdatedNanoseconds);
-        Assert.Equal(NodaConstants.UnixEpoch + Duration.FromNanoseconds(1797495601079423465), snapshot.LastMinute?.Updated);
     }
 
     [Fact]

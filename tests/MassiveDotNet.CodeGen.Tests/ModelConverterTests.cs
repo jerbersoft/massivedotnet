@@ -259,37 +259,4 @@ public sealed class ModelConverterTests
         Assert.Contains("""writer.WriteNull("count");""", converter, StringComparison.Ordinal);
         Assert.Contains("IntArrays.Write(writer, codes, options);", converter, StringComparison.Ordinal);
     }
-
-    [Fact]
-    public void EmitsAnExplicitlyUndocumentedFieldInTheModelAndItsConverter()
-    {
-        Dictionary<string, string> files = Harness.Generate(Document(EveryShape), MapDocument(properties: """
-            {
-              "last_updated": {
-                "name": "UpdatedNanoseconds",
-                "type": "long?",
-                "summary": "The timestamp observed on the wire.",
-                "undocumented": true
-              }
-            }
-            """));
-
-        string model = files[Path.Combine("Models", "Thing.g.cs")];
-        Assert.Contains("""[JsonPropertyName("last_updated")]""", model, StringComparison.Ordinal);
-        Assert.Contains("public long? UpdatedNanoseconds { get; init; }", model, StringComparison.Ordinal);
-        string converter = files[ConverterPath];
-        Assert.Contains("""updatedNanoseconds = JsonValueReader.ReadNullableInt64(ref reader, "Thing", "last_updated");""", converter, StringComparison.Ordinal);
-        Assert.Contains("""writer.WriteNumber("last_updated", updatedNanoseconds);""", converter, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void RefusesAnUndocumentedFieldWithoutAnOptionalType()
-    {
-        string message = Harness.Refusal(Document(EveryShape), MapDocument(properties: """
-            { "last_updated": { "type": "long", "summary": "The timestamp observed on the wire.", "undocumented": true } }
-            """));
-
-        Assert.Contains("'last_updated'", message, StringComparison.Ordinal);
-        Assert.Contains("a nullable type", message, StringComparison.Ordinal);
-    }
 }

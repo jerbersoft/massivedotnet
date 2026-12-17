@@ -195,9 +195,6 @@ MassiveDotNet.Rest.Models.UniversalSnapshotMinute.Open.init -> void
 MassiveDotNet.Rest.Models.UniversalSnapshotMinute.TransactionCount.get -> int
 MassiveDotNet.Rest.Models.UniversalSnapshotMinute.TransactionCount.init -> void
 MassiveDotNet.Rest.Models.UniversalSnapshotMinute.UniversalSnapshotMinute() -> void
-MassiveDotNet.Rest.Models.UniversalSnapshotMinute.Updated.get -> NodaTime.Instant?
-MassiveDotNet.Rest.Models.UniversalSnapshotMinute.UpdatedNanoseconds.get -> long?
-MassiveDotNet.Rest.Models.UniversalSnapshotMinute.UpdatedNanoseconds.init -> void
 MassiveDotNet.Rest.Models.UniversalSnapshotMinute.Volume.get -> double
 MassiveDotNet.Rest.Models.UniversalSnapshotMinute.Volume.init -> void
 MassiveDotNet.Rest.Models.UniversalSnapshotMinute.VolumeWeightedAveragePrice.get -> double

@@ -3,8 +3,7 @@ using System.Text.Json;
 namespace MassiveDotNet.CodeGen;
 
 /// <summary>A property row: the wire name it is keyed by, a .NET name, and either a verbatim type or a model the schema binds to (D-N2).</summary>
-/// <param name="Undocumented">Whether a capture establishes an optional scalar the schema omits.</param>
-internal sealed record MapProperty(string WireName, string? Name, string? Type, string? Model, string? Summary, bool Undocumented);
+internal sealed record MapProperty(string WireName, string? Name, string? Type, string? Model, string? Summary);
 
 /// <summary>A model row: the schema it is generated from, its properties, and, for the page object of a paginated singular result, the property that carries the page's items (D-S2).</summary>
 /// <param name="SchemaPointer">The path from the success schema root, or empty for the root itself, which a body payload binds to (D-S1).</param>
@@ -96,8 +95,7 @@ internal sealed class Map
                         String(property.Value, "name"),
                         String(property.Value, "type"),
                         String(property.Value, "model"),
-                        String(property.Value, "summary"),
-                        property.Value.TryGetProperty("undocumented", out JsonElement undocumented) && undocumented.GetBoolean()));
+                        String(property.Value, "summary")));
                 }
             }
 

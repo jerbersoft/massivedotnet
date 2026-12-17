@@ -992,7 +992,8 @@ public readonly partial struct StocksGroup
     /// <paramref name="tickers"/> renders comma-joined, the only form the service reads every element
     /// of (decision D19); <see langword="null"/> or empty asks for the whole market, which is thousands
     /// of snapshots in one response. OTC securities are excluded unless <paramref name="includeOtc"/>
-    /// is set.
+    /// is set. For snapshots across asset classes, use <see
+    /// cref="SnapshotsGroup.ListUniversalSnapshotsAsync"/>.
     /// </remarks>
     /// <param name="tickers">
     /// A case-sensitive comma separated list of tickers to get snapshots for. For example,

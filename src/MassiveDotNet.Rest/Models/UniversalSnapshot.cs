@@ -3,7 +3,6 @@ using NodaTime;
 
 namespace MassiveDotNet.Rest.Models;
 
-/// <summary>Hand-written members of <see cref="UniversalSnapshot"/>, alongside the generated wire properties.</summary>
 public sealed partial record UniversalSnapshot
 {
     /// <summary>

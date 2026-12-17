@@ -12,7 +12,6 @@
     "",
     "Everything else -- paths, parameter lists, requiredness, enum members, nullability --",
     "is read from specs/openapi.json at generation time so it cannot drift.",
-    "An undocumented property records an optional scalar established by a live capture.",
     "",
     "Sources: specs/openapi.json (shape) and the Massive endpoint catalog (intent)."
   ],
@@ -413,7 +412,7 @@
       "schema": { "operationId": "Snapshots", "pointer": "results/items" },
       "properties": {
         "ticker":             { "name": "Ticker" },
-        "name":               { "name": "Name", "summary": "The name of the asset." },
+        "name":               { "name": "Name" },
         "type":               { "name": "Type" },
         "market_status":      { "name": "MarketStatus" },
         "timeframe":          { "name": "Timeframe" },
@@ -432,7 +431,7 @@
         "break_even_price":   { "name": "BreakEvenPrice" },
         "underlying_asset":   { "model": "UnderlyingAsset" },
         "error":              { "name": "Error", "summary": "The per-ticker error code, such as <c>NOT_ENTITLED</c> or <c>NOT_FOUND</c>." },
-        "message":            { "name": "Message", "summary": "The server's message for the per-ticker error." }
+        "message":            { "name": "Message" }
       }
     },
 
@@ -472,17 +471,11 @@
         "open":           { "name": "Open" },
         "high":           { "name": "High" },
         "low":            { "name": "Low" },
-        "close":          { "name": "Close", "summary": "The closing value for the minute aggregate." },
+        "close":          { "name": "Close" },
         "volume":         { "name": "Volume" },
         "decimal_volume": { "name": "DecimalVolume", "type": "decimal?", "summary": "The trading volume including fractional shares for stocks. The wire sends it as a decimal string (decision D38)." },
         "vwap":           { "name": "VolumeWeightedAveragePrice" },
-        "transactions":   { "name": "TransactionCount" },
-        "last_updated": {
-          "name": "UpdatedNanoseconds",
-          "type": "long?",
-          "summary": "The Unix nanosecond timestamp of the last update to the minute aggregate, observed on 2026-12-17.",
-          "undocumented": true
-        }
+        "transactions":   { "name": "TransactionCount" }
       }
     },
 
@@ -1710,7 +1703,7 @@
       "group": "Stocks",
       "method": "ListSnapshots",
       "summary": "Retrieves the current snapshot of every US stock, or of the tickers named.",
-      "remarks": "<paramref name=\"tickers\"/> renders comma-joined, the only form the service reads every element of (decision D19); <see langword=\"null\"/> or empty asks for the whole market, which is thousands of snapshots in one response. OTC securities are excluded unless <paramref name=\"includeOtc\"/> is set.",
+      "remarks": "<paramref name=\"tickers\"/> renders comma-joined, the only form the service reads every element of (decision D19); <see langword=\"null\"/> or empty asks for the whole market, which is thousands of snapshots in one response. OTC securities are excluded unless <paramref name=\"includeOtc\"/> is set. For snapshots across asset classes, use <see cref=\"SnapshotsGroup.ListUniversalSnapshotsAsync\"/>.",
       "result": { "kind": "array", "model": "TickerSnapshot", "property": "tickers" },
       "parameters": {
         "tickers":     { "name": "tickers" },

@@ -31,7 +31,7 @@ public readonly partial record struct UniversalSnapshotMinute
     [JsonPropertyName("low")]
     public double Low { get; init; }
 
-    /// <summary>The closing value for the minute aggregate.</summary>
+    /// <summary>The closing value for the minute aggreate.</summary>
     [JsonPropertyName("close")]
     public double Close { get; init; }
 
@@ -53,11 +53,4 @@ public readonly partial record struct UniversalSnapshotMinute
     /// <summary>The number of transactions that took place within the minute aggregate.</summary>
     [JsonPropertyName("transactions")]
     public int TransactionCount { get; init; }
-
-    /// <summary>
-    /// The Unix nanosecond timestamp of the last update to the minute aggregate, observed on
-    /// 2026-12-17.
-    /// </summary>
-    [JsonPropertyName("last_updated")]
-    public long? UpdatedNanoseconds { get; init; }
 }

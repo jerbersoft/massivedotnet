@@ -86,35 +86,14 @@ internal sealed class Emitter(Spec spec, Map map)
     {
         SpecOperation operation = spec.Operation(model.SchemaOperationId);
         JsonElement schema = Spec.Navigate(Spec.SuccessSchema(operation), model.SchemaPointer);
-        List<SpecProperty> properties = Spec.Properties(schema);
-
-        // A captured scalar can be absent from the schema altogether. It needs an explicit
-        // binding so an ordinary misspelled map row cannot create a wire property.
-        foreach (MapProperty mapped in model.Properties.Where(row => row.Undocumented))
-        {
-            if (properties.Exists(property => property.Name == mapped.WireName))
-            {
-                continue;
-            }
-
-            if (mapped.Type is not { } type || !type.EndsWith('?')
-                || (type != "string?" && !ValueTypes.Contains(type[..^1]))
-                || mapped.Model is not null || string.IsNullOrWhiteSpace(mapped.Summary))
-            {
-                throw new InvalidOperationException(
-                    $"Model '{model.Name}': undocumented property '{mapped.WireName}' needs a nullable type for a scalar and a summary.");
-            }
-
-            properties.Add(new SpecProperty(mapped.WireName, Required: false, Description: null, Schema: default));
-        }
 
         // Order by the map's declaration so related fields stay together (OHLCV rather than
         // the alphabetical order the OpenAPI document happens to store them in). Undeclared
         // properties follow in the description's order; OrderBy is stable.
-        IOrderedEnumerable<SpecProperty> ordered = properties
-            .OrderBy(p => model.Properties.FindIndex(row => row.WireName == p.Name) is var i and >= 0 ? i : int.MaxValue);
+        List<SpecProperty> properties = [.. Spec.Properties(schema)
+            .OrderBy(p => model.Properties.FindIndex(row => row.WireName == p.Name) is var i and >= 0 ? i : int.MaxValue)];
 
-        return [.. ordered.Select(property =>
+        return [.. properties.Select(property =>
         {
             MapProperty? mapped = model.Property(property.Name);
 
