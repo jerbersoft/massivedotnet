@@ -151,8 +151,10 @@ public sealed class StreamTopicsLiveTests : LiveApiTest
     /// each with a 19-digit <c>t</c>.
     /// </summary>
     /// <remarks>
-    /// The same key received <c>not authorized</c> for <c>FMV</c> on <c>socket.massive.com</c>,
-    /// <c>delayed.massive.com</c> and <c>delayed-business.massive.com</c>.
+    /// On 2026-11-19, the same key received <c>not authorized</c> for <c>FMV</c> on
+    /// <c>socket.massive.com</c>, <c>delayed.massive.com</c> and <c>delayed-business.massive.com</c>.
+    /// On 2026-12-16, <c>delayed-business.massive.com</c> again returned <c>not authorized</c> for
+    /// <c>FMV</c>.
     /// </remarks>
     [Fact]
     public async Task TheFairMarketValueTopicCodeIsAcknowledgedOnTheBusinessFeed()
@@ -171,6 +173,12 @@ public sealed class StreamTopicsLiveTests : LiveApiTest
     /// acknowledged <c>FMV</c> again and sent 60 AAPL events after the close at about 17:18 ET.
     /// Every <c>t</c> in that listen had 19 digits, consistent with Unix nanoseconds.
     /// </summary>
+    /// <remarks>
+    /// On 2026-11-19, the same key received <c>not authorized</c> for <c>FMV</c> on
+    /// <c>socket.massive.com</c>, <c>delayed.massive.com</c> and <c>delayed-business.massive.com</c>.
+    /// On 2026-12-16, <c>delayed-business.massive.com</c> again returned <c>not authorized</c> for
+    /// <c>FMV</c>.
+    /// </remarks>
     [Fact]
     public async Task ALiveFairMarketValueCarriesANanosecondTimestamp()
     {
@@ -195,6 +203,14 @@ public sealed class StreamTopicsLiveTests : LiveApiTest
         }
         catch (OperationCanceledException) when (window.IsCancellationRequested && !Ct.IsCancellationRequested)
         {
+            long malformedCount = values.MalformedCount;
+
+            if (malformedCount != 0)
+            {
+                Assert.Fail(
+                    $"Fair market value frames arrived and were refused as malformed. Count was {malformedCount}.");
+            }
+
             Assert.Skip("No fair market value event arrived within 30 seconds.");
         }
 
