@@ -63,6 +63,8 @@
 *REMOVED*MassiveDotNet.Rest.Models.FinancialStatements.FinancialStatements() -> void
 *REMOVED*MassiveDotNet.Rest.Models.FinancialStatements.IncomeStatement.get -> System.Collections.Generic.Dictionary<string!, MassiveDotNet.Rest.Models.FinancialDataPoint!>?
 *REMOVED*MassiveDotNet.Rest.Models.FinancialStatements.IncomeStatement.init -> void
+MassiveDotNet.Rest.Models.MarketStatus.Overnight.get -> bool?
+MassiveDotNet.Rest.Models.MarketStatus.Overnight.init -> void
 MassiveDotNet.Rest.Models.OptionsContract.CompanyTicker.get -> string?
 MassiveDotNet.Rest.Models.OptionsContract.CompanyTicker.init -> void
 MassiveDotNet.Rest.Models.OptionsContract.Metric.get -> string?
@@ -79,6 +81,8 @@ MassiveDotNet.Rest.Models.OptionsContract.UnderlyingType.get -> string?
 MassiveDotNet.Rest.Models.OptionsContract.UnderlyingType.init -> void
 MassiveDotNet.Rest.Models.PreviousCloseBar.Ticker.get -> string!
 MassiveDotNet.Rest.Models.PreviousCloseBar.Ticker.init -> void
+MassiveDotNet.Rest.Models.ThirteenFHolding.FilerName.get -> string?
+MassiveDotNet.Rest.Models.ThirteenFHolding.FilerName.init -> void
 *REMOVED*MassiveDotNet.Rest.Models.Trade.ParticipantTimestamp.get -> NodaTime.Instant
 MassiveDotNet.Rest.Models.Trade.ParticipantTimestamp.get -> NodaTime.Instant?
 *REMOVED*MassiveDotNet.Rest.Models.Trade.ParticipantTimestampNanoseconds.get -> long

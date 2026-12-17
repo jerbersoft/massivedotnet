@@ -2471,7 +2471,10 @@ internal static class Fixtures
         }
         """;
 
-    /// <summary>The documented sample for GET /stocks/filings/vX/13-F. It carries a cursor of its own and a null <c>put_call</c>.</summary>
+    /// <summary>
+    /// The documented sample for GET /stocks/filings/vX/13-F. It carries a cursor of its own,
+    /// the institutional filer's <c>filer_name</c>, and a null <c>put_call</c>.
+    /// </summary>
     public const string ReferenceThirteenFHoldings = """
         {
           "next_url": "https://api.massive.com/stocks/filings/vX/13-F?cursor=eyJsaW1pd...",
@@ -2482,6 +2485,7 @@ internal static class Fixtures
               "cusip": "023135106",
               "file_number": "028-04545",
               "filer_cik": "0001067983",
+              "filer_name": "Berkshire Hathaway Inc",
               "filing_date": "2024-11-14",
               "filing_url": "https://www.sec.gov/Archives/edgar/data/1067983/0000950123-24-011775.txt",
               "film_number": "241461756",
@@ -2506,6 +2510,7 @@ internal static class Fixtures
               "cusip": "025816109",
               "file_number": "028-04545",
               "filer_cik": "0001067983",
+              "filer_name": "Berkshire Hathaway Inc",
               "filing_date": "2024-11-14",
               "filing_url": "https://www.sec.gov/Archives/edgar/data/1067983/0000950123-24-011775.txt",
               "film_number": "241461756",
