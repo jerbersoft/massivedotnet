@@ -155,11 +155,12 @@ internal static partial class FixtureManifest
 
     private static bool IsValidTarget(string target)
     {
-        // A question mark decoded from the path can hide the original first query key.
+        // A question mark decoded from the path can hide path segments and the original first query key.
         int queryStart = target.IndexOf('?');
+        string originalPathLayer = queryStart < 0 ? target : target[..queryStart];
         string originalQueryLayer = queryStart < 0 ? "" : target[(queryStart + 1)..];
         string layer = target;
-        while (IsValidTargetLayer(layer) && !ContainsReservedQueryKey(originalQueryLayer))
+        while (IsValidTargetLayer(layer) && IsValidPath(originalPathLayer) && !ContainsReservedQueryKey(originalQueryLayer))
         {
             string decoded = Uri.UnescapeDataString(layer);
             if (decoded == layer)
@@ -170,6 +171,7 @@ internal static partial class FixtureManifest
             }
 
             layer = decoded;
+            originalPathLayer = Uri.UnescapeDataString(originalPathLayer);
             originalQueryLayer = Uri.UnescapeDataString(originalQueryLayer);
         }
 
@@ -195,14 +197,13 @@ internal static partial class FixtureManifest
 
         int queryStart = target.IndexOf('?');
         string path = queryStart < 0 ? target : target[..queryStart];
-        if (!path.StartsWith('/') || path.StartsWith("//", StringComparison.Ordinal) ||
-            path.Split('/').Any(segment => segment is "." or ".."))
-        {
-            return false;
-        }
 
-        return queryStart < 0 || !ContainsReservedQueryKey(target[(queryStart + 1)..]);
+        return IsValidPath(path) && (queryStart < 0 || !ContainsReservedQueryKey(target[(queryStart + 1)..]));
     }
+
+    private static bool IsValidPath(string path) =>
+        path.StartsWith('/') && !path.StartsWith("//", StringComparison.Ordinal) &&
+        !path.Split('/').Any(segment => segment is "." or "..");
 
     private static bool ContainsReservedQueryKey(string query) => query.Split('&').Any(IsReservedQueryField);
 

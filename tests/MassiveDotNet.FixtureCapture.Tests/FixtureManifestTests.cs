@@ -1,6 +1,8 @@
+using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using Xunit;
 
 namespace MassiveDotNet.FixtureCapture.Tests;
@@ -20,35 +22,21 @@ public sealed class FixtureManifestTests
         IReadOnlyList<FixtureEntry> rows = FixtureManifest.Load(manifest);
         FixtureSource fixtures = FixtureSource.Parse(source);
 
-        string sourceText = Encoding.UTF8.GetString(source);
-        string[] declarations = FindDeclaredFixtureNames(sourceText);
-        AssertSameNames(declarations, fixtures.Bodies.Keys, "FixtureSource");
-        AssertSameNames(declarations, rows.Select(row => row.Name), "The fixture manifest");
+        string[] compiledNames = ReadCompiledFixtureNames();
+        AssertSameNames(compiledNames, fixtures.Bodies.Keys, "FixtureSource");
+        AssertSameNames(compiledNames, rows.Select(row => row.Name), "The fixture manifest");
         FixtureManifest.RequireCoverage(rows, fixtures.Bodies.Keys);
 
         FixtureEntry[] incompleteRows = rows.Where(row => row.Name != "ReferenceSecFiling").ToArray();
         FormatException missingRow = Assert.Throws<FormatException>(() => FixtureManifest.RequireCoverage(incompleteRows, fixtures.Bodies.Keys));
         Assert.Equal("Fixture manifest does not match Fixtures.cs.", missingRow.Message);
 
+        string sourceText = Encoding.UTF8.GetString(source);
         const string declaration = "    public const string UnlistedFixture = \"\"\"\n        {}\n        \"\"\";\n";
         string extendedSource = sourceText.Insert(sourceText.LastIndexOf('}'), declaration);
         FixtureSource extended = FixtureSource.Parse(Encoding.UTF8.GetBytes(extendedSource));
         FormatException addedFixture = Assert.Throws<FormatException>(() => FixtureManifest.RequireCoverage(rows, extended.Bodies.Keys));
         Assert.Equal("Fixture manifest does not match Fixtures.cs.", addedFixture.Message);
-    }
-
-    /// <summary>Finds declarations for coverage regardless of how the string type is spelled.</summary>
-    [Theory]
-    [InlineData("System.String")]
-    [InlineData("@string")]
-    [InlineData("System.@String")]
-    [InlineData("global::System.String")]
-    [InlineData("global :: @System . @String")]
-    public void CoverageInventoryFindsUnsupportedFixtureDeclarations(string type)
-    {
-        string source = $"    public const {type} UnlistedFixture = \"{{}}\";";
-
-        Assert.Equal("UnlistedFixture", Assert.Single(FindDeclaredFixtureNames(source)));
     }
 
     /// <summary>Rejects duplicate fields, unknown fields and combinations the schema forbids.</summary>
@@ -73,6 +61,7 @@ public sealed class FixtureManifestTests
     [InlineData("/%252Fexample.invalid/a")]
     [InlineData("/%5Ca")]
     [InlineData("/%2E%2E/a")]
+    [InlineData("/a%3Fb/%2e%2e/c")]
     [InlineData("/a#fragment")]
     [InlineData("/a?%2561piKey=x")]
     [InlineData("/a%3Fb?%61piKey=x")]
@@ -163,11 +152,35 @@ public sealed class FixtureManifestTests
     private static string ManifestWithEnabledRow(string target, string optionalFields) =>
         $$"""{"version":1,"fixtures":[{"name":"Sample","target":"{{target}}","plan":"any",{{optionalFields}}"refresh":true}]}""";
 
-    // Count public constants before considering their type so spelling changes cannot hide a fixture.
-    private static string[] FindDeclaredFixtureNames(string source) =>
-        Regex.Matches(source, @"(?m)^[ \t]*public\s+(?:new\s+)?const\b[^=;{}]*\b(\w+)\s*=")
-            .Select(match => match.Groups[1].Value)
+    private static string[] ReadCompiledFixtureNames()
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, "fixture-metadata", "MassiveDotNet.Rest.Tests.dll");
+        using FileStream assembly = File.OpenRead(path);
+        using PEReader pe = new(assembly);
+        MetadataReader metadata = pe.GetMetadataReader();
+        TypeDefinition fixtures = metadata.TypeDefinitions.Select(metadata.GetTypeDefinition).Single(type =>
+            metadata.StringComparer.Equals(type.Namespace, "MassiveDotNet.Rest.Tests") &&
+            metadata.StringComparer.Equals(type.Name, "Fixtures"));
+
+        return fixtures.GetFields()
+            .Select(metadata.GetFieldDefinition)
+            .Where(field => IsPublicStringConstant(metadata, field))
+            .Select(field => metadata.GetString(field.Name))
             .ToArray();
+    }
+
+    private static bool IsPublicStringConstant(MetadataReader metadata, FieldDefinition field)
+    {
+        const FieldAttributes mask = FieldAttributes.FieldAccessMask | FieldAttributes.Literal;
+        if ((field.Attributes & mask) != (FieldAttributes.Public | FieldAttributes.Literal))
+        {
+            return false;
+        }
+
+        BlobReader signature = metadata.GetBlobReader(field.Signature);
+        return signature.ReadSignatureHeader().Kind == SignatureKind.Field &&
+            signature.ReadSignatureTypeCode() == SignatureTypeCode.String;
+    }
 
     private static void AssertSameNames(IEnumerable<string> expected, IEnumerable<string> actual, string source)
     {

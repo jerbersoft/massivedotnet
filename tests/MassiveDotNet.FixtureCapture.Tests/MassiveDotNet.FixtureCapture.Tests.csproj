@@ -15,6 +15,16 @@
 
   <ItemGroup>
     <ProjectReference Include="../../tools/MassiveDotNet.FixtureCapture/MassiveDotNet.FixtureCapture.csproj" />
+    <ProjectReference Include="../MassiveDotNet.Rest.Tests/MassiveDotNet.Rest.Tests.csproj"
+                      ReferenceOutputAssembly="false"
+                      OutputItemType="RestFixtureAssembly" />
   </ItemGroup>
+
+  <!-- Read the matching build's fixture metadata without loading the REST test assembly. -->
+  <Target Name="CopyRestFixtureAssembly" AfterTargets="CopyFilesToOutputDirectory">
+    <Copy SourceFiles="@(RestFixtureAssembly)" DestinationFolder="$(TargetDir)fixture-metadata" SkipUnchangedFiles="true">
+      <Output TaskParameter="CopiedFiles" ItemName="FileWrites" />
+    </Copy>
+  </Target>
 
 </Project>
