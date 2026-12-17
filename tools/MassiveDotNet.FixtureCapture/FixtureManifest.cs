@@ -155,9 +155,11 @@ internal static partial class FixtureManifest
 
     private static bool IsValidTarget(string target)
     {
-        // Decode the whole target so an encoded delimiter or credential key cannot evade the checks.
+        // A question mark decoded from the path can hide the original first query key.
+        int queryStart = target.IndexOf('?');
+        string originalQueryLayer = queryStart < 0 ? "" : target[(queryStart + 1)..];
         string layer = target;
-        while (IsValidTargetLayer(layer))
+        while (IsValidTargetLayer(layer) && !ContainsReservedQueryKey(originalQueryLayer))
         {
             string decoded = Uri.UnescapeDataString(layer);
             if (decoded == layer)
@@ -168,6 +170,7 @@ internal static partial class FixtureManifest
             }
 
             layer = decoded;
+            originalQueryLayer = Uri.UnescapeDataString(originalQueryLayer);
         }
 
         return false;
@@ -198,10 +201,12 @@ internal static partial class FixtureManifest
             return false;
         }
 
-        return queryStart < 0 || !target[(queryStart + 1)..].Split('&').Any(HasReservedQueryKey);
+        return queryStart < 0 || !ContainsReservedQueryKey(target[(queryStart + 1)..]);
     }
 
-    private static bool HasReservedQueryKey(string field)
+    private static bool ContainsReservedQueryKey(string query) => query.Split('&').Any(IsReservedQueryField);
+
+    private static bool IsReservedQueryField(string field)
     {
         int equals = field.IndexOf('=');
         ReadOnlySpan<char> key = equals < 0 ? field : field.AsSpan(0, equals);

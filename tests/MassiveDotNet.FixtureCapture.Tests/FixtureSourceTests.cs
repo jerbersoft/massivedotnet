@@ -46,6 +46,22 @@ public sealed class FixtureSourceTests
         Assert.Equal("Invalid fixture source.", exception.Message);
     }
 
+    /// <summary>Names a fixture whose declaration uses an unsupported string type spelling.</summary>
+    [Theory]
+    [InlineData("System.String")]
+    [InlineData("@string")]
+    [InlineData("System.@String")]
+    [InlineData("global::System.String")]
+    [InlineData("global :: @System . @String")]
+    public void RefusesUnsupportedStringTypeSpellings(string type)
+    {
+        string source = $"    public const {type} UnlistedFixture = \"{{}}\";";
+
+        FormatException exception = Assert.Throws<FormatException>(() => FixtureSource.Parse(Encoding.UTF8.GetBytes(source)));
+
+        Assert.Equal("Unsupported fixture declaration for 'UnlistedFixture'.", exception.Message);
+    }
+
     /// <summary>Preserves line endings inside the logical body and rejects malformed UTF-8.</summary>
     [Fact]
     public void PreservesBodyLineEndingsAndRequiresUtf8()

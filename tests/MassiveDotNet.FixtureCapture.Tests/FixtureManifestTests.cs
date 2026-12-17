@@ -21,9 +21,7 @@ public sealed class FixtureManifestTests
         FixtureSource fixtures = FixtureSource.Parse(source);
 
         string sourceText = Encoding.UTF8.GetString(source);
-        string[] declarations = Regex.Matches(sourceText, @"(?m)^\s*public\s+const\s+string\s+(\w+)\b")
-            .Select(match => match.Groups[1].Value)
-            .ToArray();
+        string[] declarations = FindDeclaredFixtureNames(sourceText);
         AssertSameNames(declarations, fixtures.Bodies.Keys, "FixtureSource");
         AssertSameNames(declarations, rows.Select(row => row.Name), "The fixture manifest");
         FixtureManifest.RequireCoverage(rows, fixtures.Bodies.Keys);
@@ -37,6 +35,20 @@ public sealed class FixtureManifestTests
         FixtureSource extended = FixtureSource.Parse(Encoding.UTF8.GetBytes(extendedSource));
         FormatException addedFixture = Assert.Throws<FormatException>(() => FixtureManifest.RequireCoverage(rows, extended.Bodies.Keys));
         Assert.Equal("Fixture manifest does not match Fixtures.cs.", addedFixture.Message);
+    }
+
+    /// <summary>Finds declarations for coverage regardless of how the string type is spelled.</summary>
+    [Theory]
+    [InlineData("System.String")]
+    [InlineData("@string")]
+    [InlineData("System.@String")]
+    [InlineData("global::System.String")]
+    [InlineData("global :: @System . @String")]
+    public void CoverageInventoryFindsUnsupportedFixtureDeclarations(string type)
+    {
+        string source = $"    public const {type} UnlistedFixture = \"{{}}\";";
+
+        Assert.Equal("UnlistedFixture", Assert.Single(FindDeclaredFixtureNames(source)));
     }
 
     /// <summary>Rejects duplicate fields, unknown fields and combinations the schema forbids.</summary>
@@ -63,6 +75,8 @@ public sealed class FixtureManifestTests
     [InlineData("/%2E%2E/a")]
     [InlineData("/a#fragment")]
     [InlineData("/a?%2561piKey=x")]
+    [InlineData("/a%3Fb?%61piKey=x")]
+    [InlineData("/a%3Fb?%2563ursor%2526tail=x")]
     [InlineData("/a?CuRsOr=x")]
     [InlineData("/a?x=%q0")]
     [InlineData("/a?x=%25q0")]
@@ -148,6 +162,12 @@ public sealed class FixtureManifestTests
 
     private static string ManifestWithEnabledRow(string target, string optionalFields) =>
         $$"""{"version":1,"fixtures":[{"name":"Sample","target":"{{target}}","plan":"any",{{optionalFields}}"refresh":true}]}""";
+
+    // Count public constants before considering their type so spelling changes cannot hide a fixture.
+    private static string[] FindDeclaredFixtureNames(string source) =>
+        Regex.Matches(source, @"(?m)^[ \t]*public\s+(?:new\s+)?const\b[^=;{}]*\b(\w+)\s*=")
+            .Select(match => match.Groups[1].Value)
+            .ToArray();
 
     private static void AssertSameNames(IEnumerable<string> expected, IEnumerable<string> actual, string source)
     {

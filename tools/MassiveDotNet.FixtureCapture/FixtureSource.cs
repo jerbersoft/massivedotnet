@@ -11,9 +11,14 @@ internal sealed partial class FixtureSource
     private const string BodyIndent = "        ";
     private const string LineComment = @"//[^\r\n]*";
     private const string BlockComment = @"/\*(?>[\s\S]*?\*/)";
-    private const string TokenGap = @"(?:\s|" + LineComment + "|" + BlockComment + ")+";
+    private const string Trivia = @"(?:\s|" + LineComment + "|" + BlockComment + ")";
+    private const string OptionalTrivia = Trivia + "*";
+    private const string TokenGap = Trivia + "+";
     private const string OptionalNew = "(?:new" + TokenGap + ")?";
-    private const string StringType = @"(?:string|(?:(?:global\s*::\s*)?System\s*\.\s*)?String)\b";
+    private const string StringQualifier = "(?:(?:@?global" + OptionalTrivia + "::" + OptionalTrivia +
+        ")?@?System" + OptionalTrivia + @"\." + OptionalTrivia + ")?";
+    private const string StringType = @"(?<type>@?string|" + StringQualifier + @"@?String)\b";
+    private const string OptionalName = "(?:" + TokenGap + "@?(?<name>" + NamePattern + @")\b)?";
 
     private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
@@ -55,7 +60,10 @@ internal sealed partial class FixtureSource
             Match opening = OpeningLine().Match(ReadLine(ref remaining, out _).ToString());
             if (!opening.Success)
             {
-                throw InvalidSource();
+                Group name = candidate.Groups["name"];
+                throw candidate.Groups["type"].Value != "string" && name.Success
+                    ? new FormatException($"Unsupported fixture declaration for '{name.Value}'.")
+                    : InvalidSource();
             }
 
             string body = ReadBody(ref remaining, opening.Groups["quotes"].Value);
@@ -120,7 +128,7 @@ internal sealed partial class FixtureSource
     // Recognize declarations with other spacing or placement so unsupported syntax fails closed.
     [GeneratedRegex(LineComment + "|" + BlockComment +
         """|@"(?:""|[^"])*"|"(?:\\[^\r\n]|[^"\\\r\n])*"|(?<declaration>\b(?:public""" + TokenGap +
-        OptionalNew + "const|const" + TokenGap + "public)" + TokenGap + StringType + ")",
+        OptionalNew + "const|const" + TokenGap + "public)" + TokenGap + StringType + OptionalName + ")",
         RegexOptions.CultureInvariant)]
     private static partial Regex DeclarationsAndTrivia();
 
