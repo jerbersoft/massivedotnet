@@ -43,6 +43,10 @@ Two conventions worth knowing before reading a breaking-change entry:
   field, and documents that OTC trades reported through the FINRA ORF (exchange 62) omit it. Read as
   a `long`, a missing value became `0`, so `ParticipantTimestamp` reported a moment in 1970 for those
   trades. It is now `null`. Code that reads either property needs a null check or `.Value`.
+- **`MassiveDotNet.Rest`** — clarified the `TickerSnapshot.LastTrade`, `TickerSnapshot.LastQuote`
+  and `TickerSnapshot.FairMarketValue` summaries (#132). The last trade and quote depend on the plan
+  and can be delayed or come from a single venue. Business plans carry real-time fair market value,
+  with its timestamp available from the unified snapshot.
 
 ### Removed
 

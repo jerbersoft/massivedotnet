@@ -44,15 +44,19 @@ public sealed partial record TickerSnapshot
     public SnapshotMinute? Minute { get; init; }
 
     /// <summary>
-    /// The most recent quote for this ticker. This is only returned if your current plan includes
-    /// quotes.
+    /// The last quote for this ticker when your plan includes quotes. On plans without real-time
+    /// consolidated data, the quote may be delayed or come from a single venue and may be older than
+    /// the rest of the snapshot. On Business plans, <see cref="FairMarketValue"/> provides the
+    /// real-time fair market value.
     /// </summary>
     [JsonPropertyName("lastQuote")]
     public SnapshotLastQuote? LastQuote { get; init; }
 
     /// <summary>
-    /// The most recent trade for this ticker. This is only returned if your current plan includes
-    /// trades.
+    /// The last trade for this ticker when your plan includes trades. On plans without real-time
+    /// consolidated data, the trade may be delayed or come from a single venue and may be older than
+    /// the rest of the snapshot. On Business plans, <see cref="FairMarketValue"/> provides the
+    /// real-time fair market value.
     /// </summary>
     [JsonPropertyName("lastTrade")]
     public SnapshotLastTrade? LastTrade { get; init; }
@@ -73,9 +77,10 @@ public sealed partial record TickerSnapshot
     public long? UpdatedNanoseconds { get; init; }
 
     /// <summary>
-    /// Fair market value is only available on Business plans. It is our proprietary algorithm to
-    /// generate a real-time, accurate, fair market value of a tradable security. For more information,
-    /// contact us.
+    /// Massive's proprietary real-time fair market value, derived from multiple exchange feeds.
+    /// Available only on Business plans and absent otherwise. The stocks snapshots omit the fair market
+    /// value timestamp. The unified snapshot (<c>/v3/snapshot</c>) carries it as
+    /// <c>fmv_last_updated</c>.
     /// </summary>
     [JsonPropertyName("fmv")]
     public double? FairMarketValue { get; init; }

@@ -199,6 +199,60 @@ public sealed class StocksSnapshotsTests
     }
 
     [Fact]
+    public async Task DeserializesFairMarketValueFromASingleTickerSnapshot()
+    {
+        StubHandler handler = new(Fixtures.StocksSnapshotLive);
+        (MassiveRestClient client, MassiveHttpTransport transport) = Create(handler);
+
+        TickerSnapshot snapshot;
+
+        using (client)
+        using (transport)
+        {
+            snapshot = await client.Stocks.GetSnapshotAsync("AAPL", Ct);
+        }
+
+        Assert.Equal(327.285, snapshot.FairMarketValue);
+        Assert.Equal("AAPL", snapshot.Ticker);
+    }
+
+    [Fact]
+    public async Task DeserializesFairMarketValuesFromTheTickerList()
+    {
+        StubHandler handler = new(Fixtures.StocksSnapshotsLive);
+        (MassiveRestClient client, MassiveHttpTransport transport) = Create(handler);
+
+        TickerSnapshot[] snapshots;
+
+        using (client)
+        using (transport)
+        {
+            snapshots = await client.Stocks.ListSnapshotsAsync(tickers: ["AAPL", "MSFT"], cancellationToken: Ct);
+        }
+
+        Assert.Equal([327.285, 423.875], snapshots.Select(snapshot => snapshot.FairMarketValue));
+        Assert.Equal(["AAPL", "MSFT"], snapshots.Select(snapshot => snapshot.Ticker));
+    }
+
+    [Fact]
+    public async Task DeserializesFairMarketValuesFromTheGainersList()
+    {
+        StubHandler handler = new(Fixtures.StocksMoversLive);
+        (MassiveRestClient client, MassiveHttpTransport transport) = Create(handler);
+
+        TickerSnapshot[] snapshots;
+
+        using (client)
+        using (transport)
+        {
+            snapshots = await client.Stocks.ListMoversAsync(SnapshotDirection.Gainers, cancellationToken: Ct);
+        }
+
+        Assert.Equal([0.0233, 0.942], snapshots.Select(snapshot => snapshot.FairMarketValue));
+        Assert.Equal(["AMODW", "CSAI"], snapshots.Select(snapshot => snapshot.Ticker));
+    }
+
+    [Fact]
     public async Task ATradeWithoutConditionsDeserializesWithNullConditions()
     {
         // The description marks lastTrade.c required, but a live movers response can omit it
