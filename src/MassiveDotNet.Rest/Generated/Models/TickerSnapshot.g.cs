@@ -78,9 +78,8 @@ public sealed partial record TickerSnapshot
 
     /// <summary>
     /// Massive's proprietary real-time fair market value, derived from multiple exchange feeds.
-    /// Available only on Business plans and absent otherwise. The stocks snapshots omit the fair market
-    /// value timestamp. The unified snapshot (<c>/v3/snapshot</c>) carries it as
-    /// <c>fmv_last_updated</c>.
+    /// Available only on Business plans and absent otherwise. Find the timestamp on <see
+    /// cref="UniversalSnapshot.FairMarketValueUpdated"/>.
     /// </summary>
     [JsonPropertyName("fmv")]
     public double? FairMarketValue { get; init; }

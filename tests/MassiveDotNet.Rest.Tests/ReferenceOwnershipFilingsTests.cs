@@ -64,6 +64,7 @@ public sealed class ReferenceOwnershipFilingsTests
         ThirteenFHolding holding = page.Results[0];
         Assert.Equal("0000950123-24-011775", holding.AccessionNumber);
         Assert.Equal("0001067983", holding.FilerCik);
+        Assert.Equal("Berkshire Hathaway Inc", holding.FilerName);
         Assert.Equal("AMAZON COM INC", holding.IssuerName);
         Assert.Equal("023135106", holding.Cusip);
         Assert.Equal("13F-HR", holding.FormType);

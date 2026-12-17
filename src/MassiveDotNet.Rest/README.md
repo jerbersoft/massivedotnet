@@ -37,6 +37,7 @@ over the shared transport, so navigating to one allocates nothing:
 ```csharp
 client.Stocks.ListAggregatesAsync(...)
 client.Reference.ListTickersAsync(...)
+client.Snapshots.ListUniversalSnapshotsAsync(...)
 ```
 
 Every paginated endpoint gets two methods, following the BCL's own

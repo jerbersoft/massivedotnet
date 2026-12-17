@@ -21,6 +21,9 @@ Two conventions worth knowing before reading a breaking-change entry:
 
 ### Added
 
+- **`MassiveDotNet.Rest`** — `client.Snapshots` lists or enumerates universal snapshots across
+  stocks, options, crypto, forex, and indices (#17). Each row can carry a ticker-specific error,
+  and Business plans can return fair market value and its nanosecond update timestamp.
 - **`MassiveDotNet`** — `MassiveClientOptions.ApiKeyProvider`, an optional `Func<string>` the
   authentication handler calls on every request instead of sending `ApiKey`. A long-lived client —
   including the singleton `AddMassive` registers — can now follow a key that changes while it runs,
@@ -35,6 +38,10 @@ Two conventions worth knowing before reading a breaking-change entry:
 - **`MassiveDotNet.Rest`** — seven optional properties on `OptionsContract` for KPI binary options:
   `Type`, `UnderlyingType`, `CompanyTicker`, `Metric`, `ReportingPeriod`, `ReportTime` and `Scale`.
   All are null on a standard contract.
+- **`MassiveDotNet.Rest`** — `MarketStatus.Overnight` (`bool?`) reports whether the market is in
+  overnight hours when the response supplies `overnight`.
+- **`MassiveDotNet.Rest`** — `ThirteenFHolding.FilerName` (`string?`) reads the institutional
+  investment manager's name from `filer_name` when present.
 - **`MassiveDotNet.WebSocket`** — stock fair market value (`FMV`) via
   `MassiveStockStream.SubscribeFairMarketValuesAsync` (#58). Each `StockFairMarketValue` event
   carries `Ticker`, `Value`, and `TimestampNanoseconds`, with a computed `Timestamp`. The topic
@@ -66,6 +73,8 @@ Two conventions worth knowing before reading a breaking-change entry:
 
 ### Fixed
 
+- **`MassiveDotNet.Rest`** — `StockExchange.Locale` stays nullable (`string?`) after the
+  2026-12-17 description marked `locale` required. Responses that omit the field can still be read.
 - **`MassiveDotNet`** — the opt-in retry now retries a broken connection, as its documentation
   always said it did (#73). Until now it retried on HTTP status alone, so a connection reset
   failed the call on its first attempt however high `MaxAttempts` was set. It now retries an

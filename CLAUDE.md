@@ -87,6 +87,7 @@ reversing one of these, the "why" column is the argument you need to defeat.
 | D45 | `MassiveClientOptions.ApiKeyProvider` (`Func<string>?`) supplies the key on **every request** and wins over `ApiKey`. The authentication handler calls it once per send, outside retry; a null or whitespace answer fails that request with an `InvalidOperationException` naming the option, and an exception it throws propagates unchanged. No `IOptionsMonitor`, and no handler rebuild. | The registered pipeline is built once and held for the process lifetime (D28), so a key read at construction cannot follow a rotation; a consumer that swaps keys at runtime would otherwise need a second client-lifetime model. A delegate keeps core free of `Microsoft.Extensions.*` (rules 7–8) and AOT-clean, and reading it outside retry keeps one key per logical request, so the query scheme still appends it once (D30, rule 11). |
 | D46 | Fair market value is a topic on its market's facade. For stocks, use `MassiveStockStream.SubscribeFairMarketValuesAsync` with `Feed = MassiveFeeds.Business`. The converter reads `t` as Unix nanoseconds. An event with a missing or non-finite `fmv` is dropped and counted as malformed (D39). The client sends the topic to the configured host and leaves entitlement to the server. | Massive documents `FMV` per market, and the Business host acknowledged it on `/stocks` on 2026-11-19. The published sample carries a thirteen-digit `t`. The frame captured on 2026-12-16 establishes the nanosecond unit on the wire. Defaulting a missing `fmv` to zero would deliver a false price, and accepting numeric overflow would deliver infinity. A raw-frame API would make callers parse their own JSON without pooled tickers or malformed counts, and a second socket can evict the one carrying minute bars (D42). A client host table would go stale as entitlements change (D9). The accepted costs are one counted drop for a malformed event and a subscribe attempt before the caller gets the server's own words on refusal (D37). |
 | D47 | `JsonValueReader` refuses non-finite doubles through the shared range failure for `ReadDouble` and `ReadNullableDouble` (D39). Underflow is accepted. The stock FMV converter drops its local finite check. | A price that overflows reads cleanly as infinity and then fails on the way back out because `Utf8JsonWriter` refuses non-finite numbers. A wrong price that reads cleanly is worse than a refusal, which the reader already promised. `1e-400` rounds to zero under IEEE 754, so accepting that finite result preserves legitimate tiny inputs. The cost is a deliberate departure from System.Text.Json's built-in deserialization, pinned by `StructModelJsonContractTests.RejectsAPriceThatOverflowsToInfinityReadBySystemTextJson`. Class models still accept overflow because D32 leaves them on System.Text.Json's own machinery, outside the shared reader. |
+| D48 | Cross-market snapshots live in the top-level `client.Snapshots` group. `ListUniversalSnapshotsAsync` and `EnumerateUniversalSnapshotsAsync` share the description's `/v3/snapshot` operation. | One request can mix stocks, options, crypto, forex, and indices. A single group reflects that scope, with the same allocation-free navigation as the other REST groups (D6). Callers looking under an asset group have to switch groups to reach the route. The remarks on `StocksGroup.ListSnapshotsAsync` point to `SnapshotsGroup.ListUniversalSnapshotsAsync`, and the REST package README shows `client.Snapshots` alongside the other groups. |
 
 ---
 
@@ -136,7 +137,7 @@ benchmarks/MassiveDotNet.Benchmarks
 
 **Sequencing.** The Options (#10), Crypto (#11), Forex (#12), Futures (#13), Indices (#14), and
 Vendor datasets (#16) groups are held until the end of milestone v0.2. Do not start them before
-then. Cross-market snapshots (#17) is the only endpoint group still open for work.
+then. The cross-market Snapshots group (#17) has landed.
 
 1. Add a row to `specs/endpoints.map.json`. Supply only what the spec lacks: `group`, `method`,
    .NET parameter names and types, and property names for anonymous result schemas.
@@ -145,7 +146,7 @@ then. Cross-market snapshots (#17) is the only endpoint group still open for wor
    The `result` row says whether the payload is one model or an array of it (`kind`) and where it
    sits (`property`, omitted when the body itself is the payload); a paginated object's model row
    names the array it enumerates as `items` (D17).
-   Everything else — paths, parameters, requiredness, enum members, nullability, prose — is read
+   Everything else — paths, parameter lists, requiredness, enum members, nullability, prose — is read
    from the spec so it cannot drift. So is stability: a deprecated operation's `[Obsolete]` message
    names the method that replaces it, so map the replacement before the operation it supersedes,
    or generation refuses (D18). A row that names a core enum, such as `SortOrder`, is checked
