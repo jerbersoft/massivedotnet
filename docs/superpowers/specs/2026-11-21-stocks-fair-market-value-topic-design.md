@@ -110,8 +110,10 @@ as `StockLimitUpLimitDown` carries it.
 
 As with `LULD`, the property is `TimestampNanoseconds`. The event's documentation records the
 published sample's discrepancy and the timestamp from the 2026-12-16 capture. The offline test
-checks that the captured event's UTC year is 2026. The live test checks the raw magnitude and UTC
-year of a fresh event, so a change in the wire unit fails the test.
+checks that the captured event's UTC year is 2026. For a timestamp that still parses, the live test
+checks the 19-digit lower bound (`t` greater than 10^18) and a UTC year in 2020–2100. If a unit
+change makes every event malformed, a non-zero `MalformedCount` fails the test at the 30-second
+timeout. Only a quiet feed skips on timeout.
 
 ### D-W29 · A missing or non-finite `fmv` makes the event malformed
 
@@ -134,8 +136,9 @@ documentation says the topic is Business-only and names `MassiveFeeds.Business`.
 The five decisions above collapse to **D46**. `FMV` belongs on its market's facade, reached for
 stocks through `MassiveFeeds.Business`. The captured frame establishes `t` as Unix nanoseconds.
 An event with missing or non-finite `fmv` is dropped and counts toward `MalformedCount` (D39).
-The server decides whether the topic is available on the chosen host and supplies the refusal when
-it is unavailable (D37).
+The server decides whether the topic is available on the chosen host. When it sends a refusal,
+`MassiveStreamSubscriptionException.ServerMessage` carries the server's own words. A silent
+acknowledgement shortfall leaves `ServerMessage` null (D37).
 
 ## Scope
 
@@ -173,8 +176,7 @@ Live, in `StreamTopicsLiveTests`, in the `SharedStocksSocket` collection, connec
 `MassiveFeeds.Business`:
 
 - The `FMV` code is acknowledged.
-- The first live event's raw timestamp exceeds 10^18 and its UTC year is in 2020–2100. This test
-  skips when no event arrives before its 30-second timeout.
+- The timestamp test applies D-W28 to the first parsed event from a wildcard subscription.
 
 Both use `LiveCredentials.Require(LivePlan.Business)` and run with `MASSIVE_PLAN=business`. A
 connection or subscription refusal on a key declared Business fails the test.
