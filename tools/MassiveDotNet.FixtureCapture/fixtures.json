@@ -1,0 +1,501 @@
+{
+  "version": 1,
+  "fixtures": [
+    {
+      "name": "MarketHolidays",
+      "target": "/v1/marketstatus/upcoming",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": ""
+    },
+    {
+      "name": "ReferenceBalanceSheets",
+      "target": "/stocks/financials/v1/balance-sheets?cik=0000320193&fiscal_year=2025&fiscal_quarter=3&timeframe=quarterly&limit=1",
+      "plan": "personal",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceCashFlowStatements",
+      "target": "/stocks/financials/v1/cash-flow-statements?cik=0000320193&fiscal_year=2025&fiscal_quarter=3&timeframe=quarterly&limit=1",
+      "plan": "personal",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceConditions",
+      "target": "/v3/reference/conditions?asset_class=stocks&data_type=trade&id=2",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceDisclosureTaxonomy",
+      "target": "/stocks/taxonomies/vX/disclosures?limit=5",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceDividends",
+      "target": "/v3/reference/dividends?ticker=AAPL&ex_dividend_date.gte=2021-01-01&ex_dividend_date.lte=2021-12-31&limit=2&sort=ex_dividend_date&order=desc",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests replay the committed cursor and assert recorded values.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceEightKDisclosures",
+      "target": "/stocks/filings/8-K/vX/disclosures?cik=0000320193&tickers=AAPL&filing_date=2025-01-14&limit=5",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceEightKText",
+      "target": "/stocks/filings/8-K/vX/text?ticker=AAPL&filing_date=2025-01-14&limit=2",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceExchanges",
+      "target": "/v3/reference/exchanges?asset_class=stocks&locale=us",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert the recorded reference list count and order.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceFilingIndex",
+      "target": "/stocks/filings/vX/index?ticker=AAPL&form_type=10-K&filing_date=2025-10-31&limit=2",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceFloat",
+      "target": "/stocks/vX/float?ticker=AAPL&limit=5&sort=effective_date",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceForm3Filings",
+      "target": "/stocks/filings/vX/form-3?tickers=PPHC&filing_date=2026-03-30&limit=5",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceForm4Filings",
+      "target": "/stocks/filings/vX/form-4?tickers=PAM&filing_date=2026-03-30&transaction_code=A&limit=5",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceIncomeStatements",
+      "target": "/stocks/financials/v1/income-statements?cik=0000320193&fiscal_year=2025&fiscal_quarter=3&timeframe=quarterly&limit=1",
+      "plan": "personal",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceIpos",
+      "target": "/vX/reference/ipos?ticker=RAPP&ipo_status=history&listing_date.gte=2024-01-01&listing_date.lte=2024-12-31&limit=5",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceIposV1",
+      "reason": "The v1 route has a dated 404 pin under D21."
+    },
+    {
+      "name": "ReferenceMarketStatus",
+      "target": "/v1/marketstatus/now",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The test pins the published market state and time."
+    },
+    {
+      "name": "ReferenceNews",
+      "target": "/v2/reference/news?ticker=UBS&published_utc.gte=2024-06-24&published_utc.lt=2024-06-25&limit=10",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests replay the committed cursor and assert recorded values.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceNewsLastPage",
+      "reason": "Hand-written terminal page for traversal."
+    },
+    {
+      "name": "ReferenceOptionsContract",
+      "target": "/v3/reference/options/contracts/O%3AAAPL211119C00085000?as_of=2021-11-01",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleKeys": {
+        "$/results/additional_underlyings": "Additional deliverables depend on whether the contract was adjusted."
+      }
+    },
+    {
+      "name": "ReferenceOptionsContracts",
+      "target": "/v3/reference/options/contracts?underlying_ticker=AAPL&contract_type=call&expiration_date=2021-11-19&as_of=2021-11-01&strike_price.gte=85&strike_price.lte=90&expired=true&limit=10",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceRatios",
+      "target": "/stocks/financials/v1/ratios?ticker=AAPL&limit=1",
+      "plan": "personal",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceRelatedCompanies",
+      "target": "/v1/related-companies/AAPL",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceRiskFactorTaxonomy",
+      "target": "/stocks/taxonomies/vX/risk-factors?taxonomy.gte=1&limit=5",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceRiskFactors",
+      "target": "/stocks/filings/vX/risk-factors?ticker=MGLD&filing_date=2025-09-19&limit=5",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceSecFiling",
+      "target": "/v1/reference/sec/filings/0001683168-26-006873",
+      "plan": "any",
+      "refresh": true
+    },
+    {
+      "name": "ReferenceSecFilingFiles",
+      "target": "/v1/reference/sec/filings/0001683168-26-006873/files?limit=2&sort=sequence&order=asc",
+      "plan": "any",
+      "refresh": true,
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceSecFilings",
+      "target": "/v1/reference/sec/filings?type=10-K&filing_date=20260902&limit=2&sort=filing_date&order=desc",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests replay the committed cursor and assert recorded values.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceSecFilingsLastPage",
+      "reason": "Trimmed second page with its cursor removed for traversal."
+    },
+    {
+      "name": "ReferenceShortInterest",
+      "target": "/stocks/v1/short-interest?ticker=A&settlement_date=2025-03-14&limit=5",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceShortVolume",
+      "target": "/stocks/v1/short-volume?ticker=A&date=2025-03-25&limit=5",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceSplits",
+      "target": "/v3/reference/splits?ticker=AAPL&execution_date.gte=2005-01-01&execution_date.lte=2020-12-31&limit=5",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests replay the committed cursor and assert recorded values.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceTenKSections",
+      "target": "/stocks/filings/10-K/vX/sections?ticker=AAPL&filing_date=2023-11-03&section=risk_factors&limit=2",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests replay the committed cursor and assert recorded values.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceThirteenFHoldings",
+      "target": "/stocks/filings/vX/13-F?filer_cik=0001067983&filing_date=2024-11-14&limit=10",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceTickerDetails",
+      "target": "/v3/reference/tickers/AAPL?date=2024-01-16",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample."
+    },
+    {
+      "name": "ReferenceTickerEvents",
+      "target": "/vX/reference/tickers/META/events?types=ticker_change",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results/events"
+    },
+    {
+      "name": "ReferenceTickerTypes",
+      "target": "/v3/reference/tickers/types?asset_class=stocks&locale=us",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert the recorded reference list count and order.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceTickers",
+      "target": "/v3/reference/tickers?market=stocks&ticker=A&date=2024-01-16&limit=1",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests replay the committed cursor and assert recorded values.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "ReferenceTickersLastPage",
+      "reason": "Hand-written terminal page for traversal."
+    },
+    {
+      "name": "SingularWithoutResults",
+      "reason": "Hand-written success envelope with its payload removed."
+    },
+    {
+      "name": "StocksAggregates",
+      "target": "/v2/aggs/ticker/AAPL/range/1/day/2024-01-02/2024-01-10?adjusted=true&sort=asc&limit=2",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests replay the committed cursor and assert recorded values.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "StocksDevTrades",
+      "reason": "Hand-written sample for the unreleased dev route with a dated 404 pin."
+    },
+    {
+      "name": "StocksDividends",
+      "target": "/stocks/v1/dividends?ticker=AAPL&ex_dividend_date=2025-08-11&limit=5",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "StocksEma",
+      "target": "/v1/indicators/ema/AAPL?timestamp.gte=2024-01-01&timestamp.lte=2024-03-31&timespan=day&window=10&limit=2",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results/values"
+    },
+    {
+      "name": "StocksExchanges",
+      "reason": "The stocks exchanges route has a dated 404 pin under D21."
+    },
+    {
+      "name": "StocksExchangesLastPage",
+      "reason": "Hand-written terminal page for traversal of a route with a dated 404 pin."
+    },
+    {
+      "name": "StocksGroupedDaily",
+      "target": "/v2/aggs/grouped/locale/us/market/stocks/2026-08-07?adjusted=true&include_otc=false",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "StocksHistoricQuotes",
+      "reason": "The retired v2 quote route has a dated 404 pin under D21."
+    },
+    {
+      "name": "StocksHistoricTrades",
+      "reason": "The retired v2 trade route has a dated 404 pin under D21."
+    },
+    {
+      "name": "StocksLastQuote",
+      "target": "/v2/last/nbbo/AAPL",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample."
+    },
+    {
+      "name": "StocksLastTrade",
+      "target": "/v2/last/trade/AAPL",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample."
+    },
+    {
+      "name": "StocksMacd",
+      "target": "/v1/indicators/macd/AAPL?timestamp.gte=2024-01-01&timestamp.lte=2024-03-31&timespan=day&short_window=12&long_window=26&signal_window=9&limit=2",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests replay the committed cursor and assert recorded values.",
+      "sampleArray": "/results/values"
+    },
+    {
+      "name": "StocksMacdLastPage",
+      "reason": "Hand-written terminal page for traversal."
+    },
+    {
+      "name": "StocksMovers",
+      "target": "/v2/snapshot/locale/us/markets/stocks/gainers",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/tickers"
+    },
+    {
+      "name": "StocksMoversLive",
+      "reason": "Movers capture trimmed to two records from a changing ranking."
+    },
+    {
+      "name": "StocksMoversWithoutConditions",
+      "reason": "Capture trimmed to the one record exercising omitted trade conditions."
+    },
+    {
+      "name": "StocksOpenClose",
+      "target": "/v1/open-close/AAPL/2024-01-05?adjusted=true",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample."
+    },
+    {
+      "name": "StocksPreviousClose",
+      "target": "/v2/aggs/ticker/AAPL/prev?adjusted=true",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "StocksQuotes",
+      "target": "/v3/quotes/AAPL?timestamp=2024-01-16&order=asc&limit=50&sort=timestamp",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests replay the committed cursor and assert recorded values.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "StocksQuotesLastPage",
+      "reason": "Hand-written terminal page for traversal."
+    },
+    {
+      "name": "StocksRsi",
+      "target": "/v1/indicators/rsi/AAPL?timestamp.gte=2024-01-01&timestamp.lte=2024-03-31&timespan=day&window=14&limit=2",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results/values"
+    },
+    {
+      "name": "StocksSma",
+      "target": "/v1/indicators/sma/AAPL?timestamp.gte=2024-01-01&timestamp.lte=2024-03-31&timespan=day&window=10&expand_underlying=true&limit=2",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests replay the committed cursor and assert recorded values.",
+      "sampleArray": "/results/values"
+    },
+    {
+      "name": "StocksSmaLastPage",
+      "reason": "Hand-written terminal page for traversal."
+    },
+    {
+      "name": "StocksSnapshot",
+      "target": "/v2/snapshot/locale/us/markets/stocks/tickers/AAPL",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample."
+    },
+    {
+      "name": "StocksSnapshotLive",
+      "target": "/v2/snapshot/locale/us/markets/stocks/tickers/AAPL",
+      "plan": "business",
+      "refresh": false,
+      "refreshReason": "The tests assert values from a particular live capture."
+    },
+    {
+      "name": "StocksSnapshots",
+      "target": "/v2/snapshot/locale/us/markets/stocks/tickers?tickers=AAPL,MSFT",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/tickers"
+    },
+    {
+      "name": "StocksSnapshotsLive",
+      "target": "/v2/snapshot/locale/us/markets/stocks/tickers?tickers=AAPL,MSFT",
+      "plan": "business",
+      "refresh": false,
+      "refreshReason": "The tests assert values from a particular live capture.",
+      "sampleArray": "/tickers"
+    },
+    {
+      "name": "StocksSnapshotsMissingDecimals",
+      "reason": "Capture trimmed to the one untraded ticker exercising omitted decimal fields."
+    },
+    {
+      "name": "StocksSplits",
+      "target": "/stocks/v1/splits?ticker=AAPL&execution_date=2005-02-28&limit=5",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests assert values from the published sample.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "StocksTrades",
+      "target": "/v3/trades/AAPL?timestamp=2024-01-16&order=asc&limit=50&sort=timestamp",
+      "plan": "any",
+      "refresh": false,
+      "refreshReason": "The tests replay the committed cursor and assert recorded values.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "StocksTradesLastPage",
+      "reason": "Hand-written terminal page for traversal."
+    },
+    {
+      "name": "Unauthorized",
+      "reason": "Hand-written authentication error envelope."
+    }
+  ]
+}
