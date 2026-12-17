@@ -4,19 +4,22 @@ using System.Net.Http.Headers;
 namespace MassiveDotNet.FixtureCapture;
 
 /// <summary>Fetches one bounded raw REST response from the Massive API origin.</summary>
-internal sealed class CaptureClient
+internal sealed class CaptureClient : IDisposable
 {
     private const string Origin = "https://api.massive.com";
     private const int MaxResponseBytes = 8 * 1024 * 1024;
+    // The owned HTTP client keeps its default 100-second timeout.
+    private const int MaxTimeoutMilliseconds = 100_000;
 
     private readonly HttpClient _client;
     private readonly int _timeoutMilliseconds;
 
-    /// <summary>Uses a runner-owned HTTP client and a timeout that covers the full fetch.</summary>
-    internal CaptureClient(HttpClient client, int timeoutMilliseconds = 100_000)
+    /// <summary>Takes ownership of the handler and sets a deadline for the full fetch.</summary>
+    internal CaptureClient(HttpMessageHandler handler, int timeoutMilliseconds = MaxTimeoutMilliseconds)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(timeoutMilliseconds);
-        _client = client;
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(timeoutMilliseconds, MaxTimeoutMilliseconds);
+        _client = new HttpClient(handler, disposeHandler: true);
         _timeoutMilliseconds = timeoutMilliseconds;
     }
 
@@ -83,6 +86,9 @@ internal sealed class CaptureClient
             throw new CaptureRequestException();
         }
     }
+
+    /// <inheritdoc />
+    public void Dispose() => _client.Dispose();
 }
 
 /// <summary>A request failure with a numeric status when the server returned one.</summary>

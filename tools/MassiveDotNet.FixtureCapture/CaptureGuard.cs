@@ -5,6 +5,8 @@ namespace MassiveDotNet.FixtureCapture;
 /// <summary>Refuses credentials and account identifiers before a capture is displayed or persisted.</summary>
 internal static class CaptureGuard
 {
+    private const int MaxPercentDecodingLayers = 8;
+
     /// <summary>Scans the raw JSON and the members and string values decoded by the DOM.</summary>
     internal static void EnsureSafe(JsonElement root, string rawJson, string key)
     {
@@ -66,13 +68,19 @@ internal static class CaptureGuard
 
     private static IEnumerable<string> PercentDecodedForms(string text)
     {
-        while (true)
+        for (int decodedLayers = 0; ; decodedLayers++)
         {
             yield return text;
             string decoded = Uri.UnescapeDataString(text);
             if (decoded == text)
             {
                 yield break;
+            }
+
+            // Probe the last allowed form for a fixed point before accepting it.
+            if (decodedLayers == MaxPercentDecodingLayers)
+            {
+                throw new SensitiveCaptureException();
             }
 
             text = decoded;

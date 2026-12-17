@@ -25,6 +25,34 @@ public sealed class CaptureGuardTests
     public void RejectsNestedPercentEscapesInRawText(string text) =>
         AssertRefusal(Assert.Throws<SensitiveCaptureException>(() => CaptureGuard.EnsureRawTextSafe(text, Key)));
 
+    /// <summary>Accepts a safe fixed point at eight decodes and rejects a ninth change.</summary>
+    [Fact]
+    public void RequiresAFixedPointWithinEightPercentDecodes()
+    {
+        CaptureGuard.EnsureRawTextSafe(PercentEscape(8, "78"), Key);
+
+        AssertRefusal(Assert.Throws<SensitiveCaptureException>(
+            () => CaptureGuard.EnsureRawTextSafe(PercentEscape(9, "78"), Key)));
+    }
+
+    /// <summary>Checks the key on the final allowed decoded form.</summary>
+    [Fact]
+    public void RejectsAKeyRevealedOnTheEighthPercentDecode()
+    {
+        string text = "fixture-test-" + PercentEscape(8, "74") + "oken";
+
+        AssertRefusal(Assert.Throws<SensitiveCaptureException>(() => CaptureGuard.EnsureRawTextSafe(text, Key)));
+    }
+
+    /// <summary>Bounds decoding after the DOM exposes the initial percent character.</summary>
+    [Fact]
+    public void RejectsDeeplyNestedPercentEscapesInJsonStrings()
+    {
+        string escape = PercentEscape(10_000, "78");
+
+        AssertUnsafe($$"""{"x":"\u0025{{escape[1..]}}"}""");
+    }
+
     /// <summary>Rejects account-bearing fields while accepting public market identifiers.</summary>
     [Fact]
     public void RejectsAccountIdentifiersAndKeepsPublicIdentifiers()
@@ -47,6 +75,9 @@ public sealed class CaptureGuardTests
     [InlineData("""{"x":"a?cik=%23&%2575ser%255fid=1"}""")]
     [InlineData("""{"x":"https://example.invalid/account/123/.."}""")]
     public void DecodingAndUriNormalizationCannotHideAccountIdentifiers(string json) => AssertUnsafe(json);
+
+    private static string PercentEscape(int layers, string hex) =>
+        "%" + string.Concat(Enumerable.Repeat("25", layers - 1)) + hex;
 
     private static void AssertUnsafe(string json)
     {

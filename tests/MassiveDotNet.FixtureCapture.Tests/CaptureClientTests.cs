@@ -17,12 +17,11 @@ public sealed class CaptureClientTests
     public async Task SendsOneBearerGetAndDoesNotFollowCursor()
     {
         const string json = """{"next_url":"https://example.invalid/elsewhere","results":[{}]}""";
-        using RecordingHandler handler = new((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+        RecordingHandler handler = new((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new StringContent(json, Encoding.UTF8, "application/json"),
         }));
-        using HttpClient http = new(handler);
-        CaptureClient client = new(http);
+        using CaptureClient client = new(handler);
 
         byte[] body = await client.FetchAsync(Target, Key, Ct);
 
@@ -38,9 +37,8 @@ public sealed class CaptureClientTests
     [Fact]
     public async Task RejectsTargetsThatCouldChangeTheRequestAuthority()
     {
-        using RecordingHandler handler = new((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)));
-        using HttpClient http = new(handler);
-        CaptureClient client = new(http);
+        RecordingHandler handler = new((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)));
+        using CaptureClient client = new(handler);
 
         AssertFailure(await Assert.ThrowsAsync<CaptureRequestException>(
             () => client.FetchAsync("@example.invalid/elsewhere", Key, Ct)), null, "Request failed.");
@@ -58,6 +56,21 @@ public sealed class CaptureClientTests
         Assert.Equal(0, handler.MaxResponseDrainSize);
     }
 
+    /// <summary>Disposes the handler supplied to the capture transport.</summary>
+    [Fact]
+    public void DisposesTheOwnedHandler()
+    {
+        using SocketsHttpHandler handler = CaptureClient.CreateProductionHandler();
+        using (CaptureClient client = new(handler))
+        {
+        }
+
+        Assert.Throws<ObjectDisposedException>(() =>
+        {
+            handler.UseCookies = true;
+        });
+    }
+
     /// <summary>Reports a numeric status or fixed transport failure without disclosing server text.</summary>
     [Fact]
     public async Task FailedStatusAndTransportDoNotExposeServerText()
@@ -68,9 +81,8 @@ public sealed class CaptureClientTests
             () => FailedResponse(HttpStatusCode.TooManyRequests),
             () => throw new HttpRequestException(Key),
         ]);
-        using RecordingHandler handler = new((_, _) => Task.FromResult(responses.Dequeue()()));
-        using HttpClient http = new(handler);
-        CaptureClient client = new(http);
+        RecordingHandler handler = new((_, _) => Task.FromResult(responses.Dequeue()()));
+        using CaptureClient client = new(handler);
 
         AssertFailure(await Assert.ThrowsAsync<CaptureRequestException>(() => client.FetchAsync(Target, Key, Ct)), 302, "HTTP 302.");
         Assert.Single(handler.Requests);
@@ -86,12 +98,11 @@ public sealed class CaptureClientTests
     {
         using UnreadableContent body = new();
         body.Headers.ContentLength = 8388609;
-        using RecordingHandler handler = new((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.Forbidden)
+        RecordingHandler handler = new((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
             Content = body,
         }));
-        using HttpClient http = new(handler) { MaxResponseContentBufferSize = 8388608 };
-        CaptureClient client = new(http);
+        using CaptureClient client = new(handler);
 
         AssertFailure(await Assert.ThrowsAsync<CaptureRequestException>(() => client.FetchAsync(Target, Key, Ct)), 403, "HTTP 403.");
         Assert.Equal(0, body.Accesses);
@@ -105,28 +116,30 @@ public sealed class CaptureClientTests
         expected[0] = 0x5a;
         expected[^1] = 0x2e;
         Queue<byte[]> bodies = new([expected, new byte[8388609]]);
-        using RecordingHandler handler = new((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+        RecordingHandler handler = new((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new StreamContent(new UnseekableMemoryStream(bodies.Dequeue())),
         }));
-        using HttpClient http = new(handler);
-        CaptureClient client = new(http);
+        using CaptureClient client = new(handler);
 
         Assert.Equal(expected, await client.FetchAsync(Target, Key, Ct));
         AssertFailure(await Assert.ThrowsAsync<CaptureRequestException>(() => client.FetchAsync(Target, Key, Ct)), null, "Request failed.");
         Assert.Equal(2, handler.Requests.Count);
     }
 
-    /// <summary>Requires a finite, positive fetch timeout.</summary>
+    /// <summary>Requires a positive deadline at or below the HTTP client's default timeout.</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
-    public void RejectsNonPositiveFetchTimeouts(int timeoutMilliseconds)
+    [InlineData(100_001)]
+    public void RejectsOutOfRangeFetchTimeouts(int timeoutMilliseconds)
     {
-        using HttpClient http = new();
+        using SocketsHttpHandler handler = CaptureClient.CreateProductionHandler();
 
-        Assert.Throws<ArgumentOutOfRangeException>(nameof(timeoutMilliseconds),
-            () => new CaptureClient(http, timeoutMilliseconds));
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(timeoutMilliseconds), () =>
+        {
+            using CaptureClient client = new(handler, timeoutMilliseconds);
+        });
     }
 
     /// <summary>Distinguishes an overall fetch timeout from caller cancellation after headers arrive.</summary>
@@ -136,12 +149,11 @@ public sealed class CaptureClientTests
         using WaitingReadStream timeoutBody = new();
         using WaitingReadStream cancelledBody = new();
         Queue<WaitingReadStream> bodies = new([timeoutBody, cancelledBody]);
-        using RecordingHandler handler = new((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+        RecordingHandler handler = new((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new StreamContent(bodies.Dequeue()),
         }));
-        using HttpClient http = new(handler);
-        CaptureClient client = new(http, 1_000);
+        using CaptureClient client = new(handler, 1_000);
 
         // Keep the test bounded if a regression leaves the body read pending after headers.
         using CancellationTokenSource watchdog = new(10_000);
@@ -164,12 +176,11 @@ public sealed class CaptureClientTests
     public async Task BodyIoFailureDoesNotExposeServerText()
     {
         using UnreadableContent body = new();
-        using RecordingHandler handler = new((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+        RecordingHandler handler = new((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = body,
         }));
-        using HttpClient http = new(handler);
-        CaptureClient client = new(http);
+        using CaptureClient client = new(handler);
 
         AssertFailure(await Assert.ThrowsAsync<CaptureRequestException>(() => client.FetchAsync(Target, Key, Ct)), null, "Request failed.");
         Assert.Equal(1, body.Accesses);
