@@ -118,42 +118,55 @@ public sealed class ReferenceOwnershipFilingsTests
         using (client)
         using (transport)
         {
-            page = await client.Reference.ListForm3FilingsAsync(issuerCik: "0001879248", cancellationToken: Ct);
+            page = await client.Reference.ListForm3FilingsAsync(
+                issuerCik: "0001828253", filingDate: new LocalDate(2026, 3, 27), cancellationToken: Ct);
         }
 
-        Assert.Equal(5, page.Results.Length);
+        Assert.Equal(6, page.Results.Length);
         Assert.True(page.HasMore);
 
-        // The derivative row carries the option terms. The amendment carries the share balance.
-        Form3Filing filing = page.Results[1];
-        Assert.Equal("0001213900-26-036194", filing.AccessionNumber);
-        Assert.Equal("3", filing.FormType);
-        Assert.Equal(new LocalDate(2026, 3, 30), filing.FilingDate);
-        Assert.Equal(new LocalDate(2026, 3, 18), filing.PeriodOfReport);
-        Assert.Equal("Ads-Tec Energy Public Ltd Co", filing.IssuerName);
-        Assert.Equal("Schypulla Sebastian", filing.OwnerName);
-        Assert.Equal("See Remarks", filing.OfficerTitle);
-        Assert.True(filing.IsOfficer);
-        Assert.False(filing.IsDirector);
-        Assert.Null(filing.IsRule10b51Plan);
-        Assert.Null(filing.IsNotSubjectToSection16);
-        Assert.Equal("Non-Qualified Stock Options", filing.SecurityTitle);
-        Assert.Equal("D", filing.DirectOrIndirect);
-        Assert.Null(filing.SharesOwned);
-        Assert.Equal(6d, filing.ExercisePrice);
-        Assert.Equal(106250d, filing.UnderlyingSecurityShares);
-        Assert.Equal(["ADSE", "ADSEW"], filing.Tickers!);
+        Form3Filing warrant = page.Results[0];
+        Assert.Equal("0001104659-26-036225", warrant.AccessionNumber);
+        Assert.Equal("3/A", warrant.FormType);
+        Assert.Equal(new LocalDate(2026, 3, 27), warrant.FilingDate);
+        Assert.Equal(new LocalDate(2026, 3, 18), warrant.PeriodOfReport);
+        Assert.Equal(new LocalDate(2026, 3, 18), warrant.DateOfOriginalSubmission);
+        Assert.Equal("Evaxion A/S", warrant.IssuerName);
+        Assert.Equal("Prego Roberto", warrant.OwnerName);
+        Assert.False(warrant.IsOfficer);
+        Assert.True(warrant.IsDirector);
+        Assert.Null(warrant.IsRule10b51Plan);
+        Assert.Null(warrant.IsNotSubjectToSection16);
+        Assert.Equal("Warrants", warrant.SecurityTitle);
+        Assert.Equal("I", warrant.DirectOrIndirect);
+        Assert.Equal("Prego Fidaco Investment", warrant.NatureOfOwnership);
+        Assert.Null(warrant.SharesOwned);
+        Assert.Equal(0.1d, warrant.ExercisePrice);
+        Assert.Equal(4356d, warrant.UnderlyingSecurityShares);
+        Assert.Equal(["EVAX"], warrant.Tickers!);
 
-        Assert.NotNull(filing.Footnotes);
-        FilingFootnote footnote = Assert.Single(filing.Footnotes);
-        Assert.Equal("F3", footnote.Id);
-        Assert.StartsWith("Granted pursuant to the issuer's 2021 Omnibus Incentive Plan.", footnote.Description, StringComparison.Ordinal);
+        Assert.NotNull(warrant.Footnotes);
+        Assert.Collection(
+            warrant.Footnotes,
+            footnote =>
+            {
+                Assert.Equal("F4", footnote.Id);
+                Assert.Equal("Vesting is 1/12 per month over 12 months from the initial exercise date indicated.", footnote.Description);
+            },
+            footnote =>
+            {
+                Assert.Equal("F1", footnote.Id);
+                Assert.Equal("Mr. Prego's father is a control person of this entity.", footnote.Description);
+            });
 
-        Form3Filing amendment = page.Results[0];
-        Assert.Equal("3/A", amendment.FormType);
-        Assert.Equal(new LocalDate(2026, 3, 23), amendment.DateOfOriginalSubmission);
-        Assert.Equal(29805d, amendment.SharesOwned);
-        Assert.Null(amendment.ExercisePrice);
+        Form3Filing officer = page.Results[1];
+        Assert.Equal("Chief Financial Officer", officer.OfficerTitle);
+        Assert.True(officer.IsOfficer);
+        Assert.False(officer.IsDirector);
+
+        Form3Filing shares = page.Results[^1];
+        Assert.Equal(494410d, shares.SharesOwned);
+        Assert.Null(shares.ExercisePrice);
     }
 
     [Fact]

@@ -3023,8 +3023,8 @@ internal static class Fixtures
     /// <summary>
     /// Live capture from 2026-12-17 for GET /stocks/filings/vX/form-3. It replaces the published
     /// sample because the service omits <c>count</c>, <c>aff_10b5_one</c>, and
-    /// <c>not_subject_to_section_16</c>. The selected records populate optional fields, including
-    /// the original submission date, shares owned, and option terms.
+    /// <c>not_subject_to_section_16</c>. The Evaxion A/S records populate optional filing and
+    /// ownership fields, with two footnotes on one row and both present and absent <c>shares_owned</c>.
     /// </summary>
     public const string ReferenceForm3Filings = """
         {
@@ -3032,14 +3032,54 @@ internal static class Fixtures
           "request_id": "fixture-capture",
           "results": [
             {
-              "accession_number": "0001213900-26-036195",
-              "date_of_original_submission": "2026-03-23",
-              "direct_or_indirect": "D",
-              "filing_date": "2026-03-30",
-              "filing_url": "https://www.sec.gov/Archives/edgar/data/1879248/0001213900-26-036195.txt",
+              "accession_number": "0001104659-26-036225",
+              "date_of_original_submission": "2026-03-18",
+              "direct_or_indirect": "I",
+              "exercise_date": "2018-01-01",
+              "exercise_price": 0.1,
+              "filing_date": "2026-03-27",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/1828253/0001104659-26-036225.txt",
               "footnotes": [
                 {
-                  "description": "This Form 3/A is filed solely to correct the total number of ordinary shares of the issuer, nominal value $0.0001 per share (\u0022Ordinary Shares\u0022) held by the reporting person as of March 18, 2026. The reported number of shares represent 10,294 Ordinary Shares and 19,511 restricted stock units (\u0022RSUs\u0022) granted pursuant to the issuer\u0027s 2021 Omnibus Incentive Plan. Each RSU represents a contingent right to receive one Ordinary Share. Of the RSUs reported, (i) 10,294 are fully vested, (ii) 7,084 were granted on July 5, 2023, and will vest in two equal installments commencing the third and fourth anniversary of the grant date, (iii) 6,107 were granted on April 15, 2024 and will vest in three equal installments commencing the second, third, and fourth anniversary of the grant date (ii) 6,320 were granted on May 1, 2025, and will vest in four equal installments commencing the first anniversary of the grant date.",
+                  "description": "Vesting is 1/12 per month over 12 months from the initial exercise date indicated.",
+                  "id": "F4"
+                },
+                {
+                  "description": "Mr. Prego\u0027s father is a control person of this entity.",
+                  "id": "F1"
+                }
+              ],
+              "form_type": "3/A",
+              "is_director": true,
+              "is_officer": false,
+              "is_other": false,
+              "is_ten_percent_owner": false,
+              "issuer_cik": "0001828253",
+              "issuer_name": "Evaxion A/S",
+              "nature_of_ownership": "Prego Fidaco Investment",
+              "owner_cik": "0002124444",
+              "owner_name": "Prego Roberto",
+              "period_of_report": "2026-03-18",
+              "remarks": "Exhibit List - Exhibit 24.1 Power of Attorney. This Form 3/A amends the Form 3 filed on March 18, 2026, which reported Mr. Prego\u0027s initial holdings using the Issuer\u0027s CIK number as an interim measure, pending receipt of Mr. Prego\u0027s new filer CIK codes. This Form 3/A has been filed using Mr. Prego\u0027s CIK codes and reflects him as the Reporting Owner, with no alteration to his beneficial ownership.",
+              "security_title": "Warrants",
+              "security_type": "derivative",
+              "tickers": [
+                "EVAX"
+              ],
+              "underlying_security_shares": 4356.0,
+              "underlying_security_title": "Ordinary Shares"
+            },
+            {
+              "accession_number": "0001104659-26-036226",
+              "date_of_original_submission": "2026-03-18",
+              "direct_or_indirect": "D",
+              "exercise_date": "2025-01-31",
+              "exercise_price": 0.059,
+              "filing_date": "2026-03-27",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/1828253/0001104659-26-036226.txt",
+              "footnotes": [
+                {
+                  "description": "Warrants pursuant to public offering that closed 1/31/2025.",
                   "id": "F1"
                 }
               ],
@@ -3048,152 +3088,146 @@ internal static class Fixtures
               "is_officer": true,
               "is_other": false,
               "is_ten_percent_owner": false,
-              "issuer_cik": "0001879248",
-              "issuer_name": "Ads-Tec Energy Public Ltd Co",
-              "officer_title": "Chief Operations Officer",
-              "owner_cik": "0002049946",
-              "owner_name": "Rudloff Michael",
+              "issuer_cik": "0001828253",
+              "issuer_name": "Evaxion A/S",
+              "officer_title": "Chief Financial Officer",
+              "owner_cik": "0002124802",
+              "owner_name": "Schmidt Thomas Frederik",
               "period_of_report": "2026-03-18",
-              "security_title": "Ordinary Shares, $0.0001 nominal value per share",
-              "security_type": "non_derivative",
-              "shares_owned": 29805.0,
-              "tickers": [
-                "ADSE",
-                "ADSEW"
-              ]
-            },
-            {
-              "accession_number": "0001213900-26-036194",
-              "direct_or_indirect": "D",
-              "exercise_date": "2027-07-05",
-              "exercise_price": 6.0,
-              "filing_date": "2026-03-30",
-              "filing_url": "https://www.sec.gov/Archives/edgar/data/1879248/0001213900-26-036194.txt",
-              "footnotes": [
-                {
-                  "description": "Granted pursuant to the issuer\u0027s 2021 Omnibus Incentive Plan. 106,250 NQOs were granted on July 5, 2023. Of the reported number of NQOs, 53,124 NQOs are vested and unexercised. The remaining 53,126 NQOs will vest in two equal installments commencing the third and fourth anniversary of the grant date.",
-                  "id": "F3"
-                }
-              ],
-              "form_type": "3",
-              "is_director": false,
-              "is_officer": true,
-              "is_other": false,
-              "is_ten_percent_owner": false,
-              "issuer_cik": "0001879248",
-              "issuer_name": "Ads-Tec Energy Public Ltd Co",
-              "officer_title": "See Remarks",
-              "owner_cik": "0002049996",
-              "owner_name": "Schypulla Sebastian",
-              "period_of_report": "2026-03-18",
-              "remarks": "Chief Purchase \u0026 Logistics Officer",
-              "security_title": "Non-Qualified Stock Options",
+              "remarks": "Exhibit List - Exhibit 24.1 Power of Attorney. This Form 3/A amends the Form 3 filed on March 18, 2026, which reported Mr. Schmidt\u0027s initial holdings using the Issuer\u0027s CIK number as an interim measure, pending receipt of Mr. Mr. Schmidt\u0027s new filer CIK codes. This Form 3/A has been filed using Mr. Schmidt\u0027s CIK codes and reflects him as the Reporting Owner, with no alteration to his beneficial ownership.",
+              "security_title": "Warrants",
               "security_type": "derivative",
               "tickers": [
-                "ADSE",
-                "ADSEW"
+                "EVAX"
               ],
-              "underlying_security_shares": 106250.0,
+              "underlying_security_shares": 322850.0,
               "underlying_security_title": "Ordinary Shares"
             },
             {
-              "accession_number": "0001213900-26-036194",
+              "accession_number": "0001104659-26-036228",
+              "date_of_original_submission": "2026-03-18",
               "direct_or_indirect": "D",
-              "exercise_date": "2026-07-18",
-              "exercise_price": 6.72,
-              "filing_date": "2026-03-30",
-              "filing_url": "https://www.sec.gov/Archives/edgar/data/1879248/0001213900-26-036194.txt",
+              "exercise_date": "2024-01-01",
+              "exercise_price": 0.4,
+              "filing_date": "2026-03-27",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/1828253/0001104659-26-036228.txt",
               "footnotes": [
                 {
-                  "description": "Granted pursuant to the issuer\u0027s 2021 Omnibus Incentive Plan. The reported number of NQOs represent (i) 22,500 vested and unexercised NQOs and (ii) 22,500 unvested NQOs that will vest in in full on July 18, 2026.",
+                  "description": "Vesting is 1/36 per month over 36 months from the initial exercise date indicated.",
                   "id": "F2"
                 }
               ],
-              "form_type": "3",
+              "form_type": "3/A",
               "is_director": false,
               "is_officer": true,
               "is_other": false,
               "is_ten_percent_owner": false,
-              "issuer_cik": "0001879248",
-              "issuer_name": "Ads-Tec Energy Public Ltd Co",
-              "officer_title": "See Remarks",
-              "owner_cik": "0002049996",
-              "owner_name": "Schypulla Sebastian",
+              "issuer_cik": "0001828253",
+              "issuer_name": "Evaxion A/S",
+              "officer_title": "Chief Scientific Officer",
+              "owner_cik": "0002124546",
+              "owner_name": "Rono Birgitte",
               "period_of_report": "2026-03-18",
-              "remarks": "Chief Purchase \u0026 Logistics Officer",
-              "security_title": "Non-Qualified Stock Options",
+              "remarks": "Exhibit List - Exhibit 24.1 Power of Attorney. This Form 3/A amends the Form 3 filed on March 18, 2026, which reported Ms. Rono\u0027s initial holdings using the Issuer\u0027s CIK number as an interim measure, pending receipt of Ms. Rono\u0027s new filer CIK codes. This Form 3/A has been filed using Ms. Rono\u0027s CIK codes and reflects her as the Reporting Owner, with no alteration to her beneficial ownership.",
+              "security_title": "Warrants",
               "security_type": "derivative",
               "tickers": [
-                "ADSE",
-                "ADSEW"
+                "EVAX"
               ],
-              "underlying_security_shares": 45000.0,
+              "underlying_security_shares": 50000.0,
               "underlying_security_title": "Ordinary Shares"
             },
             {
-              "accession_number": "0001213900-26-036194",
+              "accession_number": "0001104659-26-036228",
+              "date_of_original_submission": "2026-03-18",
               "direct_or_indirect": "D",
-              "filing_date": "2026-03-30",
-              "filing_url": "https://www.sec.gov/Archives/edgar/data/1879248/0001213900-26-036194.txt",
+              "exercise_date": "2018-01-01",
+              "exercise_price": 0.1,
+              "filing_date": "2026-03-27",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/1828253/0001104659-26-036228.txt",
               "footnotes": [
                 {
-                  "description": "The reported number of shares represent 27,325 restricted stock units (\u0022RSUs\u0022) granted pursuant to the issuer\u0027s 2021 Omnibus Incentive Plan. Each RSU represents a contingent right to receive one ordinary share of the issuer, nominal value $0.0001 per share (\u0022Ordinary Share\u0022). Of the RSUs reported, (i) 7,814 were granted on May 1, 2022 and will vest in full on May 1, 2026, (ii) 7,084 were granted on July 5, 2023 and will vest in two equal installments commencing on the third and fourth anniversary of the grant date and (iii) 6,320 were granted on May 1, 2025, and will vest in four equal installments commencing the first anniversary of the grant date.",
-                  "id": "F1"
+                  "description": "Vesting is 1/36 per month over 36 months from the initial exercise date indicated.",
+                  "id": "F2"
                 }
               ],
-              "form_type": "3",
+              "form_type": "3/A",
               "is_director": false,
               "is_officer": true,
               "is_other": false,
               "is_ten_percent_owner": false,
-              "issuer_cik": "0001879248",
-              "issuer_name": "Ads-Tec Energy Public Ltd Co",
-              "officer_title": "See Remarks",
-              "owner_cik": "0002049996",
-              "owner_name": "Schypulla Sebastian",
+              "issuer_cik": "0001828253",
+              "issuer_name": "Evaxion A/S",
+              "officer_title": "Chief Scientific Officer",
+              "owner_cik": "0002124546",
+              "owner_name": "Rono Birgitte",
               "period_of_report": "2026-03-18",
-              "remarks": "Chief Purchase \u0026 Logistics Officer",
-              "security_title": "Ordinary Shares, $0.0001 nominal value per share",
+              "remarks": "Exhibit List - Exhibit 24.1 Power of Attorney. This Form 3/A amends the Form 3 filed on March 18, 2026, which reported Ms. Rono\u0027s initial holdings using the Issuer\u0027s CIK number as an interim measure, pending receipt of Ms. Rono\u0027s new filer CIK codes. This Form 3/A has been filed using Ms. Rono\u0027s CIK codes and reflects her as the Reporting Owner, with no alteration to her beneficial ownership.",
+              "security_title": "Warrants",
+              "security_type": "derivative",
+              "tickers": [
+                "EVAX"
+              ],
+              "underlying_security_shares": 7092.0,
+              "underlying_security_title": "Ordinary Shares"
+            },
+            {
+              "accession_number": "0001104659-26-036228",
+              "date_of_original_submission": "2026-03-18",
+              "direct_or_indirect": "D",
+              "exercise_date": "2023-01-01",
+              "exercise_price": 0.75,
+              "filing_date": "2026-03-27",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/1828253/0001104659-26-036228.txt",
+              "footnotes": [
+                {
+                  "description": "Vesting is 1/36 per month over 36 months from the initial exercise date indicated.",
+                  "id": "F2"
+                }
+              ],
+              "form_type": "3/A",
+              "is_director": false,
+              "is_officer": true,
+              "is_other": false,
+              "is_ten_percent_owner": false,
+              "issuer_cik": "0001828253",
+              "issuer_name": "Evaxion A/S",
+              "officer_title": "Chief Scientific Officer",
+              "owner_cik": "0002124546",
+              "owner_name": "Rono Birgitte",
+              "period_of_report": "2026-03-18",
+              "remarks": "Exhibit List - Exhibit 24.1 Power of Attorney. This Form 3/A amends the Form 3 filed on March 18, 2026, which reported Ms. Rono\u0027s initial holdings using the Issuer\u0027s CIK number as an interim measure, pending receipt of Ms. Rono\u0027s new filer CIK codes. This Form 3/A has been filed using Ms. Rono\u0027s CIK codes and reflects her as the Reporting Owner, with no alteration to her beneficial ownership.",
+              "security_title": "Warrants",
+              "security_type": "derivative",
+              "tickers": [
+                "EVAX"
+              ],
+              "underlying_security_shares": 12500.0,
+              "underlying_security_title": "Ordinary Shares"
+            },
+            {
+              "accession_number": "0001104659-26-036225",
+              "date_of_original_submission": "2026-03-18",
+              "direct_or_indirect": "D",
+              "filing_date": "2026-03-27",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/1828253/0001104659-26-036225.txt",
+              "form_type": "3/A",
+              "is_director": true,
+              "is_officer": false,
+              "is_other": false,
+              "is_ten_percent_owner": false,
+              "issuer_cik": "0001828253",
+              "issuer_name": "Evaxion A/S",
+              "owner_cik": "0002124444",
+              "owner_name": "Prego Roberto",
+              "period_of_report": "2026-03-18",
+              "remarks": "Exhibit List - Exhibit 24.1 Power of Attorney. This Form 3/A amends the Form 3 filed on March 18, 2026, which reported Mr. Prego\u0027s initial holdings using the Issuer\u0027s CIK number as an interim measure, pending receipt of Mr. Prego\u0027s new filer CIK codes. This Form 3/A has been filed using Mr. Prego\u0027s CIK codes and reflects him as the Reporting Owner, with no alteration to his beneficial ownership.",
+              "security_title": "Ordinary Shares",
               "security_type": "non_derivative",
-              "shares_owned": 27325.0,
+              "shares_owned": 494410.0,
               "tickers": [
-                "ADSE",
-                "ADSEW"
+                "EVAX"
               ]
-            },
-            {
-              "accession_number": "0001213900-26-036194",
-              "direct_or_indirect": "D",
-              "exercise_date": "2029-05-01",
-              "exercise_price": 13.45,
-              "filing_date": "2026-03-30",
-              "filing_url": "https://www.sec.gov/Archives/edgar/data/1879248/0001213900-26-036194.txt",
-              "footnotes": [
-                {
-                  "description": "Granted pursuant to the issuer\u0027s 2021 Omnibus Incentive Plan. 31,599 NQOs were granted on May 1, 2025, and will vest in four equal installments commencing the first anniversary of the grant date.",
-                  "id": "F5"
-                }
-              ],
-              "form_type": "3",
-              "is_director": false,
-              "is_officer": true,
-              "is_other": false,
-              "is_ten_percent_owner": false,
-              "issuer_cik": "0001879248",
-              "issuer_name": "Ads-Tec Energy Public Ltd Co",
-              "officer_title": "See Remarks",
-              "owner_cik": "0002049996",
-              "owner_name": "Schypulla Sebastian",
-              "period_of_report": "2026-03-18",
-              "remarks": "Chief Purchase \u0026 Logistics Officer",
-              "security_title": "Non-Qualified Stock Options",
-              "security_type": "derivative",
-              "tickers": [
-                "ADSE",
-                "ADSEW"
-              ],
-              "underlying_security_shares": 31599.0,
-              "underlying_security_title": "Ordinary Shares"
             }
           ],
           "status": "OK"
