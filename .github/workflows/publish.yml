@@ -34,12 +34,6 @@ on:
         description: 'Prerelease suffix, e.g. ci.90. Required -- a manual run cannot publish a stable version.'
         required: true
 
-# A publish that has started is never cancelled: half a push is worse than a late one, and
-# nuget.org keeps whatever arrived.
-concurrency:
-  group: publish
-  cancel-in-progress: false
-
 permissions:
   contents: read
 
@@ -76,6 +70,21 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
+    # A publish that has started is never cancelled: half a push is worse than a late one, and
+    # nuget.org keeps whatever arrived.
+    #
+    # The lock is on this job and not on the workflow, so it is released once the push returns
+    # instead of when the feed check finishes. GitHub keeps at most one run pending per concurrency
+    # group: when another run queues, the one already pending is cancelled. Held through the feed
+    # check, the lock would stay taken for up to an hour, and a release published behind a
+    # prerelease would be cancelled by the next push to master.
+    concurrency:
+      group: publish
+      cancel-in-progress: false
+
+    outputs:
+      version: ${{ steps.packed.outputs.version }}
 
     permissions:
       contents: read
@@ -232,15 +241,34 @@ jobs:
             pushed="$pushed $id"
           done
 
-      # A green push exit code is not evidence a version is live: nuget.org validates after the push
-      # returns. This reads the public feed rather than trusting the exit code.
-      - name: Verify every package reached the feed
+  # A green push exit code is not evidence a version is live: nuget.org validates after the push
+  # returns. This reads the public feed rather than trusting the exit code.
+  #
+  # Its own job, outside the publish lock, so waiting for the feed never holds up or cancels the
+  # next publish (see the lock on the publish job). It needs no checkout and no token.
+  #
+  # Up to 60 minutes: on 2026-12-17 the feed took more than 15 minutes for two prereleases and
+  # about 43 minutes for v0.5.0, so the old 15-minute limit reported a failure for packages that
+  # had published.
+  verify:
+    name: Verify every package reached the feed
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    permissions: {}
+
+    steps:
+      - name: Wait for nuget.org to list every package
         env:
-          VERSION: ${{ steps.packed.outputs.version }}
+          VERSION: ${{ needs.publish.outputs.version }}
         run: |
           set -euo pipefail
+          if [ -z "$VERSION" ]; then
+            echo "::error::The publish job reported no version, so there is nothing to look for."
+            exit 1
+          fi
           pending="$PACKAGES"
-          for attempt in $(seq 1 30); do
+          for attempt in $(seq 1 120); do
             remaining=""
             for id in $pending; do
               lower="$(echo "$id" | tr '[:upper:]' '[:lower:]')"
@@ -255,11 +283,11 @@ jobs:
             if [ -z "$pending" ]; then
               break
             fi
-            echo "Attempt $attempt/30 -- still waiting for:$pending"
+            echo "Attempt $attempt/120 -- still waiting for:$pending"
             sleep 30
           done
           if [ -n "$pending" ]; then
-            echo "::error::After 15 minutes these were still not on the feed at $VERSION:$pending. nuget.org validation can lag, so check https://www.nuget.org/profiles/jerbersoft before doing anything else -- once they appear, a re-run is refused as a duplicate."
+            echo "::error::After 60 minutes these were still not on the feed at $VERSION:$pending. nuget.org validation can lag, so check https://www.nuget.org/profiles/jerbersoft before doing anything else. The push already succeeded, so re-run only this job to check again."
             exit 1
           fi
           echo "Every package is live at $VERSION."
