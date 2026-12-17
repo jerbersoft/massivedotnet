@@ -432,6 +432,9 @@ dotnet run --project tools/MassiveDotNet.FixtureCapture -- check --fixture NAME
 dotnet run --project tools/MassiveDotNet.FixtureCapture -- refresh --fixture NAME
 ```
 
+Keep editors and other writers idle during `refresh`. A save to `Fixtures.cs` between the final
+snapshot check and the overwrite can be lost.
+
 `MASSIVE_API_KEY` and `MASSIVE_PLAN` each take a nonblank environment value first, then the
 corresponding assignment in the checkout root's gitignored `.env`. The plan defaults to `personal`
 and accepts `personal` and `business` case-insensitively. An all-row check reports exclusions and
