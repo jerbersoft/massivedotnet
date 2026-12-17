@@ -267,12 +267,17 @@ jobs:
             echo "::error::The publish job reported no version, so there is nothing to look for."
             exit 1
           fi
+          # A deadline rather than an attempt count, and a cap on each request, so a slow or hung
+          # feed still lets this report which packages are missing before the job timeout ends it.
+          deadline=$((SECONDS + 3600))
           pending="$PACKAGES"
-          for attempt in $(seq 1 120); do
+          attempt=0
+          while :; do
+            attempt=$((attempt + 1))
             remaining=""
             for id in $pending; do
               lower="$(echo "$id" | tr '[:upper:]' '[:lower:]')"
-              if curl -sfL "https://api.nuget.org/v3-flatcontainer/$lower/index.json" -o index.json \
+              if curl -sfL --max-time 20 "https://api.nuget.org/v3-flatcontainer/$lower/index.json" -o index.json \
                  && jq -e --arg v "$VERSION" '.versions | index($v) != null' index.json > /dev/null; then
                 echo "$id $VERSION is live."
               else
@@ -280,10 +285,10 @@ jobs:
               fi
             done
             pending="$(echo "$remaining" | xargs || true)"
-            if [ -z "$pending" ]; then
+            if [ -z "$pending" ] || [ $((SECONDS + 30)) -ge "$deadline" ]; then
               break
             fi
-            echo "Attempt $attempt/120 -- still waiting for:$pending"
+            echo "Attempt $attempt -- still waiting for:$pending"
             sleep 30
           done
           if [ -n "$pending" ]; then
