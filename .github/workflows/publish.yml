@@ -267,8 +267,8 @@ jobs:
             echo "::error::The publish job reported no version, so there is nothing to look for."
             exit 1
           fi
-          # A deadline rather than an attempt count, and a cap on each request, so a slow or hung
-          # feed still lets this report which packages are missing before the job timeout ends it.
+          # A deadline rather than an attempt count, and no request may run past it, so a slow or
+          # hung feed still lets this report which packages are missing before the job timeout.
           deadline=$((SECONDS + 3600))
           pending="$PACKAGES"
           attempt=0
@@ -276,8 +276,13 @@ jobs:
             attempt=$((attempt + 1))
             remaining=""
             for id in $pending; do
+              left=$((deadline - SECONDS))
+              if [ "$left" -le 0 ]; then
+                remaining="$remaining $id"
+                continue
+              fi
               lower="$(echo "$id" | tr '[:upper:]' '[:lower:]')"
-              if curl -sfL --max-time 20 "https://api.nuget.org/v3-flatcontainer/$lower/index.json" -o index.json \
+              if curl -sfL --max-time "$(( left < 20 ? left : 20 ))" "https://api.nuget.org/v3-flatcontainer/$lower/index.json" -o index.json \
                  && jq -e --arg v "$VERSION" '.versions | index($v) != null' index.json > /dev/null; then
                 echo "$id $VERSION is live."
               else
