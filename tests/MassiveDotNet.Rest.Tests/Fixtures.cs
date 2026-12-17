@@ -2247,27 +2247,46 @@ internal static class Fixtures
         """;
 
     /// <summary>
-    /// The documented sample for GET /v1/related-companies/{ticker}. The envelope's
-    /// <c>stock_symbol</c> is not in the schema, which declares <c>ticker</c> there instead, and
-    /// is ignored.
+    /// Live capture from 2026-12-17 for GET /v1/related-companies/{ticker}. The service now sends
+    /// <c>ticker</c> in place of the published sample's <c>stock_symbol</c> in the envelope.
     /// </summary>
     public const string ReferenceRelatedCompanies = """
         {
-          "request_id": "31d59dda-80e5-4721-8496-d0d32a654afe",
+          "request_id": "fixture-capture",
           "results": [
-            { "ticker": "MSFT" },
-            { "ticker": "GOOGL" },
-            { "ticker": "AMZN" },
-            { "ticker": "FB" },
-            { "ticker": "TSLA" },
-            { "ticker": "NVDA" },
-            { "ticker": "INTC" },
-            { "ticker": "ADBE" },
-            { "ticker": "NFLX" },
-            { "ticker": "PYPL" }
+            {
+              "ticker": "MSFT"
+            },
+            {
+              "ticker": "GOOGL"
+            },
+            {
+              "ticker": "AMZN"
+            },
+            {
+              "ticker": "GOOG"
+            },
+            {
+              "ticker": "NVDA"
+            },
+            {
+              "ticker": "TSLA"
+            },
+            {
+              "ticker": "META"
+            },
+            {
+              "ticker": "NFLX"
+            },
+            {
+              "ticker": "BRK.B"
+            },
+            {
+              "ticker": "DIS"
+            }
           ],
           "status": "OK",
-          "stock_symbol": "AAPL"
+          "ticker": "AAPL"
         }
         """;
 

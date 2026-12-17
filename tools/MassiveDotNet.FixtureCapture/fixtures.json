@@ -178,7 +178,7 @@
       "target": "/v1/related-companies/AAPL",
       "plan": "any",
       "refresh": false,
-      "refreshReason": "The tests assert values from the published sample.",
+      "refreshReason": "The tests assert values from a particular live capture.",
       "sampleArray": "/results"
     },
     {

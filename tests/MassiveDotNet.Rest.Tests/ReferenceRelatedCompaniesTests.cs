@@ -32,7 +32,7 @@ public sealed class ReferenceRelatedCompaniesTests
     }
 
     [Fact]
-    public async Task DeserializesThePublishedSample()
+    public async Task DeserializesTheLiveCapture()
     {
         StubHandler handler = new(Fixtures.ReferenceRelatedCompanies);
         (MassiveRestClient client, MassiveHttpTransport transport) = Create(handler);
@@ -47,6 +47,6 @@ public sealed class ReferenceRelatedCompaniesTests
 
         Assert.Equal(10, companies.Length);
         Assert.Equal("MSFT", companies[0].Ticker);
-        Assert.Equal("PYPL", companies[^1].Ticker);
+        Assert.Equal("DIS", companies[^1].Ticker);
     }
 }
