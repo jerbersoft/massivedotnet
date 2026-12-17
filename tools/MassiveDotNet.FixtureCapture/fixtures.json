@@ -299,6 +299,34 @@
       "reason": "Hand-written success envelope with its payload removed."
     },
     {
+      "name": "SnapshotsUniversal",
+      "reason": "Published sample spanning five asset classes that no single plan's key returns together."
+    },
+    {
+      "name": "SnapshotsUniversalLive",
+      "target": "/v3/snapshot?ticker.any_of=AAPL,MSFT",
+      "plan": "business",
+      "refresh": false,
+      "refreshReason": "The tests assert values from a particular live capture.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "SnapshotsUniversalMixedLive",
+      "target": "/v3/snapshot?ticker.any_of=AAPL,O%3AAAPL270115C00200000,X%3ABTCUSD,C%3AEURUSD,I%3ASPX",
+      "plan": "business",
+      "refresh": false,
+      "refreshReason": "The tests assert values from a particular live capture.",
+      "sampleArray": "/results"
+    },
+    {
+      "name": "SnapshotsUniversalPageLive",
+      "target": "/v3/snapshot?type=stocks&order=asc&limit=2&sort=ticker",
+      "plan": "business",
+      "refresh": false,
+      "refreshReason": "The tests replay the committed cursor and assert recorded values.",
+      "sampleArray": "/results"
+    },
+    {
       "name": "StocksAggregates",
       "target": "/v2/aggs/ticker/AAPL/range/1/day/2024-01-02/2024-01-10?adjusted=true&sort=asc&limit=2",
       "plan": "any",
