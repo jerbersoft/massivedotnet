@@ -243,6 +243,7 @@ public sealed class JsonValueReaderTests
     [InlineData("2", 2.0)]
     [InlineData("-0.5", -0.5)]
     [InlineData("1e3", 1000.0)]
+    [InlineData("1e-400", 0.0)]
     public void ReadsADouble(string json, double expected)
     {
         Utf8JsonReader reader = At(json);
@@ -259,10 +260,23 @@ public sealed class JsonValueReaderTests
     [Theory]
     [InlineData("null", null)]
     [InlineData("1.25", 1.25)]
+    [InlineData("1e-400", 0.0)]
     public void ReadsANullableDouble(string json, double? expected)
     {
         Utf8JsonReader reader = At(json);
         Assert.Equal(expected, JsonValueReader.ReadNullableDouble(ref reader, Model, Property));
+    }
+
+    [Theory]
+    [InlineData("1e309")]
+    [InlineData("-1e309")]
+    public void RejectsANullableDoubleThatOverflowsToInfinity(string json)
+    {
+        JsonException error = Rejects(
+            json,
+            (ref Utf8JsonReader reader) => JsonValueReader.ReadNullableDouble(ref reader, Model, Property));
+
+        Assert.Equal($"The number in Row.field ({json}) does not fit a double.", error.Message);
     }
 
     /// <summary>

@@ -146,12 +146,14 @@ public static class JsonValueReader
     public static long? ReadNullableInt64(ref Utf8JsonReader reader, string model, string property) =>
         reader.TokenType == JsonTokenType.Null ? null : ReadInt64(ref reader, model, property);
 
-    /// <summary>Reads a double.</summary>
+    /// <summary>Reads a finite double.</summary>
     /// <param name="reader">A reader positioned on the value token.</param>
     /// <param name="model">The model being read, named in the failure message.</param>
     /// <param name="property">The property being read, named in the failure message.</param>
     /// <returns>The double.</returns>
-    /// <exception cref="JsonException">The token is not a number, or does not fit a <see cref="double"/>.</exception>
+    /// <exception cref="JsonException">
+    /// The token has the wrong kind, fails to parse as a <see cref="double"/>, or overflows to infinity.
+    /// </exception>
     public static double ReadDouble(ref Utf8JsonReader reader, string model, string property)
     {
         if (reader.TokenType != JsonTokenType.Number)
@@ -159,17 +161,19 @@ public static class JsonValueReader
             throw Expected("a number", reader.TokenType, model, property);
         }
 
-        return reader.TryGetDouble(out double value)
+        return reader.TryGetDouble(out double value) && double.IsFinite(value)
             ? value
             : throw OutOfRange("a double", ref reader, model, property);
     }
 
-    /// <summary>Reads a double, or <see langword="null"/> from a JSON null.</summary>
+    /// <summary>Reads a finite double, or <see langword="null"/> from a JSON null.</summary>
     /// <param name="reader">A reader positioned on the value token.</param>
     /// <param name="model">The model being read, named in the failure message.</param>
     /// <param name="property">The property being read, named in the failure message.</param>
     /// <returns>The double, or <see langword="null"/>.</returns>
-    /// <exception cref="JsonException">The token is neither a fitting number nor null.</exception>
+    /// <exception cref="JsonException">
+    /// The token has the wrong kind, fails to parse as a <see cref="double"/>, or overflows to infinity.
+    /// </exception>
     public static double? ReadNullableDouble(ref Utf8JsonReader reader, string model, string property) =>
         reader.TokenType == JsonTokenType.Null ? null : ReadDouble(ref reader, model, property);
 
