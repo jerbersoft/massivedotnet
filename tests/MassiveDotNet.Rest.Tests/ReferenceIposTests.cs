@@ -66,25 +66,25 @@ public sealed class ReferenceIposTests
         }
 
         Ipo ipo = Assert.Single(page.Results);
-        Assert.Equal("RAPP", ipo.Ticker);
-        Assert.Equal("Rapport Therapeutics Inc.", ipo.IssuerName);
+        Assert.Equal("FJET", ipo.Ticker);
+        Assert.Equal("Starfighters Space Inc", ipo.IssuerName);
         Assert.Equal("history", ipo.IpoStatus);
         Assert.Equal("CS", ipo.SecurityType);
-        Assert.Equal(new LocalDate(2024, 12, 2), ipo.LastUpdated);
-        Assert.Equal(new LocalDate(2024, 5, 17), ipo.AnnouncedDate);
-        Assert.Equal(new LocalDate(2024, 6, 7), ipo.ListingDate);
-        Assert.Equal("US75383L1026", ipo.Isin);
-        Assert.Equal("75383L102", ipo.UsCode);
+        Assert.Equal(new LocalDate(2026, 1, 27), ipo.LastUpdated);
+        Assert.Equal(new LocalDate(2025, 12, 10), ipo.AnnouncedDate);
+        Assert.Equal(new LocalDate(2025, 12, 18), ipo.ListingDate);
+        Assert.Equal("US85529M1045", ipo.Isin);
+        Assert.Equal("85529M104", ipo.UsCode);
         Assert.Equal("USD", ipo.CurrencyCode);
-        Assert.Equal("XNAS", ipo.PrimaryExchange);
+        Assert.Equal("XASE", ipo.PrimaryExchange);
         Assert.Equal("Ordinary Shares", ipo.SecurityDescription);
-        Assert.Equal(17d, ipo.FinalIssuePrice);
-        Assert.Equal(17d, ipo.LowestOfferPrice);
-        Assert.Equal(17d, ipo.HighestOfferPrice);
-        Assert.Null(ipo.MinSharesOffered);
-        Assert.Equal(8000000d, ipo.MaxSharesOffered);
-        Assert.Equal(35376457d, ipo.SharesOutstanding);
-        Assert.Equal(136000000d, ipo.TotalOfferSize);
+        Assert.Equal(3.59d, ipo.FinalIssuePrice);
+        Assert.Equal(3.59d, ipo.LowestOfferPrice);
+        Assert.Equal(3.59d, ipo.HighestOfferPrice);
+        Assert.Equal(9063550d, ipo.MinSharesOffered);
+        Assert.Equal(11142061d, ipo.MaxSharesOffered);
+        Assert.Null(ipo.SharesOutstanding);
+        Assert.Equal(39999998.99d, ipo.TotalOfferSize);
         Assert.Equal(100d, ipo.LotSize);
         Assert.False(page.HasMore);
     }

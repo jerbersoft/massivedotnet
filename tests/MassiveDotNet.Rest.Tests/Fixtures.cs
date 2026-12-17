@@ -2537,32 +2537,33 @@ internal static class Fixtures
 
     /// <summary>
     /// Live capture from 2026-12-17 for GET /vX/reference/ipos. It replaces the published sample
-    /// because the service omits <c>issue_start_date</c> and <c>issue_end_date</c>.
+    /// because the service omits <c>issue_start_date</c> and <c>issue_end_date</c>. FJET was chosen
+    /// because it supplies distinct <c>min_shares_offered</c> and <c>max_shares_offered</c> values.
     /// </summary>
     public const string ReferenceIpos = """
         {
           "request_id": "fixture-capture",
           "results": [
             {
-              "announced_date": "2024-05-17",
+              "announced_date": "2025-12-10",
               "currency_code": "USD",
-              "final_issue_price": 17.00,
-              "highest_offer_price": 17.00,
+              "final_issue_price": 3.59,
+              "highest_offer_price": 3.59,
               "ipo_status": "history",
-              "isin": "US75383L1026",
-              "issuer_name": "Rapport Therapeutics Inc.",
-              "last_updated": "2024-12-02",
-              "listing_date": "2024-06-07",
+              "isin": "US85529M1045",
+              "issuer_name": "Starfighters Space Inc",
+              "last_updated": "2026-01-27",
+              "listing_date": "2025-12-18",
               "lot_size": 100,
-              "lowest_offer_price": 17.00,
-              "max_shares_offered": 8000000,
-              "primary_exchange": "XNAS",
+              "lowest_offer_price": 3.59,
+              "max_shares_offered": 11142061,
+              "min_shares_offered": 9063550,
+              "primary_exchange": "XASE",
               "security_description": "Ordinary Shares",
               "security_type": "CS",
-              "shares_outstanding": 35376457,
-              "ticker": "RAPP",
-              "total_offer_size": 1.36e+08,
-              "us_code": "75383L102"
+              "ticker": "FJET",
+              "total_offer_size": 3.999999899e+07,
+              "us_code": "85529M104"
             }
           ],
           "status": "OK"

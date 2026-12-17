@@ -118,7 +118,7 @@
     },
     {
       "name": "ReferenceIpos",
-      "target": "/vX/reference/ipos?ticker=RAPP&ipo_status=history&listing_date.gte=2024-01-01&listing_date.lte=2024-12-31&limit=5",
+      "target": "/vX/reference/ipos?ticker=FJET&ipo_status=history&listing_date.gte=2025-01-01&listing_date.lte=2025-12-31&limit=5",
       "plan": "any",
       "refresh": false,
       "refreshReason": "The tests assert values from a particular live capture.",
