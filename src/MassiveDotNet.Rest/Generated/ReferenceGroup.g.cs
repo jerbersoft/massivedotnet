@@ -4448,8 +4448,15 @@ public readonly partial struct ReferenceGroup
     /// Only calculated when free cash flow per share is positive. Accepts an exact value or a range.
     /// </param>
     /// <param name="dividendYield">
-    /// Dividend yield, calculated as annual dividends per share divided by stock price, measuring the
-    /// income return on investment. Accepts an exact value or a range.
+    /// Dividend yield, calculated as the sum of regular cash dividends per share with an ex-dividend
+    /// date in the trailing twelve months, divided by the latest close price. Special, supplemental,
+    /// and irregular dividends are excluded so the value reflects the recurring payout, and amounts are
+    /// split-adjusted to the current share basis. Because it is a trailing measure it reflects
+    /// dividends actually paid over the prior year, so it lags a recent dividend increase or cut until
+    /// a full year has elapsed. In a small number of cases the trailing-year window contains one more
+    /// or one fewer payment than the stated payment frequency, slightly over- or understating the
+    /// yield. Not populated for securities that lack a common-share count, such as preferred shares and
+    /// warrants. Accepts an exact value or a range.
     /// </param>
     /// <param name="returnOnAssets">
     /// Return on assets ratio, calculated as net income divided by total assets, measuring how
@@ -4596,8 +4603,15 @@ public readonly partial struct ReferenceGroup
     /// Only calculated when free cash flow per share is positive. Accepts an exact value or a range.
     /// </param>
     /// <param name="dividendYield">
-    /// Dividend yield, calculated as annual dividends per share divided by stock price, measuring the
-    /// income return on investment. Accepts an exact value or a range.
+    /// Dividend yield, calculated as the sum of regular cash dividends per share with an ex-dividend
+    /// date in the trailing twelve months, divided by the latest close price. Special, supplemental,
+    /// and irregular dividends are excluded so the value reflects the recurring payout, and amounts are
+    /// split-adjusted to the current share basis. Because it is a trailing measure it reflects
+    /// dividends actually paid over the prior year, so it lags a recent dividend increase or cut until
+    /// a full year has elapsed. In a small number of cases the trailing-year window contains one more
+    /// or one fewer payment than the stated payment frequency, slightly over- or understating the
+    /// yield. Not populated for securities that lack a common-share count, such as preferred shares and
+    /// warrants. Accepts an exact value or a range.
     /// </param>
     /// <param name="returnOnAssets">
     /// Return on assets ratio, calculated as net income divided by total assets, measuring how
