@@ -71,4 +71,8 @@ public sealed partial record DailyOpenClose
     /// <summary>The status of this request's response.</summary>
     [JsonPropertyName("status")]
     public required string Status { get; init; }
+
+    /// <summary>The first price of the ticker symbol in overnight trading.</summary>
+    [JsonPropertyName("overnightTrading")]
+    public double? OvernightTrading { get; init; }
 }

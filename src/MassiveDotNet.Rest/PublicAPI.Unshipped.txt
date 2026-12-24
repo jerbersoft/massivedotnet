@@ -1,1 +1,3 @@
 #nullable enable
+MassiveDotNet.Rest.Models.DailyOpenClose.OvernightTrading.get -> double?
+MassiveDotNet.Rest.Models.DailyOpenClose.OvernightTrading.init -> void
